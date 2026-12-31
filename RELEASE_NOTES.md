@@ -1,7 +1,10 @@
 # TrimangeesOS Max — release notes
 
+## 2.0.5
+TriUpdate checks GitHub only when you press Check now (no automatic check when it opens).
+
 ## 2.0.4
-TriUpdate now checks GitHub by itself the moment you open it, and offers Download & install when there is a newer version. The VirtualBox start script no longer changes any machine settings.
+TriUpdate checked GitHub when opened. The VirtualBox start script no longer changes any machine settings.
 
 ## 2.0.3
 Everything in 2.0.2, plus: the Chrome / Windows apps / sound installer now repairs a stopped or broken earlier install before it starts.
