@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud Genus Quiz</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238cc2ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235d7bff%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2215%22%20fill%3D%22url(%23g)%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2244%22%20font-size%3D%2234%22%20text-anchor%3D%22middle%22%20font-family%3D%22Segoe%20UI%20Emoji%2CNoto%20Color%20Emoji%2CApple%20Color%20Emoji%2Csans-serif%22%3E%E2%98%81%EF%B8%8F%3C%2Ftext%3E%3C%2Fsvg%3E">
+<meta name="trimangees-app" content="cloudquiz" data-version="1.2" data-category="Learn">
+<style>:root{--bg:#0f1220;--panel:#181c2e;--panel2:#20263c;--text:#eef1fa;--muted:#9aa3bd;--line:rgba(255,255,255,.09);--acc:#ff8a3d;--acc2:#7a5cff;--good:#36c98e;--bad:#ff5f6d}
+body.light{--bg:#f4f6fb;--panel:#fff;--panel2:#eef1f8;--text:#1b2030;--muted:#5d6680;--line:rgba(0,0,0,.1)}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+#app{flex:1;display:flex;flex-direction:column;min-height:0}
+.k-top{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.k-top .k-ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,var(--c1),var(--c2));flex:none}
+.k-top b{font-size:16px}.k-top small{color:var(--muted);display:block;font-size:12px;margin-top:-2px}
+.k-top .k-sp{flex:1}
+.k-body{flex:1;overflow:auto;padding:18px}
+.k-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.k-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.k-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.k-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;padding:7px 14px;border-radius:8px;cursor:pointer}
+.k-btn:hover{border-color:var(--acc)}.k-btn.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.k-btn:disabled{opacity:.5;cursor:default}
+.k-in,select.k-in,textarea.k-in{background:var(--panel2);border:1px solid var(--line);color:var(--text);font:inherit;padding:7px 10px;border-radius:8px;outline:none;min-width:0}
+.k-in:focus{border-color:var(--acc)}
+label.k-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.k-big{font-size:34px;font-weight:700;letter-spacing:-.5px}
+.k-mut{color:var(--muted)}.k-sm{font-size:12.5px}
+.k-chip{display:inline-block;padding:2px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:12px}
+.k-out{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:baseline}
+.k-out .v{font-size:22px;font-weight:700;color:var(--acc);text-align:right}
+.k-note{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--panel2);color:var(--muted);font-size:13px;line-height:1.5}
+.k-opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 14px;font-size:15px}
+.k-opt.ok{background:var(--good);border-color:var(--good);color:#fff}.k-opt.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.k-bar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}.k-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.k-flash{perspective:1000px;width:min(460px,90%);height:260px;margin:20px auto;cursor:pointer}
+.k-flash>div{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.k-flash.f>div{transform:rotateY(180deg)}
+.k-flash .s{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center;background:var(--panel);border:1px solid var(--line);font-size:26px;font-weight:700}
+.k-flash .s.b{transform:rotateY(180deg);font-size:17px;font-weight:500;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff}
+.k-ref{display:grid;grid-template-columns:250px 1fr;gap:0;flex:1;min-height:0}
+.k-ref nav{border-right:1px solid var(--line);overflow:auto;padding:8px}
+.k-ref nav div{padding:8px 10px;border-radius:8px;cursor:pointer}.k-ref nav div:hover{background:var(--panel2)}.k-ref nav div.on{background:var(--panel2);box-shadow:inset 3px 0 0 var(--acc);font-weight:600}
+.k-ref article{overflow:auto;padding:24px 30px}
+.k-ref h2{margin:0 0 6px;font-size:26px}.k-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0}
+.k-facts dt{color:var(--muted)}.k-facts dd{margin:0}
+table.k-t{border-collapse:collapse;width:100%}table.k-t td,table.k-t th{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}table.k-t th{color:var(--muted);font-weight:600;font-size:12.5px}
+canvas.k-cv{display:block;width:100%;height:100%}
+.k-stage{position:relative;flex:1;min-height:0;overflow:hidden}
+.k-hud{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.k-hud>*{pointer-events:auto}
+.k-pill{background:rgba(0,0,0,.45);color:#fff;padding:5px 12px;border-radius:16px;font-size:13px;backdrop-filter:blur(6px)}
+.k-ctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line);background:var(--panel)}
+.k-ctl label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.k-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(8,10,20,.6);color:#fff;text-align:center;backdrop-filter:blur(3px)}
+.k-over h2{margin:0;font-size:30px}
+:root{--c1:#8cc2ff;--c2:#5d7bff}</style>
+<script src="/sdk/tri.js"></script>
+</head><body><div id="app"></div>
+<script>
+// Cloud Genus Quiz — part of the TrimangeesStore library for TrimangeesOS Max. Works on its own too.
+// TriKit — tiny runtime shared by the TrimangeesStore library apps
+const K = (() => {
+  const T = window.TriOS || { inOS: false, store: { get: async (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set: async (k, v) => localStorage.setItem(k, JSON.stringify(v)) }, notify: async (t, b) => console.log(t, b), weather: async () => null, sky: async () => null, theme: async () => ({ dark: true }), on() {}, speak: async t => speechSynthesis.speak(new SpeechSynthesisUtterance(t)), share: async () => {}, user: async () => 'Guest', open: async () => {} };
+  const el = (tag, p, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(p || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v;
+      else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+    return e;
+  };
+  const K = {
+    T, el, awake: true, wakers: [], lite: false, $: (s, r = document) => r.querySelector(s),
+    rand: (a, b) => a + Math.random() * (b - a), int: (a, b) => Math.floor(a + Math.random() * (b - a + 1)), pick: a => a[Math.floor(Math.random() * a.length)],
+    clamp: (v, a, b) => Math.max(a, Math.min(b, v)), lerp: (a, b, t) => a + (b - a) * t, shuffle: a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+    fmt: (n, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toLocaleString(undefined, { maximumFractionDigits: d }),
+    get: (k, d) => T.store.get(k, d), set: (k, v) => T.store.set(k, v),
+    notify: (t, b) => T.notify(t, b),
+    btn: (text, on, primary) => el('button', { class: 'k-btn' + (primary ? ' p' : ''), text, onclick: on }),
+    slider(label, min, max, val, step, on) { const v = el('b', { text: val }); const i = el('input', { type: 'range', min, max, step, value: val, oninput: () => { v.textContent = i.value; on(+i.value); } }); return el('label', {}, label, i, v); },
+    top(app, root, ...right) { const t = el('div', { class: 'k-top' }, el('div', { class: 'k-ic', text: app.icon }), el('div', {}, el('b', { text: app.name }), el('small', { text: app.desc })), el('div', { class: 'k-sp' }), ...right); root.append(t); return t; },
+    body(root) { const b = el('div', { class: 'k-body' }); root.append(b); return b; },
+    // a canvas that fills its box and keeps the right size; draw(x, w, h, t, dt)
+    canvas(box, draw, opts = {}) {
+      const c = el('canvas', { class: 'k-cv' }); box.append(c); const x = c.getContext('2d'); let w = 0, h = 0, last = performance.now(), t = 0, run = true, acc = 0;
+      const maxD = opts.dpr || (K.lite ? 1 : 1.25); const fpsOf = () => Math.min(opts.fps || 30, K.lite ? 20 : 60);
+      const fit = () => { const r = box.getBoundingClientRect(); const d = Math.min(maxD, devicePixelRatio || 1); w = Math.max(1, r.width); h = Math.max(1, r.height); c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); opts.resize && opts.resize(w, h); };
+      new ResizeObserver(fit).observe(box); fit();
+      // the loop sleeps while the app can't be seen (minimised, other desktop, hidden tab) so it uses no CPU
+      const loop = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (!K.awake) return; acc += dt; if (acc + .002 >= 1 / fpsOf()) { const d = Math.min(.05, acc); acc = 0; t += d; if (run && draw) draw(x, w, h, t, d); } requestAnimationFrame(loop); };
+      K.wakers.push(() => { last = performance.now(); requestAnimationFrame(loop); });
+      requestAnimationFrame(loop);
+      return { c, x, get w() { return w; }, get h() { return h; }, pause(v) { run = !v; } };
+    },
+    stage(root) { const s = el('div', { class: 'k-stage' }); root.append(s); return s; },
+    ctl(root, ...kids) { const c = el('div', { class: 'k-ctl' }, ...kids); root.append(c); return c; },
+    over(stage, title, text, btnText, on) { const o = el('div', { class: 'k-over' }, el('h2', { text: title }), el('div', { text: text, style: { maxWidth: '420px', opacity: .9 } }), K.btn(btnText, () => { o.remove(); on(); }, true)); stage.append(o); return o; },
+    // audio helpers
+    ac: null, audio() { if (!K.ac) K.ac = new (window.AudioContext || window.webkitAudioContext)(); if (K.ac.state === 'suspended') K.ac.resume(); return K.ac; },
+    noise(seconds = 2, brown) { const a = K.audio(); const b = a.createBuffer(1, a.sampleRate * seconds, a.sampleRate); const d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; } return b; },
+    thunder(dist = 3, vol = 1) { // dist in km
+      const a = K.audio(); const s = a.createBufferSource(); s.buffer = K.noise(6, true); const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(120, 1400 / (1 + dist * .7)); const g = a.createGain(); const t = a.currentTime + dist / .343 / 3 * .1;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(Math.min(1, 1.4 / (1 + dist * .25)) * vol, t + (dist < 1 ? .03 : .4)); g.gain.exponentialRampToValueAtTime(.001, t + 3 + dist * .4);
+      for (let i = 0; i < 4; i++) g.gain.setTargetAtTime(Math.min(1, 1.2 / (1 + dist * .25)) * vol * K.rand(.3, .9), t + .5 + i * K.rand(.3, .8), .2);
+      s.connect(f).connect(g).connect(a.destination); s.start(t); s.stop(t + 7);
+    },
+    // a jagged lightning path from (x1,y1) towards (x2,y2), with branches
+    bolt(x1, y1, x2, y2, rough = 60, depth = 6) {
+      let pts = [[x1, y1], [x2, y2]]; let r = rough;
+      for (let d = 0; d < depth; d++) { const n = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; n.push([(ax + bx) / 2 + K.rand(-r, r), (ay + by) / 2 + K.rand(-r, r) * .3], [bx, by]); } pts = n; r /= 2; }
+      return pts;
+    },
+    drawBolt(x, pts, width = 3) {
+      x.save(); x.lineJoin = 'round'; x.lineCap = 'round';
+      for (const [lw, c] of [[width * 7, 'rgba(120,140,255,.12)'], [width * 3.5, 'rgba(160,180,255,.28)'], [width, '#fff']]) { x.lineWidth = lw; x.strokeStyle = c; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); }
+      x.restore();
+    },
+    puff(x, cx, cy, r, alpha = .9, color = '255,255,255') { const g = x.createRadialGradient(cx, cy - r * .3, r * .1, cx, cy, r); g.addColorStop(0, `rgba(${color},${alpha})`); g.addColorStop(.7, `rgba(${color},${alpha * .55})`); g.addColorStop(1, `rgba(${color},0)`); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); },
+    _sprites: new Map(),
+    cloud(x, cx, cy, s, alpha = .9, color) {
+      const seed = Math.abs(Math.round(cx * 7 + cy * 13)) % 5, key = seed + '|' + (color || '') ;
+      let sp = K._sprites.get(key);
+      if (!sp) { sp = el('canvas', { width: 300, height: 150 }); const c = sp.getContext('2d'); for (let i = 0; i < 9; i++) { const a = (seed * 3 + i * 7) % 11 / 11; K.puff(c, 150 + (i - 4) * 22, 95 - Math.sin(i / 8 * Math.PI) * 26 + a * 10, 30 + a * 22, 1, color); } K._sprites.set(key, sp); }
+      x.globalAlpha = Math.min(1, alpha); x.drawImage(sp, cx - 150 * s, cy - 95 * s, 300 * s, 150 * s); x.globalAlpha = 1;
+    },
+    sky(x, w, h, top = '#3d6bd8', bot = '#a9d2ff') { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, top); g.addColorStop(1, bot); x.fillStyle = g; x.fillRect(0, 0, w, h); },
+    // value noise for procedural clouds
+    noise2() { const p = new Uint8Array(512); for (let i = 0; i < 256; i++) p[i] = i; for (let i = 255; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 256; i++) p[i + 256] = p[i]; const f = t => t * t * (3 - 2 * t);
+      const v = (x, y) => { const X = Math.floor(x) & 255, Y = Math.floor(y) & 255, xf = x - Math.floor(x), yf = y - Math.floor(y); const a = p[p[X] + Y] / 255, b = p[p[X + 1] + Y] / 255, c = p[p[X] + Y + 1] / 255, d = p[p[X + 1] + Y + 1] / 255; const u = f(xf), w = f(yf); return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w; };
+      return (x, y, oct = 4) => { let s = 0, amp = .5, fr = 1; for (let i = 0; i < oct; i++) { s += v(x * fr, y * fr) * amp; amp /= 2; fr *= 2; } return s; }; }
+  };
+  const setAwake = v => { if (v === K.awake) return; K.awake = v; if (v) K.wakers.forEach(f => f()); if (!v && K.ac && K.ac.state === 'running' && !K.keepSound) K.ac.suspend(); if (v && K.ac && K.ac.state === 'suspended') K.ac.resume(); };
+  document.addEventListener('visibilitychange', () => setAwake(!document.hidden));
+  T.on && T.on('visibility', v => setAwake(!!v));
+  T.on && T.on('performance', p => { K.lite = !!(p && p.lite); });
+  T.theme().then(t => { if (t && t.dark === false) document.body.classList.add('light'); if (t && t.accent) document.documentElement.style.setProperty('--acc', t.accent); }).catch(() => {});
+  T.on && T.on('theme', t => document.body.classList.toggle('light', t.dark === false));
+
+  // ======================= engines =======================
+  // Calculator: inputs [{id,label,unit,value,min,max,step,options}], calc(v) -> {out:[[label,value,unit]], note}
+  K.calc = (root, app) => {
+    const s = app.spec; const b = K.body(root); const v = {};
+    const form = el('div', { class: 'k-card', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(180px,1fr))', gap: '12px' } });
+    const out = el('div', { class: 'k-card', style: { marginTop: '14px' } });
+    for (const i of s.inputs) {
+      if (typeof i.value === 'function') i.value = i.value(); v[i.id] = i.value;
+      const inp = i.options ? el('select', { class: 'k-in', onchange: e => { v[i.id] = isNaN(+e.target.value) ? e.target.value : +e.target.value; go(); } }, i.options.map(o => el('option', { value: Array.isArray(o) ? o[0] : o, text: Array.isArray(o) ? o[1] : o, selected: (Array.isArray(o) ? o[0] : o) == i.value })))
+        : el('input', { class: 'k-in', type: 'number', value: i.value, min: i.min, max: i.max, step: i.step || 'any', oninput: e => { v[i.id] = +e.target.value; go(); } });
+      form.append(el('label', { class: 'k-f' }, i.label + (i.unit ? ` (${i.unit})` : ''), inp));
+    }
+    function go() { out.innerHTML = ''; let r; try { r = s.calc({ ...v }); } catch (e) { r = { out: [['Error', e.message]] }; }
+      const g = el('div', { class: 'k-out' }); for (const [l, val, u] of r.out) g.append(el('div', { text: l }), el('div', { class: 'v', text: val + (u ? ' ' + u : '') })); out.append(g);
+      if (r.note) out.append(el('div', { class: 'k-note', html: r.note })); }
+    b.append(form, out); if (s.about) b.append(el('div', { class: 'k-note', style: { marginTop: '14px' }, html: '<b>How it works:</b> ' + s.about })); go();
+  };
+  // Quiz: questions [[q, [answers], rightIndex, explain]]
+  K.quiz = (root, app) => {
+    const b = K.body(root); let qs, n, score, best;
+    const start = async () => { qs = K.shuffle(app.spec.q).slice(0, app.spec.count || 10); n = 0; score = 0; best = await K.get('best', 0); show(); };
+    function show() {
+      b.innerHTML = '';
+      if (n >= qs.length) { const pct = Math.round(score / qs.length * 100); if (score > best) K.set('best', score);
+        b.append(el('div', { class: 'k-card', style: { maxWidth: '560px', margin: '30px auto', textAlign: 'center' } }, el('div', { style: { fontSize: '50px' }, text: pct >= 80 ? '🏆' : pct >= 50 ? '⛅' : '🌧️' }), el('div', { class: 'k-big', text: `${score} / ${qs.length}` }), el('p', { class: 'k-mut', text: score > best ? 'New best score!' : `Best so far: ${Math.max(best, score)}` }), K.btn('Play again', start, true)));
+        return; }
+      const [q, ans, right, why] = qs[n]; const order = K.shuffle(ans.map((a, i) => i));
+      const card = el('div', { class: 'k-card', style: { maxWidth: '620px', margin: '10px auto' } }, el('div', { class: 'k-row', style: { justifyContent: 'space-between' } }, el('span', { class: 'k-chip', text: `Question ${n + 1} of ${qs.length}` }), el('span', { class: 'k-chip', text: `Score ${score}` })), el('h2', { text: q, style: { margin: '14px 0' } }));
+      const fb = el('div');
+      order.forEach(i => card.append(el('button', { class: 'k-btn k-opt', text: ans[i], onclick: e => {
+        card.querySelectorAll('.k-opt').forEach(x => x.disabled = true); const ok = i === right; if (ok) score++;
+        e.target.classList.add(ok ? 'ok' : 'no'); if (!ok) card.querySelectorAll('.k-opt')[order.indexOf(right)].classList.add('ok');
+        fb.append(el('div', { class: 'k-note', html: (ok ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> ') + (why || '') }), el('div', { style: { textAlign: 'right', marginTop: '10px' } }, K.btn(n + 1 < qs.length ? 'Next' : 'See score', () => { n++; show(); }, true)));
+      } })));
+      card.append(fb); b.append(card);
+    }
+    start();
+  };
+  // Reference: items [{name, tag, facts:{k:v}, text, svg?}]
+  K.ref = (root, app) => {
+    const s = app.spec; const wrap = el('div', { class: 'k-ref' }); const nav = el('nav'); const art = el('article'); wrap.append(nav, art); root.append(wrap);
+    const q = el('input', { class: 'k-in', placeholder: 'Search', style: { width: '100%', marginBottom: '6px' }, oninput: () => list() });
+    let cur = 0;
+    function list() { nav.innerHTML = ''; nav.append(q); s.items.forEach((it, i) => { if (q.value && !(it.name + ' ' + (it.text || '')).toLowerCase().includes(q.value.toLowerCase())) return; nav.append(el('div', { class: i === cur ? 'on' : '', html: `${it.icon ? it.icon + ' ' : ''}${it.name}${it.tag ? ` <span class="k-mut k-sm">· ${it.tag}</span>` : ''}`, onclick: () => { cur = i; list(); show(); } })); }); }
+    function show() { const it = s.items[cur]; art.innerHTML = '';
+      art.append(el('div', { class: 'k-mut k-sm', text: s.kicker || app.name }), el('h2', { html: (it.icon ? it.icon + ' ' : '') + it.name }));
+      if (it.tag) art.append(el('span', { class: 'k-chip', text: it.tag }));
+      if (it.facts) { const dl = el('dl', { class: 'k-facts' }); for (const [k, v] of Object.entries(it.facts)) dl.append(el('dt', { text: k }), el('dd', { text: v })); art.append(dl); }
+      if (it.text) art.append(el('p', { html: it.text, style: { fontSize: '15px', lineHeight: 1.65, maxWidth: '640px' } }));
+      art.append(el('div', { class: 'k-row', style: { marginTop: '16px' } }, K.btn('◀ Previous', () => { cur = (cur - 1 + s.items.length) % s.items.length; list(); show(); }), K.btn('Next ▶', () => { cur = (cur + 1) % s.items.length; list(); show(); }), K.btn('🔊 Read aloud', () => T.speak(it.name + '. ' + (it.text || '').replace(/<[^>]+>/g, '')))));
+    }
+    list(); show();
+  };
+  // Flashcards: cards [[front, back]]
+  K.flash = (root, app) => {
+    const b = K.body(root); let deck = K.shuffle(app.spec.cards), i = 0, known = 0;
+    const card = el('div', { class: 'k-flash', onclick: () => card.classList.toggle('f') }, el('div', {}, el('div', { class: 's' }), el('div', { class: 's b' })));
+    const info = el('div', { class: 'k-mut', style: { textAlign: 'center' } });
+    const show = () => { card.classList.remove('f'); const [f, bk] = deck[i]; card.querySelector('.s').textContent = f; card.querySelector('.s.b').textContent = bk; info.textContent = `Card ${i + 1} of ${deck.length} · ${known} known · tap the card to flip`; };
+    const next = k => { if (k) known++; i = (i + 1) % deck.length; if (i === 0) { deck = K.shuffle(deck); known = 0; } show(); };
+    b.append(el('div', { class: 'k-mut', style: { textAlign: 'center' }, text: app.spec.hint || '' }), card, info, el('div', { class: 'k-row', style: { justifyContent: 'center', marginTop: '14px' } }, K.btn('Still learning', () => next(false)), K.btn('I knew it ✓', () => next(true), true)));
+    show();
+  };
+  // Log: fields [{id,label,type:number|text|select|date|textarea,options,unit}], chart: field id
+  K.log = async (root, app) => {
+    const s = app.spec; const b = K.body(root); let rows = await K.get('rows', []);
+    const form = el('div', { class: 'k-card', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(170px,1fr))', gap: '10px', alignItems: 'end' } }); const inputs = {};
+    const today = () => new Date().toISOString().slice(0, 10);
+    for (const f of s.fields) {
+      const i = f.type === 'select' ? el('select', { class: 'k-in' }, f.options.map(o => el('option', { text: o }))) : f.type === 'textarea' ? el('textarea', { class: 'k-in', rows: 2 }) : el('input', { class: 'k-in', type: f.type === 'date' ? 'date' : f.type === 'number' ? 'number' : f.type === 'time' ? 'time' : 'text', value: f.type === 'date' ? today() : f.type === 'time' ? new Date().toTimeString().slice(0, 5) : '', step: 'any' });
+      inputs[f.id] = i; form.append(el('label', { class: 'k-f', style: f.type === 'textarea' ? { gridColumn: '1/-1' } : {} }, f.label + (f.unit ? ` (${f.unit})` : ''), i));
+    }
+    form.append(K.btn('Add entry', async () => { const r = { t: Date.now() }; for (const f of s.fields) { r[f.id] = f.type === 'number' ? +inputs[f.id].value : inputs[f.id].value; if (f.type !== 'date' && f.type !== 'time' && f.type !== 'select') inputs[f.id].value = ''; } rows.unshift(r); await K.set('rows', rows); draw(); }, true));
+    const chart = el('canvas', { style: { width: '100%', height: '160px', display: s.chart ? 'block' : 'none' } }); const list = el('div');
+    b.append(form, el('div', { class: 'k-card', style: { marginTop: '12px', display: s.chart ? 'block' : 'none' } }, el('div', { class: 'k-mut k-sm', text: s.chartLabel || 'Chart' }), chart), el('div', { class: 'k-row', style: { margin: '14px 0 6px' } }, el('b', { text: 'Entries' }), el('span', { class: 'k-sp', style: { flex: 1 } }), K.btn('Export CSV', () => { const csv = [s.fields.map(f => f.label).join(','), ...rows.map(r => s.fields.map(f => JSON.stringify(r[f.id] ?? '')).join(','))].join('\n'); T.fs && T.fs.save ? T.fs.save(app.name + '.csv', csv) : null; })), list);
+    function draw() {
+      list.innerHTML = '';
+      if (!rows.length) list.append(el('div', { class: 'k-mut', text: s.empty || 'No entries yet.' }));
+      const t = el('table', { class: 'k-t' }, el('tr', {}, s.fields.map(f => el('th', { text: f.label })), el('th')));
+      rows.forEach((r, i) => t.append(el('tr', {}, s.fields.map(f => el('td', { text: (r[f.id] ?? '') + (f.unit && r[f.id] !== '' ? ' ' + f.unit : '') })), el('td', {}, el('button', { class: 'k-btn', text: '✕', onclick: async () => { rows.splice(i, 1); await K.set('rows', rows); draw(); } })))));
+      if (rows.length) list.append(t);
+      if (s.summary && rows.length) list.prepend(el('div', { class: 'k-note', style: { marginBottom: '10px' }, html: s.summary(rows) }));
+      if (s.chart) { const x = chart.getContext('2d'); const W = chart.width = chart.clientWidth * 2, H = chart.height = 320; x.clearRect(0, 0, W, H); const d = rows.slice(0, 30).reverse().map(r => +r[s.chart] || 0); if (!d.length) return; const mx = Math.max(...d, 1);
+        d.forEach((v, i) => { const bw = W / d.length; const g = x.createLinearGradient(0, H, 0, 0); g.addColorStop(0, getComputedStyle(document.documentElement).getPropertyValue('--c1')); g.addColorStop(1, getComputedStyle(document.documentElement).getPropertyValue('--c2')); x.fillStyle = g; const bh = v / mx * (H - 40); x.fillRect(i * bw + 4, H - bh - 20, bw - 8, bh); x.fillStyle = '#9aa3bd'; x.font = '22px sans-serif'; x.textAlign = 'center'; x.fillText(K.fmt(v), i * bw + bw / 2, H - bh - 26); }); }
+    }
+    draw();
+  };
+  return K;
+})();
+
+const APP = {"id":"cloudquiz","name":"Cloud Genus Quiz","icon":"☁️","desc":"Name that cloud from its description","c1":"#8cc2ff","c2":"#5d7bff","kind":"quiz","spec":{"q":[["Thin, wispy strands high in the sky, often called \"mares' tails\"",["Cirrus","Stratus","Altocumulus"],0,"Cirrus are made of ice crystals 6–12 km up."],["A tall storm cloud with an anvil-shaped top",["Cumulus","Cumulonimbus","Nimbostratus"],1,"Cumulonimbus is the only cloud that makes lightning and thunder."],["A grey, featureless layer that brings steady rain for hours",["Nimbostratus","Cirrocumulus","Cumulus"],0,"Nimbostratus is thick and dark enough to hide the sun completely."],["Fluffy, cotton-wool clouds with flat bases on a sunny day",["Altostratus","Cumulus","Cirrostratus"],1,"Fair-weather cumulus form from warm rising thermals."],["A thin white sheet that makes a halo around the sun",["Cirrostratus","Stratocumulus","Cumulonimbus"],0,"Ice crystals in cirrostratus bend sunlight into a 22° halo."],["Tiny ripples of cloud high up, like fish scales (\"mackerel sky\")",["Cirrocumulus","Nimbostratus","Stratus"],0,"Cirrocumulus elements are very small — smaller than your finger held at arm's length."],["A low grey blanket, like fog that doesn't touch the ground",["Stratus","Cirrus","Altocumulus"],0,"Stratus can give drizzle; when it touches the ground it is fog."],["Middle-level puffy patches in rows, bigger than cirrocumulus",["Altocumulus","Cirrus","Cumulonimbus"],0,"Altocumulus elements are about the size of your thumb held at arm's length."],["A grey-blue middle sheet; the sun looks like it's behind frosted glass",["Altostratus","Cumulus","Cirrocumulus"],0,"Altostratus often comes before a warm front's rain."],["Low, lumpy grey and white clouds in patches or rolls",["Stratocumulus","Cirrostratus","Cirrus"],0,"Stratocumulus is the most common cloud on Earth."],["How many main cloud genera are there?",["10","7","16"],0,"The WMO International Cloud Atlas lists 10 genera."],["Which genus name means \"heap\" in Latin?",["Cumulus","Stratus","Cirrus"],0,"Cumulus = heap, stratus = layer, cirrus = curl of hair."]],"count":10}};
+((root, K, app) => { K.top(app, root); K.quiz(root, app); })(document.getElementById('app'), K, APP);
+</script></body></html>

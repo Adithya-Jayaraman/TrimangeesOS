@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TrimangeesOS Max: Openbox only looks after Chrome and Windows programs.
+     The TrimangeesOS desktop itself stays underneath, and its taskbar stays visible. -->
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <resistance><strength>10</strength><screen_edge_strength>20</screen_edge_strength></resistance>
+  <focus><focusNew>yes</focusNew><followMouse>no</followMouse></focus>
+  <placement><policy>Smart</policy><center>yes</center></placement>
+  <theme><name>Clearlooks</name><titleLayout>NLIMC</titleLayout><keepBorder>yes</keepBorder><animateIconify>yes</animateIconify>
+    <font place="ActiveWindow"><name>DejaVu Sans</name><size>10</size><weight>bold</weight></font>
+    <font place="InactiveWindow"><name>DejaVu Sans</name><size>10</size></font></theme>
+  <desktops><number>1</number></desktops>
+  <margins><top>0</top><bottom>48</bottom><left>0</left><right>0</right></margins>
+  <keyboard>
+    <keybind key="A-Tab"><action name="NextWindow"/></keybind>
+    <keybind key="A-F4"><action name="Close"/></keybind>
+    <keybind key="W-Down"><action name="Iconify"/></keybind>
+    <keybind key="W-Up"><action name="Maximize"/></keybind>
+  </keyboard>
+  <mouse><context name="Titlebar"><mousebind button="Left" action="Drag"><action name="Move"/></mousebind><mousebind button="Left" action="DoubleClick"><action name="ToggleMaximize"/></mousebind></context>
+    <context name="Frame"><mousebind button="A-Left" action="Drag"><action name="Move"/></mousebind></context>
+    <context name="Top"><mousebind button="Left" action="Drag"><action name="Resize"><edge>top</edge></action></mousebind></context>
+    <context name="Bottom"><mousebind button="Left" action="Drag"><action name="Resize"><edge>bottom</edge></action></mousebind></context>
+    <context name="Left"><mousebind button="Left" action="Drag"><action name="Resize"><edge>left</edge></action></mousebind></context>
+    <context name="Right"><mousebind button="Left" action="Drag"><action name="Resize"><edge>right</edge></action></mousebind></context>
+    <context name="BRCorner"><mousebind button="Left" action="Drag"><action name="Resize"><edge>bottomright</edge></action></mousebind></context>
+    <context name="Client"><mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind></context>
+    <context name="Iconify Button"><mousebind button="Left" action="Click"><action name="Iconify"/></mousebind></context>
+    <context name="Maximize Button"><mousebind button="Left" action="Click"><action name="ToggleMaximize"/></mousebind></context>
+    <context name="Close Button"><mousebind button="Left" action="Click"><action name="Close"/></mousebind></context>
+    <context name="Root"/></mouse>
+  <applications>
+    <!-- the TrimangeesOS desktop: no frame, whole screen, always underneath -->
+    <application class="trimangeesos-max-host"><decor>no</decor><fullscreen>yes</fullscreen><layer>below</layer><skip_taskbar>yes</skip_taskbar></application>
+    <application class="Trimangeesos-max-host"><decor>no</decor><fullscreen>yes</fullscreen><layer>below</layer><skip_taskbar>yes</skip_taskbar></application>
+  </applications>
+</openbox_config>

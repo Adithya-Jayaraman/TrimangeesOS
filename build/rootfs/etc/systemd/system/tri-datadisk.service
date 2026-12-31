@@ -1,0 +1,13 @@
+[Unit]
+Description=TrimangeesOS Max data disk (first start)
+After=systemd-udev-settle.service local-fs.target
+Wants=systemd-udev-settle.service
+Before=tri-server.service getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tri-datadisk
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

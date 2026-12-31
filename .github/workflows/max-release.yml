@@ -1,0 +1,36 @@
+# Publishes a TrimangeesOS Max .triupdate as a GitHub Release whenever system/version.json gets a new version.
+# TrimangeesOS Max checks these releases (tags "max-v…") and offers to install them by itself.
+name: TrimangeesOS Max — release update
+on:
+  push:
+    branches: [trimangeesos-max]
+    paths: ['system/**', 'RELEASE_NOTES.md']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Work out the version
+        id: v
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('system/version.json'))['version'])")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "max-v$V" >/dev/null 2>&1; then echo "exists=1" >> "$GITHUB_OUTPUT"; echo "max-v$V already released"; fi
+      - name: Build the .triupdate
+        if: steps.v.outputs.exists != '1'
+        run: |
+          V=${{ steps.v.outputs.version }}
+          awk -v v="## $V" '$0==v{f=1;next} /^## /{f=0} f' RELEASE_NOTES.md > notes.txt
+          [ -s notes.txt ] || echo "TrimangeesOS Max $V" > notes.txt
+          python3 tools/make-triupdate.py "$V" "$(head -c 600 notes.txt)"
+          ls -la dist
+      - name: Publish the release
+        if: steps.v.outputs.exists != '1'
+        run: |
+          V=${{ steps.v.outputs.version }}
+          gh release create "max-v$V" "dist/TrimangeesOS-Max-$V.triupdate" --target "$GITHUB_SHA" --title "TrimangeesOS Max $V" --notes-file notes.txt

@@ -1,0 +1,13 @@
+[Unit]
+Description=TrimangeesOS Max system server (TriFS, TriUpdate, terminal)
+After=network.target systemd-udevd.service systemd-modules-load.service
+Before=getty@tty1.service
+
+[Service]
+ExecStart=/usr/bin/node /opt/trimangees/system/server/boot.js
+Restart=always
+RestartSec=1
+Environment=NODE_NO_WARNINGS=1
+
+[Install]
+WantedBy=multi-user.target

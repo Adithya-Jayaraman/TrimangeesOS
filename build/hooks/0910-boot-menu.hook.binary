@@ -1,0 +1,14 @@
+#!/bin/sh
+# Boot straight into TrimangeesOS Max after 3 seconds, and name the menu entry
+for f in isolinux/isolinux.cfg isolinux/menu.cfg isolinux/live.cfg; do
+  [ -f "$f" ] || continue
+  sed -i 's/^timeout .*/timeout 30/' "$f"
+  sed -i 's/Live system ([a-z0-9]*)/TrimangeesOS Max/; s/Live system/TrimangeesOS Max/' "$f"
+done
+grep -q '^timeout' isolinux/isolinux.cfg 2>/dev/null || echo 'timeout 30' >> isolinux/isolinux.cfg || true
+for f in boot/grub/grub.cfg boot/grub/config.cfg; do
+  [ -f "$f" ] || continue
+  sed -i 's/^set timeout=.*/set timeout=3/' "$f"
+  sed -i 's/Live system ([a-z0-9]*)/TrimangeesOS Max/; s/Live system/TrimangeesOS Max/' "$f"
+done
+grep -q 'set timeout=' boot/grub/grub.cfg 2>/dev/null || sed -i '1i set timeout=3' boot/grub/grub.cfg 2>/dev/null || true

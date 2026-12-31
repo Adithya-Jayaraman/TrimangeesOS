@@ -1,0 +1,27 @@
+#!/bin/bash
+# First start in VirtualBox: turn the empty virtual hard disk (made by Create-VM.bat) into the
+# TrimangeesOS data disk, so programs you install (Chrome, Windows apps) stay after a restart.
+# It only ever touches a disk that is completely empty, and only inside a virtual machine.
+grep -q '/run/live/persistence' /proc/mounts && exit 0
+systemd-detect-virt -q || exit 0
+for d in /dev/sda /dev/sdb /dev/vda /dev/vdb /dev/nvme0n1; do
+  [ -b "$d" ] || continue
+  n=$(basename "$d")
+  [ "$(cat /sys/block/$n/ro 2>/dev/null)" = 0 ] || continue
+  [ "$(cat /sys/block/$n/removable 2>/dev/null)" = 0 ] || continue
+  [ "$(lsblk -dno TYPE "$d")" = disk ] || continue
+  [ "$(lsblk -no NAME "$d" | wc -l)" = 1 ] || continue        # already has partitions
+  blkid -p "$d" >/dev/null 2>&1 && continue                    # already has something on it
+  [ "$(blockdev --getsize64 "$d")" -gt 2000000000 ] || continue
+  if [ -n "$(head -c 1048576 "$d" | tr -d '\0' | head -c 1)" ]; then continue; fi   # not blank
+  chvt 1 2>/dev/null
+  printf '\n\n   TrimangeesOS Max: setting up your data disk (one time only)...\n' > /dev/tty1
+  parted -s "$d" mklabel gpt mkpart TRIDATA ext4 1MiB 100% || exit 0
+  partprobe "$d"; udevadm settle; sleep 1
+  p="${d}1"; [ -b "$p" ] || p="${d}p1"
+  mkfs.ext4 -F -q -L persistence "$p" || exit 0
+  mkdir -p /mnt/tridata && mount "$p" /mnt/tridata && echo "/ union" > /mnt/tridata/persistence.conf && umount /mnt/tridata
+  printf '   Done! Restarting once, then TrimangeesOS will remember everything.\n' > /dev/tty1
+  sleep 3; systemctl reboot; exit 0
+done
+exit 0

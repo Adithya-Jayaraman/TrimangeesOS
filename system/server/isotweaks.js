@@ -1,0 +1,57 @@
+// TrimangeesOS Max 2.0.2 — small fixes to the ISO itself, applied by the system server (root) every start,
+// so a .triupdate can improve the ISO without reinstalling it. Each fix is safe to run again and again.
+'use strict';
+const fs = require('fs');
+
+const SESSION = '/opt/trimangees/session.sh';
+const MARK = '# TRI-SESSION-V3';
+const session = `#!/bin/bash
+${MARK}
+# TrimangeesOS Max graphical session (runs as user "tri" inside X) — written by the system server (isotweaks.js)
+xset s off -dpms s noblank 2>/dev/null
+
+# wait for the system server (it also mounts the pendrive)
+for i in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:7777/api/status && break; sleep 0.5; done
+
+# screen size: the one chosen in Settings, otherwise the biggest common one that works
+OUT=$(xrandr | awk '/ connected/{print $1; exit}')
+SAVED=$(sed -n 's/.*"resolution": *"\\([0-9]*x[0-9]*\\)".*/\\1/p' /mnt/trimangees/TrimangeesOS-Max/.machine.json 2>/dev/null)
+for m in $SAVED 1920x1080 1600x900 1366x768 1280x800 1280x720; do
+  xrandr --output "$OUT" --mode "$m" 2>/dev/null && break
+done
+
+# sound server (if installed) — started here so it is ready before the desktop
+command -v pulseaudio >/dev/null && pulseaudio --check 2>/dev/null || { command -v pulseaudio >/dev/null && pulseaudio --start --exit-idle-time=-1 2>/dev/null; }
+
+# a small window manager for Chrome and Windows programs (the TrimangeesOS desktop stays underneath)
+[ -f "$HOME/.config/openbox/rc.xml" ] || { mkdir -p "$HOME/.config/openbox"; cp /etc/skel/.config/openbox/rc.xml "$HOME/.config/openbox/"; }
+openbox --config-file "$HOME/.config/openbox/rc.xml" &
+sleep 1
+
+# use the graphics card when VirtualBox offers one (3D acceleration); if the desktop keeps crashing with it,
+# fall back to software drawing and remember that
+GPU="--ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy --enable-features=CanvasOopRasterization"
+[ -f "$HOME/.config/trimangees-nogpu" ] && GPU="--disable-gpu-compositing"
+FAILS=0
+while true; do
+  T0=$(date +%s)
+  /opt/trimangees/electron/electron --no-sandbox --class=trimangeesos-max-host $GPU /opt/trimangees/host
+  if [ $(( $(date +%s) - T0 )) -lt 25 ]; then FAILS=$((FAILS + 1)); else FAILS=0; fi
+  if [ $FAILS -ge 2 ] && [ ! -f "$HOME/.config/trimangees-nogpu" ]; then touch "$HOME/.config/trimangees-nogpu"; GPU="--disable-gpu-compositing"; FAILS=0; fi
+  sleep 1
+done
+`;
+
+module.exports = function applyIsoTweaks() {
+  if (process.platform !== 'linux' || !fs.existsSync('/opt/trimangees')) return;
+  const done = [];
+  try {
+    const cur = fs.existsSync(SESSION) ? fs.readFileSync(SESSION, 'utf8') : '';
+    if (!cur.includes(MARK)) { fs.writeFileSync(SESSION, session, { mode: 0o755 }); done.push('session'); }
+  } catch (e) { console.error('[isotweaks] session', e.message); }
+  try {   // sound fix, if PulseAudio is installed
+    const pa = '/etc/pulse/default.pa';
+    if (fs.existsSync(pa)) { const t = fs.readFileSync(pa, 'utf8'); if (/^load-module module-udev-detect$/m.test(t)) { fs.writeFileSync(pa, t.replace(/^load-module module-udev-detect$/m, 'load-module module-udev-detect tsched=0')); done.push('pulse'); } }
+  } catch (e) { console.error('[isotweaks] pulse', e.message); }
+  if (done.length) console.log('[isotweaks] applied:', done.join(', '));
+};

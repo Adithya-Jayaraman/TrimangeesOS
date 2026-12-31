@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+systemctl enable tri-server.service
+systemctl enable NetworkManager.service || true
+chmod +x /opt/trimangees/session.sh /opt/trimangees/electron/electron
+chmod 4755 /opt/trimangees/electron/chrome-sandbox || true
+echo vboxsf >> /etc/modules

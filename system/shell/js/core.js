@@ -1,0 +1,331 @@
+// TrimangeesOS Max — core: helpers, settings, window manager, notifications, menus, dialogs, app registry
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else if (k === 'text') e.textContent = v;
+      else if (k === 'style' && typeof v === 'object') { for (const [sk, sv] of Object.entries(v)) { if (sv == null) continue; if (sk.startsWith('--')) e.style.setProperty(sk, sv); else e.style[sk] = sv; } }
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid.nodeType ? kid : document.createTextNode(kid));
+    return e;
+  }
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : b < 1073741824 ? (b / 1048576).toFixed(1) + ' MB' : (b / 1073741824).toFixed(2) + ' GB';
+  const fmtDate = t => { const d = new Date(t); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); };
+  const ext = n => { const i = n.lastIndexOf('.'); return i > 0 ? n.slice(i + 1).toLowerCase() : ''; };
+  const joinPath = (a, b) => (a.replace(/\/$/, '') + '/' + b).replace(/\/+/g, '/');
+  const parentPath = p => { const i = p.replace(/\/$/, '').lastIndexOf('/'); return i <= 0 ? '/' : p.slice(0, i); };
+  const baseName = p => p.replace(/\/$/, '').split('/').pop();
+  const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+  // ---------------- per-user settings, saved on the pendrive ----------------
+  const DEFAULTS = {
+    theme: 'dark', accent: '#ff8a3d', wallpaper: 'builtin:alpenglow', transparency: true, taskbarAlign: 'center', autohide: false,
+    pinned: ['explorer', 'browser', 'store', 'settings', 'notepad', 'terminal', 'photos', 'calc'],
+    startPinned: ['explorer', 'browser', 'settings', 'store', 'notepad', 'terminal', 'photos', 'media', 'paint', 'calc', 'clock', 'calendar', 'weather', 'keep', 'taskmgr', 'update', 'snip', 'help'],
+    clock24: false, showSeconds: false, nightLight: false, brightness: 100, focus: false, desktopIcons: true, iconPositions: {},
+    recent: [], city: { name: 'Whitefield, Bengaluru', lat: 12.9698, lon: 77.7500 }, homepage: 'tri://start', soundOn: true,
+    browserBookmarks: [{ t: 'Wikipedia', u: 'https://en.wikipedia.org' }, { t: 'Zoom Earth', u: 'https://zoom.earth' }, { t: 'GitHub', u: 'https://github.com' }, { t: 'Open-Meteo', u: 'https://open-meteo.com' }]
+  };
+  const Settings = {
+    user: null, data: { ...DEFAULTS },
+    file() { return `/Users/${this.user}/.tri/settings.json`; },
+    async load(user) { this.user = user; const d = await API.readJSON(this.file(), {}); this.data = { ...DEFAULTS, ...d }; return this.data; },
+    get(k) { return this.data[k]; },
+    set(k, v) { this.data[k] = v; this.save(); Bus.emit('setting:' + k, v); Bus.emit('settings'); },
+    save: debounce(function () { if (Settings.user) API.writeJSON(Settings.file(), Settings.data).catch(() => {}); }, 400),
+    addRecent(path) { const r = this.data.recent.filter(x => x.path !== path); r.unshift({ path, t: Date.now() }); this.set('recent', r.slice(0, 12)); }
+  };
+
+  // tiny event bus
+  const Bus = { m: {}, on(e, f) { (this.m[e] = this.m[e] || []).push(f); return () => this.m[e] = this.m[e].filter(x => x !== f); }, emit(e, d) { (this.m[e] || []).forEach(f => { try { f(d); } catch (err) { console.error(err); } }); } };
+
+  // ---------------- sounds (generated, no files needed) ----------------
+  let actx;
+  function sound(kind) {
+    if (!Settings.get('soundOn')) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (kind === 'boot') { // warm rising chord for start-up
+        [[196, 0], [294, .08], [392, .2], [494, .34], [587, .5], [784, .7]].forEach(([f, t], i) => {
+          const o = actx.createOscillator(), g = actx.createGain(); o.type = i < 2 ? 'triangle' : 'sine'; o.frequency.value = f;
+          const s0 = actx.currentTime + t; g.gain.setValueAtTime(0, s0); g.gain.linearRampToValueAtTime(i < 2 ? .07 : .06, s0 + .25); g.gain.exponentialRampToValueAtTime(.0001, s0 + 2.6);
+          o.connect(g).connect(actx.destination); o.start(s0); o.stop(s0 + 2.7);
+        });
+        return;
+      }
+      const notes = { notify: [[880, 0], [1318, .09]], startup: [[392, 0], [523, .14], [659, .28], [988, .44]], error: [[220, 0], [196, .12]], lock: [[660, 0], [440, .1]], logon: [[523, 0], [784, .12]] }[kind] || [[700, 0]];
+      notes.forEach(([f, t]) => {
+        const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0, actx.currentTime + t); g.gain.linearRampToValueAtTime(.12, actx.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + t + (kind === 'startup' ? .9 : .4));
+        o.connect(g).connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + 1);
+      });
+    } catch {}
+  }
+
+  // ---------------- notifications ----------------
+  const Notify = {
+    list: [],
+    push({ app = 'TrimangeesOS', icon, title, body = '', actions = [], silent = false, timeout = 6000 }) {
+      const n = { id: Math.random().toString(36).slice(2), app, icon: icon || Icons.A.logo(), title, body, t: Date.now() };
+      this.list.unshift(n); Bus.emit('notify', n);
+      if (Settings.get('focus')) return n;
+      if (!silent) sound('notify');
+      const t = h('div', { class: 'toast' },
+        h('div', { class: 'nh', html: n.icon + `<span>${esc(app)}</span>` }), h('b', { text: title }), body ? h('div', { class: 'muted', text: body }) : null,
+        actions.length ? h('div', { class: 'acts' }, actions.map(a => h('button', { class: 'btn' + (a.primary ? ' primary' : ''), text: a.label, onclick: e => { e.stopPropagation(); a.run(); close(); } }))) : null,
+        h('button', { class: 'iconbtn x', style: { position: 'absolute', top: '8px', right: '8px', width: '26px', height: '26px' }, html: Icons.U.x, onclick: e => { e.stopPropagation(); close(); } }));
+      const close = () => { t.classList.add('out'); setTimeout(() => t.remove(), 250); };
+      $('#toasts').append(t); if (timeout) setTimeout(close, timeout + actions.length * 4000);
+      return n;
+    },
+    remove(id) { this.list = this.list.filter(n => n.id !== id); Bus.emit('notify'); },
+    clear() { this.list = []; Bus.emit('notify'); }
+  };
+
+  // ---------------- context menu ----------------
+  let ctxEl = null;
+  function closeMenu() { if (ctxEl) { ctxEl.remove(); ctxEl = null; } }
+  function menu(x, y, items, iconRow) {
+    closeMenu();
+    const m = h('div', { class: 'ctx' });
+    if (iconRow) m.append(h('div', { class: 'iconrow' }, iconRow.map(i => h('button', { class: 'iconbtn', title: i.label, html: i.icon, onclick: () => { closeMenu(); i.run(); } }))));
+    for (const it of items) {
+      if (!it) continue;
+      if (it === '-') { m.append(h('div', { class: 'sep' })); continue; }
+      const row = h('div', { class: 'mi' + (it.disabled ? ' dis' : '') }, it.icon ? h('span', { html: it.icon }) : h('span', { class: 'nosvg' }), h('span', { text: it.label }), it.key ? h('span', { class: 'k', text: it.key }) : it.sub ? h('span', { class: 'k', html: Icons.U.chevR }) : null);
+      if (it.sub) row.addEventListener('mouseenter', () => {
+        $$('.ctx.subm').forEach(s => s.remove());
+        const r = row.getBoundingClientRect(); const s = h('div', { class: 'ctx subm' });
+        it.sub.forEach(si => si === '-' ? s.append(h('div', { class: 'sep' })) : s.append(h('div', { class: 'mi', onclick: () => { closeMenu(); $$('.ctx.subm').forEach(x => x.remove()); si.run(); } }, si.icon ? h('span', { html: si.icon }) : h('span', { class: 'nosvg' }), h('span', { text: si.label }), si.checked ? h('span', { class: 'k', html: Icons.U.check }) : null)));
+        document.body.append(s); const sw = s.offsetWidth;
+        s.style.left = (r.right + sw > innerWidth ? r.left - sw : r.right) + 'px'; s.style.top = Math.min(r.top - 4, innerHeight - s.offsetHeight - 8) + 'px';
+      });
+      else row.addEventListener('mouseenter', () => $$('.ctx.subm').forEach(s => s.remove()));
+      if (it.run) row.addEventListener('click', () => { closeMenu(); $$('.ctx.subm').forEach(s => s.remove()); it.run(); });
+      m.append(row);
+    }
+    document.body.append(m); ctxEl = m;
+    m.style.left = Math.min(x, innerWidth - m.offsetWidth - 6) + 'px'; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 6) + 'px';
+  }
+  document.addEventListener('mousedown', e => { if (ctxEl && !e.target.closest('.ctx')) { closeMenu(); $$('.ctx.subm').forEach(s => s.remove()); } }, true);
+
+  // ---------------- dialogs (inside a window, or system-wide) ----------------
+  function dialog({ title, body, input, value = '', buttons = [{ label: 'OK', primary: true, value: true }, { label: 'Cancel', value: null }], host, type }) {
+    return new Promise(res => {
+      const back = h('div', { class: host ? 'dialog-back' : 'sys-dialog-back' });
+      const inp = input ? h('input', { class: 'input', style: { width: '100%', marginTop: '12px' }, value, type: type || 'text' }) : null;
+      const done = v => { back.remove(); res(v); };
+      const d = h('div', { class: 'dialog' }, h('div', { class: 'dbody' }, h('h3', { text: title }), body ? (body.nodeType ? body : h('div', { class: 'muted', html: body })) : null, inp),
+        h('div', { class: 'dfoot' }, buttons.map(b => h('button', { class: 'btn' + (b.primary ? ' primary' : '') + (b.danger ? ' danger' : ''), text: b.label, onclick: () => done(b.value === true && inp ? inp.value : b.value) }))));
+      back.append(d); (host || document.body).append(back);
+      if (inp) { inp.focus(); const dot = value.lastIndexOf('.'); inp.setSelectionRange(0, dot > 0 ? dot : value.length); inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(inp.value); if (e.key === 'Escape') done(null); }); }
+      back.addEventListener('keydown', e => { if (e.key === 'Escape') done(null); });
+    });
+  }
+  const confirmBox = (title, body, host, okLabel = 'Yes') => dialog({ title, body, host, buttons: [{ label: okLabel, primary: true, value: true }, { label: 'Cancel', value: false }] });
+  const promptBox = (title, value, host, body) => dialog({ title, body, input: true, value, host });
+
+  // file picker dialog (open / save) — a mini Explorer
+  function filePicker({ mode = 'open', title, start, name = '', filter, host }) {
+    return new Promise(async res => {
+      let cwd = start || `/Users/${Settings.user}/Documents`; let picked = null;
+      const back = h('div', { class: host ? 'dialog-back' : 'sys-dialog-back' });
+      const list = h('div', { style: { height: '300px', overflow: 'auto', background: 'var(--win-content)', borderRadius: '6px', border: '1px solid var(--border)' } });
+      const pathEl = h('div', { class: 'small muted', style: { margin: '6px 0' } });
+      const nameIn = h('input', { class: 'input', style: { flex: '1' }, value: name });
+      const places = ['Desktop', 'Documents', 'Downloads', 'Pictures', 'Music', 'Videos'].map(f => h('div', { class: 'navi', html: Icons.U[{ Desktop: 'desktop', Documents: 'doc', Downloads: 'dl', Pictures: 'pics', Music: 'music', Videos: 'videos' }[f]] + f, onclick: () => go(`/Users/${Settings.user}/${f}`) }));
+      async function go(p) {
+        cwd = p; pathEl.textContent = 'TRIMANGEES' + p; list.innerHTML = '';
+        let items = []; try { items = await API.list(p); } catch {}
+        items = items.filter(i => !i.name.startsWith('.')).sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name));
+        if (p !== '/') list.append(h('div', { class: 'sitem', html: Icons.U.up + '<b>..</b>', ondblclick: () => go(parentPath(p)), onclick: () => go(parentPath(p)) }));
+        for (const it of items) {
+          if (!it.dir && filter && !filter.includes(ext(it.name))) continue;
+          const row = h('div', { class: 'sitem', html: Icons.fileIcon(it.name, it.dir) + `<div><b>${esc(it.name)}</b><small>${it.dir ? 'Folder' : fmtSize(it.size)}</small></div>` });
+          row.onclick = () => { $$('.sitem', list).forEach(x => x.classList.remove('kb')); row.classList.add('kb'); if (!it.dir) { nameIn.value = it.name; picked = joinPath(p, it.name); } };
+          row.ondblclick = () => it.dir ? go(joinPath(p, it.name)) : finish();
+          list.append(row);
+        }
+      }
+      const finish = () => { const n = nameIn.value.trim(); if (!n) return; back.remove(); res(joinPath(cwd, n)); };
+      const d = h('div', { class: 'dialog', style: { width: 'min(720px,94%)' } },
+        h('div', { class: 'dbody' }, h('h3', { text: title || (mode === 'save' ? 'Save as' : 'Open') }),
+          h('div', { style: { display: 'flex', gap: '12px' } }, h('div', { style: { width: '170px' } }, places), h('div', { style: { flex: '1', minWidth: '0' } }, pathEl, list))),
+        h('div', { class: 'dfoot', style: { alignItems: 'center' } }, h('span', { class: 'small', text: 'File name' }), nameIn,
+          h('button', { class: 'btn primary', style: { flex: 'none' }, text: mode === 'save' ? 'Save' : 'Open', onclick: finish }),
+          h('button', { class: 'btn', style: { flex: 'none' }, text: 'Cancel', onclick: () => { back.remove(); res(null); } })));
+      nameIn.addEventListener('keydown', e => e.key === 'Enter' && finish());
+      back.append(d); (host || document.body).append(back); go(cwd);
+    });
+  }
+
+  // ---------------- window manager ----------------
+  const WM = {
+    wins: [], z: 100, desk: 0, desks: 1, active: null,
+    area() { const tb = Settings.get('autohide') ? 0 : 50; return { w: innerWidth, h: innerHeight - tb }; },
+    create(opts) {
+      const id = 'w' + Math.random().toString(36).slice(2, 9);
+      const A = WM.area();
+      const w = Math.min(opts.width || 900, A.w - 40), hh = Math.min(opts.height || 600, A.h - 40);
+      const off = (WM.wins.length % 8) * 26;
+      const win = { id, app: opts.app, title: opts.title || '', icon: opts.icon, desk: WM.desk, state: 'normal', onclose: opts.onclose, x: opts.x ?? Math.max(10, (A.w - w) / 2 - 80 + off), y: opts.y ?? Math.max(10, (A.h - hh) / 2 - 40 + off), w, h: hh };
+      const el = h('div', { class: 'window', id, style: { left: win.x + 'px', top: win.y + 'px', width: w + 'px', height: hh + 'px', zIndex: ++WM.z } });
+      const ctl = h('div', { class: 'wctl' },
+        h('button', { title: 'Minimize', html: Icons.U.min, onclick: e => { e.stopPropagation(); WM.minimize(win); } }),
+        opts.resizable === false ? null : win.maxBtn = h('button', { title: 'Maximize', html: Icons.U.max, onclick: e => { e.stopPropagation(); WM.toggleMax(win); } }),
+        h('button', { class: 'close', title: 'Close', html: Icons.U.close, onclick: e => { e.stopPropagation(); WM.close(win); } }));
+      const tb = h('div', { class: 'titlebar' }, h('div', { class: 'ticon', html: opts.icon || '' }), win.titleEl = h('div', { class: 'title', text: win.title }), win.extra = h('div', { class: 'tb-extra' }), ctl);
+      const body = h('div', { class: 'wbody' + (opts.contentBg === false ? '' : ' content-bg') });
+      el.append(tb, body);
+      if (opts.resizable !== false) for (const d of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) el.append(h('div', { class: 'resizer ' + d, onmousedown: e => WM.startResize(e, win, d) }));
+      win.el = el; win.body = body; win.tb = tb;
+      el.addEventListener('mousedown', () => WM.focus(win), true);
+      tb.addEventListener('mousedown', e => { if (e.button === 0 && !e.target.closest('button, input, .tb-extra')) WM.startDrag(e, win); });
+      tb.addEventListener('dblclick', e => { if (!e.target.closest('button, input') && opts.resizable !== false) WM.toggleMax(win); });
+      tb.addEventListener('contextmenu', e => { e.preventDefault(); menu(e.clientX, e.clientY, [
+        { label: 'Restore', icon: Icons.U.restore, disabled: win.state === 'normal', run: () => WM.restore(win) },
+        { label: 'Minimize', icon: Icons.U.min, run: () => WM.minimize(win) },
+        { label: 'Maximize', icon: Icons.U.max, disabled: win.state === 'max', run: () => WM.maximize(win) },
+        { label: 'Move to desktop', icon: Icons.U.taskview, sub: Array.from({ length: WM.desks }, (_, i) => ({ label: 'Desktop ' + (i + 1), checked: win.desk === i, run: () => { win.desk = i; WM.applyDesk(); } })) },
+        '-', { label: 'Close', icon: Icons.U.close, key: 'Alt+F4', run: () => WM.close(win) }]); });
+      // snap layouts flyout on hovering maximize
+      if (win.maxBtn) { let t; win.maxBtn.addEventListener('mouseenter', () => { t = setTimeout(() => WM.snapFlyout(win), 520); }); win.maxBtn.addEventListener('mouseleave', () => clearTimeout(t)); }
+      $('#windows').append(el); WM.wins.push(win); WM.focus(win);
+      if (opts.max) WM.maximize(win, true);
+      Bus.emit('wins'); return win;
+    },
+    setTitle(win, t) { win.title = t; win.titleEl.textContent = t; Bus.emit('wins'); },
+    focus(win) {
+      if (!win) { WM.active = null; WM.wins.forEach(w => w.el.classList.add('inactive')); Bus.emit('wins'); return; }
+      if (win.desk !== WM.desk) WM.switchDesk(win.desk);
+      if (win.state === 'min') WM.unminimize(win);
+      if (WM.active === win && +win.el.style.zIndex === WM.z) return;
+      win.el.style.zIndex = ++WM.z; WM.active = win;
+      WM.wins.forEach(w => w.el.classList.toggle('inactive', w !== win)); Bus.emit('wins');
+    },
+    topVisible() { return WM.wins.filter(w => w.desk === WM.desk && w.state !== 'min').sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0] || null; },
+    close(win) {
+      if (win.onclose && win.onclose() === false) return;
+      win.el.classList.add('closing'); setTimeout(() => win.el.remove(), 180);
+      WM.wins = WM.wins.filter(w => w !== win); if (WM.active === win) WM.focus(WM.topVisible()); Bus.emit('wins');
+    },
+    minimize(win) { win.prevState = win.state === 'min' ? win.prevState : win.state; win.state = 'min'; win.el.classList.add('min'); if (WM.active === win) WM.focus(WM.topVisible()); Bus.emit('wins'); },
+    unminimize(win) { win.state = win.prevState || 'normal'; win.el.classList.remove('min'); },
+    place(win, r, anim = true) { if (anim) { win.el.classList.add('anim'); setTimeout(() => win.el.classList.remove('anim'), 230); } Object.assign(win.el.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); },
+    maximize(win, noAnim) { if (win.state === 'normal') win.saved = { x: win.x, y: win.y, w: win.w, h: win.h }; win.state = 'max'; win.el.classList.add('max'); const A = WM.area(); WM.place(win, { x: 0, y: 0, w: A.w, h: A.h }, !noAnim); if (win.maxBtn) win.maxBtn.innerHTML = Icons.U.restore; Bus.emit('wins'); },
+    restore(win) { const s = win.saved || win; win.state = 'normal'; win.el.classList.remove('max'); Object.assign(win, s); WM.place(win, s); if (win.maxBtn) win.maxBtn.innerHTML = Icons.U.max; Bus.emit('wins'); },
+    toggleMax(win) { win.state === 'normal' ? WM.maximize(win) : WM.restore(win); },
+    snap(win, zone) {
+      const A = WM.area(); const W = A.w, H = A.h;
+      const zones = { left: [0, 0, W / 2, H], right: [W / 2, 0, W / 2, H], tl: [0, 0, W / 2, H / 2], tr: [W / 2, 0, W / 2, H / 2], bl: [0, H / 2, W / 2, H / 2], br: [W / 2, H / 2, W / 2, H / 2],
+        t1: [0, 0, W / 3, H], t2: [W / 3, 0, W / 3, H], t3: [2 * W / 3, 0, W / 3, H], l23: [0, 0, 2 * W / 3, H], r13: [2 * W / 3, 0, W / 3, H], l13: [0, 0, W / 3, H], r23: [W / 3, 0, 2 * W / 3, H] };
+      if (zone === 'max') return WM.maximize(win);
+      const z = zones[zone]; if (!z) return;
+      if (win.state === 'normal') win.saved = { x: win.x, y: win.y, w: win.w, h: win.h };
+      win.state = 'snap'; win.el.classList.remove('max'); WM.place(win, { x: z[0], y: z[1], w: z[2], h: z[3] }); if (win.maxBtn) win.maxBtn.innerHTML = Icons.U.max; Bus.emit('wins');
+    },
+    snapFlyout(win) {
+      $$('.snap-flyout').forEach(f => f.remove());
+      const layouts = [
+        { cols: '1fr 1fr', rows: '1fr', z: ['left', 'right'] }, { cols: '2fr 1fr', rows: '1fr', z: ['l23', 'r13'] }, { cols: '1fr 1fr 1fr', rows: '1fr', z: ['t1', 't2', 't3'] },
+        { cols: '1fr 1fr', rows: '1fr 1fr', z: ['tl', 'tr', 'bl', 'br'] }, { cols: '1fr 2fr', rows: '1fr', z: ['l13', 'r23'] }, { cols: '1fr', rows: '1fr', z: ['max'] }];
+      const f = h('div', { class: 'snap-flyout' }, layouts.map(l => h('div', { class: 'snap-layout', style: { gridTemplateColumns: l.cols, gridTemplateRows: l.rows } }, l.z.map(z => h('i', { onclick: () => { f.remove(); WM.snap(win, z); } })))));
+      document.body.append(f);
+      const r = win.maxBtn.getBoundingClientRect(); f.style.left = Math.min(r.left - 120, innerWidth - f.offsetWidth - 8) + 'px'; f.style.top = (r.bottom + 6) + 'px';
+      const kill = e => { if (!f.contains(e.relatedTarget) && e.relatedTarget !== win.maxBtn && !win.maxBtn.contains(e.relatedTarget)) { f.remove(); win.maxBtn.removeEventListener('mouseleave', kill); f.removeEventListener('mouseleave', kill); } };
+      win.maxBtn.addEventListener('mouseleave', kill); f.addEventListener('mouseleave', kill);
+    },
+    startDrag(e, win) {
+      const sx = e.clientX, sy = e.clientY; let moved = false; let zone = null;
+      const shield = h('div', { class: 'drag-shield' }); document.body.append(shield);
+      const pv = $('#snap-preview'); const A = WM.area();
+      const mm = ev => {
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+        if (!moved && (win.state === 'max' || win.state === 'snap')) { // pull a maximized window back to normal size under the cursor
+          const s = win.saved || { w: win.w, h: win.h }; const ratio = (sx - win.el.offsetLeft) / win.el.offsetWidth;
+          win.state = 'normal'; win.el.classList.remove('max'); if (win.maxBtn) win.maxBtn.innerHTML = Icons.U.max;
+          win.w = s.w; win.h = s.h; win.x = sx - s.w * ratio; win.y = 0; WM.place(win, win, false); Bus.emit('wins');
+        }
+        if (!moved) { win.ox = win.x = win.el.offsetLeft; win.oy = win.y = win.el.offsetTop; }
+        moved = true;
+        win.x = win.ox + dx; win.y = Math.max(0, win.oy + dy); win.el.style.left = win.x + 'px'; win.el.style.top = win.y + 'px';
+        const x = ev.clientX, y = ev.clientY, m = 8, c = 60;
+        zone = y <= m ? (x < c ? 'tl' : x > A.w - c ? 'tr' : 'max') : x <= m ? (y < c ? 'tl' : y > A.h - c ? 'bl' : 'left') : x >= A.w - m ? (y < c ? 'tr' : y > A.h - c ? 'br' : 'right') : null;
+        if (zone) { const W = A.w, H = A.h; const r = { max: [0, 0, W, H], left: [0, 0, W / 2, H], right: [W / 2, 0, W / 2, H], tl: [0, 0, W / 2, H / 2], tr: [W / 2, 0, W / 2, H / 2], bl: [0, H / 2, W / 2, H / 2], br: [W / 2, H / 2, W / 2, H / 2] }[zone];
+          Object.assign(pv.style, { left: r[0] + 8 + 'px', top: r[1] + 8 + 'px', width: r[2] - 16 + 'px', height: r[3] - 16 + 'px' }); pv.classList.add('on'); }
+        else pv.classList.remove('on');
+      };
+      const mu = () => { shield.remove(); removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); pv.classList.remove('on'); if (moved && zone) WM.snap(win, zone); };
+      addEventListener('mousemove', mm); addEventListener('mouseup', mu);
+    },
+    startResize(e, win, dir) {
+      e.preventDefault(); e.stopPropagation(); WM.focus(win);
+      const sx = e.clientX, sy = e.clientY, o = { x: win.el.offsetLeft, y: win.el.offsetTop, w: win.el.offsetWidth, h: win.el.offsetHeight };
+      const shield = h('div', { class: 'drag-shield', style: { cursor: dir + '-resize' } }); document.body.append(shield);
+      win.state = 'normal';
+      const mm = ev => {
+        const dx = ev.clientX - sx, dy = ev.clientY - sy; let { x, y, w, h: hh } = o;
+        if (dir.includes('e')) w = Math.max(320, o.w + dx); if (dir.includes('s')) hh = Math.max(200, o.h + dy);
+        if (dir.includes('w')) { w = Math.max(320, o.w - dx); x = o.x + o.w - w; } if (dir.includes('n')) { hh = Math.max(200, o.h - dy); y = Math.max(0, o.y + o.h - hh); }
+        Object.assign(win, { x, y, w, h: hh }); WM.place(win, win, false); Bus.emit('resize:' + win.id);
+      };
+      const mu = () => { shield.remove(); removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); };
+      addEventListener('mousemove', mm); addEventListener('mouseup', mu);
+    },
+    // virtual desktops
+    applyDesk() { WM.wins.forEach(w => w.el.style.display = w.desk === WM.desk ? '' : 'none'); Bus.emit('wins'); },
+    switchDesk(i) { WM.desk = Math.max(0, Math.min(WM.desks - 1, i)); WM.applyDesk(); WM.active = WM.topVisible(); Bus.emit('desk'); },
+    addDesk() { WM.desks++; WM.switchDesk(WM.desks - 1); },
+    removeDesk(i) { if (WM.desks <= 1) return; WM.wins.forEach(w => { if (w.desk === i) w.desk = Math.max(0, i - 1); else if (w.desk > i) w.desk--; }); WM.desks--; WM.switchDesk(Math.min(WM.desk, WM.desks - 1)); },
+    showDesktop() { const vis = WM.wins.filter(w => w.desk === WM.desk && w.state !== 'min'); if (vis.length) { WM._hidden = vis; vis.forEach(w => WM.minimize(w)); } else if (WM._hidden) { WM._hidden.forEach(w => { WM.unminimize(w); }); WM.focus(WM._hidden[WM._hidden.length - 1]); WM._hidden = null; } },
+    closeAll() { [...WM.wins].forEach(w => { w.onclose = null; w.el.remove(); }); WM.wins = []; WM.active = null; Bus.emit('wins'); }
+  };
+  addEventListener('resize', () => WM.wins.forEach(w => { if (w.state === 'max') WM.maximize(w, true); }));
+
+  // ---------------- app registry ----------------
+  const Apps = {
+    list: {},
+    register(id, def) { this.list[id] = { id, ...def }; },
+    get(id) { return this.list[id]; },
+    all() { return Object.values(this.list).filter(a => !a.hidden).sort((a, b) => a.name.localeCompare(b.name)); },
+    icon(id) { const a = this.list[id]; return a ? (typeof a.icon === 'function' ? a.icon() : a.icon) : Icons.A.htmlapp(); },
+    open(id, args = {}) {
+      const a = this.list[id]; if (!a) return Notify.push({ title: 'App not found', body: id });
+      if (a.single) { const ex = WM.wins.find(w => w.app === id); if (ex) { WM.focus(ex); ex.onargs && ex.onargs(args); return ex; } }
+      const win = WM.create({ app: id, title: a.name, icon: Apps.icon(id), width: a.width, height: a.height, resizable: a.resizable, contentBg: a.contentBg, max: a.max });
+      try { a.launch(win, args); } catch (e) { console.error(e); win.body.append(h('div', { class: 'empty', text: 'This app crashed: ' + e.message })); }
+      return win;
+    },
+    async loadInstalled() {
+      for (const k of Object.keys(this.list)) if (this.list[k].installed) delete this.list[k];
+      const list = await API.readJSON('/Apps/apps.json', []);
+      for (const app of list) {
+        this.register('x:' + app.file, { name: app.name, installed: true, file: app.file, width: app.width || 1100, height: app.height || 720, icon: app.iconData ? `<img src="${app.iconData}" alt="">` : Icons.A.htmlapp(),
+          launch: win => { win.body.classList.remove('content-bg'); const f = h('iframe', { src: API.appUrl(app.file), allow: 'camera; microphone; clipboard-read; clipboard-write; fullscreen; geolocation; autoplay', allowfullscreen: true }); win.body.append(f); } });
+      }
+      Bus.emit('apps');
+    }
+  };
+
+  // file associations
+  function openFile(path, isDir) {
+    if (isDir) return Apps.open('explorer', { path });
+    const e = ext(path);
+    Settings.addRecent(path);
+    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'].includes(e)) return Apps.open('photos', { path });
+    if (['mp3', 'wav', 'ogg', 'm4a', 'flac', 'mp4', 'webm', 'mkv', 'mov'].includes(e)) return Apps.open('media', { path });
+    if (['html', 'htm', 'pdf'].includes(e)) return Apps.open('browser', { url: API.url(path), title: baseName(path) });
+    if (e === 'triupdate') return Apps.open('update', { file: path });
+    if (['exe', 'msi', 'bat'].includes(e) && window.TriNative && TriNative.iso) return TriNative.runPath(path);
+    if (['exe', 'msi'].includes(e)) return Notify.push({ title: 'Windows programs', body: baseName(path) + ' is a Windows .exe. TrimangeesOS Max runs HTML apps — install those from TrimangeesStore.' });
+    return Apps.open('notepad', { path });
+  }
+
+  window.Tri = { $, $$, h, esc, fmtSize, fmtDate, ext, joinPath, parentPath, baseName, debounce, Settings, Bus, Notify, menu, closeMenu, dialog, confirmBox, promptBox, filePicker, WM, Apps, openFile, sound };
+})();

@@ -1,0 +1,46 @@
+# Builds the "native pack": Google Chrome + Wine (Windows programs) + PulseAudio (sound), as exact .deb files
+# for the TrimangeesOS Max ISO (Ubuntu 24.04). TrimangeesOS downloads this one file and installs it offline.
+name: TrimangeesOS Max — native pack (Chrome + Windows apps + sound)
+on:
+  push:
+    branches: [trimangeesos-max]
+    paths: ['build/native-pack/**', '.github/workflows/max-native-pack.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the exact packages the ISO needs
+        run: |
+          mkdir -p out/debs && cd out/debs
+          : > ../md5.txt
+          while read -r url name size md5; do
+            [ -n "$url" ] || continue
+            curl -fsSL --retry 5 --retry-delay 3 -o "$name" "$url"
+            echo "${md5#MD5Sum:}  $name" >> ../md5.txt
+          done < ../../build/native-pack/packages.txt
+          md5sum -c ../md5.txt --quiet
+          ls | wc -l
+      - name: Download Google Chrome
+        run: |
+          cd out/debs
+          curl -fsSL --retry 5 -o google-chrome-stable_current_amd64.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          dpkg-deb -f google-chrome-stable_current_amd64.deb Version | tee ../chrome-version.txt
+      - name: Pack it
+        run: |
+          cd out/debs && tar -cf ../trimangees-native-pack.tar *.deb && cd ..
+          S=$(stat -c %s trimangees-native-pack.tar); H=$(sha256sum trimangees-native-pack.tar | cut -c1-64); C=$(cat chrome-version.txt)
+          printf '{"size": %s, "sha256": "%s", "chrome": "%s", "packages": %s, "built": "%s"}\n' "$S" "$H" "$C" "$(ls debs | wc -l)" "$(date -u +%FT%TZ)" > pack.json
+          cat pack.json
+      - name: Publish (replaces the previous pack)
+        run: |
+          gh release delete native-pack --yes --cleanup-tag || true
+          sleep 5
+          gh release create native-pack out/trimangees-native-pack.tar out/pack.json --target "$GITHUB_SHA" --latest=false \
+            --title "Native pack: Chrome + Windows apps + sound" \
+            --notes "Installed automatically by TrimangeesOS Max 2.0.2 and newer on the ISO (Settings › Chrome & Windows apps). Google Chrome $(cat out/chrome-version.txt), Wine 9, PulseAudio."

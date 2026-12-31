@@ -1,0 +1,7 @@
+{
+  "name": "trimangeesos-max-host",
+  "version": "1.0.0",
+  "description": "Full-screen host window for the TrimangeesOS Max desktop",
+  "main": "main.js",
+  "private": true
+}
