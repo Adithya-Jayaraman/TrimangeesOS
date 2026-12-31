@@ -1,5 +1,8 @@
 # TrimangeesOS Max — release notes
 
+## 2.0.7
+Fixes "update failed" when TriUpdate renamed System to System.old: the Chrome/Windows apps installer now runs from a copy in memory (it kept a file in System open, and Windows will not rename a folder with an open file), a running install is stopped before the swap, and if Windows still refuses, the update is written in place. Includes everything from 2.0.6.
+
 ## 2.0.6
 Much smoother in VirtualBox:
 - The desktop was redrawing the whole screen non-stop (the TriHub button's glow under an invisible night-light layer), keeping almost 2 CPU cores busy even when you did nothing. Now it rests at about a tenth of one core.

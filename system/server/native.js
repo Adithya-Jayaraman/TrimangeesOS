@@ -5,6 +5,9 @@ const fs = require('fs'), fsp = fs.promises, path = require('path'), cp = requir
 
 const ON_ISO = process.platform === 'linux' && fs.existsSync('/opt/trimangees/native');
 const USER = 'tri', HOME = '/home/tri';
+let setupProc = null;
+// used by the updater: stop a running install (it starts again by itself later and repairs where it stopped)
+global.__triStopNativeSetup = () => { if (!setupProc) return false; try { process.kill(-setupProc.pid, 'SIGTERM'); } catch {} return true; };
 const LOG = '/var/log/tri-native.log';
 const ENV = () => ({ ...process.env, HOME, USER, LOGNAME: USER, DISPLAY: ':0', XAUTHORITY: HOME + '/.Xauthority', WINEDEBUG: '-all', WINEDLLOVERRIDES: 'mscoree,mshtml=', LANG: 'en_US.UTF-8', XDG_RUNTIME_DIR: '/run/user/1000' });
 const has = bin => { try { cp.execFileSync('sh', ['-c', 'command -v ' + bin], { stdio: 'ignore' }); return true; } catch { return false; } };
@@ -68,9 +71,15 @@ module.exports = function nativeRoutes({ resolve, json }) {
       const b = await json(req); const what = (b.what || ['chrome', 'wine']).filter(x => ['chrome', 'wine'].includes(x));
       if (setup && !setup.done) return { ok: false, error: 'Already installing' };
       fs.writeFileSync(LOG, ''); setup = { what, started: Date.now(), done: false };
-      const script = fs.existsSync(path.join(__dirname, 'native-setup.sh')) ? path.join(__dirname, 'native-setup.sh') : '/opt/trimangees/native/setup.sh';
-      const p = cp.spawn('/bin/bash', [script, ...what], { env: { ...process.env, DEBIAN_FRONTEND: 'noninteractive' }, stdio: ['ignore', fs.openSync(LOG, 'a'), fs.openSync(LOG, 'a')] });
-      p.on('exit', code => { setup.done = true; setup.ok = code === 0; setup.code = code; });
+      let script = fs.existsSync(path.join(__dirname, 'native-setup.sh')) ? path.join(__dirname, 'native-setup.sh') : '/opt/trimangees/native/setup.sh';
+      // 2.0.7: run a copy from memory. Running it straight from the pendrive kept a file in System/ open,
+      // and Windows then refused to rename System/ when an update was installed.
+      try { const run = '/run/tri-native'; fs.rmSync(run, { recursive: true, force: true }); fs.mkdirSync(run + '/native', { recursive: true });
+        fs.copyFileSync(script, run + '/setup.sh'); const ns = path.join(path.dirname(script), 'native', 'nosync.so'); if (fs.existsSync(ns)) fs.copyFileSync(ns, run + '/native/nosync.so');
+        script = run + '/setup.sh'; } catch (e) { console.error('[native] copy setup', e.message); }
+      const p = cp.spawn('/bin/bash', [script, ...what], { cwd: '/', detached: true, env: { ...process.env, DEBIAN_FRONTEND: 'noninteractive' }, stdio: ['ignore', fs.openSync(LOG, 'a'), fs.openSync(LOG, 'a')] });
+      setupProc = p;
+      p.on('exit', code => { setup.done = true; setup.ok = code === 0; setup.code = code; setupProc = null; });
       return { ok: true };
     },
     // start a program: chrome, an .exe/.msi from TriFS, an installed app, or a Wine tool

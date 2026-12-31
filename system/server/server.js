@@ -214,9 +214,18 @@ exports.start = function start(opts) {
       const root = dataRoot(), next = path.join(root, 'System.new'), cur = updRoot(), old = path.join(root, 'System.old');
       await fsp.rm(next, { recursive: true, force: true });
       await copyRecursive(work, next);
-      await fsp.rm(old, { recursive: true, force: true });
-      if (fs.existsSync(cur)) await fsp.rename(cur, old);
-      await fsp.rename(next, cur);
+      await fsp.rm(old, { recursive: true, force: true }).catch(() => {});
+      // 2.0.7: Windows (the pendrive in VirtualBox) refuses to rename a folder while any file in it is open.
+      // Stop a running Chrome/Windows-apps install first, try a few times, and if it still refuses, update in place.
+      if (global.__triStopNativeSetup && global.__triStopNativeSetup()) await new Promise(r => setTimeout(r, 2500));
+      const tryRename = async (a, b) => { for (let i = 0; i < 6; i++) { try { await fsp.rename(a, b); return true; } catch (e) { if (i === 5) return false; await new Promise(r => setTimeout(r, 1500)); } } };
+      let swapped = !fs.existsSync(cur) || await tryRename(cur, old);
+      if (swapped) { if (!await tryRename(next, cur)) { await copyRecursive(next, cur); await fsp.rm(next, { recursive: true, force: true }).catch(() => {}); } }
+      else {   // in place: keep a copy for rollback, then write the new files over the old ones
+        if (!fs.existsSync(old)) await copyRecursive(cur, old).catch(() => {});
+        await copyRecursive(next, cur);
+        await fsp.rm(next, { recursive: true, force: true }).catch(() => {});
+      }
       const hist = await updHistory();
       hist.unshift({ version: man.version, from: sys.version, date: new Date().toISOString(), notes: man.notes || '' });
       await fsp.writeFile(path.join(root, 'Updates', 'history.json'), JSON.stringify(hist.slice(0, 50), null, 2));
