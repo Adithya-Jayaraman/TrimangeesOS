@@ -1,5 +1,10 @@
 # TrimangeesOS Max — release notes
 
+## 2.1.1
+- External monitors now work on laptops with two graphics chips (Acer Nitro 5 and most gaming laptops), where the HDMI port is wired to the NVIDIA chip: TrimangeesOS joins the two chips like Windows does.
+- New Settings > Display & pointer: choose Duplicate, External monitor only or Laptop screen only. A monitor is picked up within a few seconds of plugging it in.
+- Mouse pointer size: Normal, Large, Larger, Huge, Giant.
+
 ## 2.1.0
 TrimangeesOS Max can now run on a real PC from a USB stick (PC edition ISO):
 - Wi-Fi: Settings > Wi-Fi lists nearby networks, asks for the password, remembers networks, hidden networks too. Offers to connect on first start.

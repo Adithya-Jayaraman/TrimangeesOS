@@ -4,7 +4,7 @@
 const fs = require('fs');
 
 const SESSION = '/opt/trimangees/session.sh';
-const MARK = '# TRI-SESSION-V4';
+const MARK = '# TRI-SESSION-V5';
 const session = `#!/bin/bash
 ${MARK}
 # TrimangeesOS Max graphical session (runs as user "tri" inside X) — written by the system server (isotweaks.js)
@@ -33,11 +33,16 @@ sleep 1
 # The flags are read again every time the desktop starts, so a later update can change them without a reboot.
 FLAGS_FILE=/opt/trimangees/electron-flags
 FAILS=0
+# 2.1.1: mouse pointer size chosen in Settings
+[ -f "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
+xsetroot -cursor_name left_ptr 2>/dev/null
 while true; do
+  CS=$(cat "$HOME/.config/trimangees-cursor" 2>/dev/null); export XCURSOR_THEME=Adwaita XCURSOR_SIZE=\${CS:-24}
   GPU=$(cat "$FLAGS_FILE" 2>/dev/null)
   [ -f "$HOME/.config/trimangees-nogpu" ] && GPU="--disable-gpu"
   T0=$(date +%s)
   /opt/trimangees/electron/electron --no-sandbox --class=trimangeesos-max-host $GPU /opt/trimangees/host
+  if [ -f /tmp/tri-planned-restart ]; then rm -f /tmp/tri-planned-restart; FAILS=0; sleep 1; continue; fi
   if [ $(( $(date +%s) - T0 )) -lt 25 ]; then FAILS=$((FAILS + 1)); else FAILS=0; fi
   if [ $FAILS -ge 2 ] && [ ! -f "$HOME/.config/trimangees-nogpu" ]; then touch "$HOME/.config/trimangees-nogpu"; FAILS=0; fi
   sleep 1

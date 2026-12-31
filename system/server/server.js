@@ -555,6 +555,7 @@ exports.start = function start(opts) {
   try { require('./isotweaks.js')(); } catch (e) { console.error('[isotweaks]', e.message); }
   try { Object.assign(routes, require('./native.js')({ resolve, json })); } catch (e) { console.error('[native]', e.message); }
   try { Object.assign(routes, require('./hw.js')({ json })); } catch (e) { console.error('[hw]', e.message); }
+  try { Object.assign(routes, require('./display.js')({ json })); } catch (e) { console.error('[display]', e.message); }
 
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://localhost');

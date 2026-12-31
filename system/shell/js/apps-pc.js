@@ -69,6 +69,34 @@
     } }));
   }]);
 
+  // screens and mouse pointer (2.1.1)
+  window.TriSettingsPages.push(['display', 'Display & pointer', Icons.U.monitor || Icons.U.fullscreen || Icons.U.sparkle, async ({ main, title, sub, refresh }) => {
+    title('Display & pointer');
+    const d = await get('/api/display').catch(() => null);
+    if (!d || !d.ok) { main.append(h('div', { class: 'card', style: { padding: '20px' }, text: 'These settings work when TrimangeesOS runs as its own system (from the USB stick or in VirtualBox).' })); return; }
+    const card = (kids, st) => h('div', { class: 'card', style: { padding: '14px 18px', marginBottom: '10px', ...(st || {}) } }, ...kids);
+    sub('Screens');
+    for (const o of d.outputs) main.append(card([h('div', { style: { display: 'flex', gap: '12px', alignItems: 'center' } },
+      h('b', { style: { flex: 1 }, text: (o.internal ? 'Laptop screen' : 'External monitor') + ' (' + o.name + ')' }),
+      h('span', { class: 'small muted', text: o.on ? o.width + ' × ' + o.height : 'off' }))]));
+    if (d.outputs.filter(o => !o.internal).length === 0) main.append(h('div', { class: 'small muted', style: { margin: '2px 4px 10px' }, text: 'No external monitor found. Plug in the HDMI cable; it is picked up within a few seconds.' }));
+    const modes = [['mirror', 'Duplicate', 'The same picture on both screens'], ['external', 'External monitor only', 'The laptop screen turns off'], ['laptop', 'Laptop screen only', 'The monitor stays dark']];
+    sub('When a monitor is plugged in');
+    for (const [id, label, desc] of modes) main.append(card([h('label', { style: { display: 'flex', gap: '12px', alignItems: 'center', cursor: 'pointer' } },
+      h('input', { type: 'radio', name: 'dmode', checked: d.mode === id, onchange: async () => { const r = await post('/api/display', { mode: id }); if (!r.ok) Notify.push({ title: 'Display', body: r.error || 'Could not change the screens', timeout: 5000 }); setTimeout(refresh, 1500); } }),
+      h('div', {}, h('div', { style: { fontWeight: 600 }, text: label }), h('div', { class: 'small muted', text: desc })))]));
+    sub('Mouse pointer size');
+    const sizes = [[24, 'Normal'], [32, 'Large'], [48, 'Larger'], [64, 'Huge'], [96, 'Giant']];
+    main.append(card([h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, ...sizes.map(([px, label]) =>
+      h('button', { class: 'btn' + (d.cursor === px ? ' primary' : ''), text: label, onclick: async () => {
+        if (!await Tri.confirmBox('Change the pointer size?', 'The desktop reloads to use the new size. Open windows will close, so save your work first.', undefined, 'Change it')) return;
+        Notify.push({ title: 'Mouse pointer', body: 'Changing the pointer size. The desktop reloads in a moment.', timeout: 4000 });
+        setTimeout(() => post('/api/display', { cursor: px }), 400);
+      } }))),
+      h('div', { class: 'small muted', style: { marginTop: '10px' }, text: 'Save your work first: the desktop reloads once to use the new size, and open windows close.' })]));
+    if (d.chips && d.chips.length) main.append(h('div', { class: 'small muted', style: { marginTop: '14px' }, text: 'Graphics chips: ' + d.chips.join(' + ') }));
+  }]);
+
   // the first time on a real PC with Wi-Fi and no internet: offer to connect
   setTimeout(async () => {
     try {
