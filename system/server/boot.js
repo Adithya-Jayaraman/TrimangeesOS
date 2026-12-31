@@ -50,9 +50,21 @@ function findDrive() {
       const dev = sh('blkid', ['-L', LABEL]);
       if (dev) {
         const type = sh('blkid', ['-o', 'value', '-s', 'TYPE', dev]) || '';
-        const opts = /fat|exfat|ntfs/.test(type) ? ['-o', 'uid=1000,gid=1000,umask=002'] : [];
-        sh('mount', [...opts, dev, MOUNT_POINT]);
-        if (isMounted(MOUNT_POINT)) global.__triDriveSource = 'USB drive ' + dev + ' (' + type + ')';
+        // One-stick setup: TrimangeesOS booted from this same TRIMANGEES stick, so it is already
+        // mounted (read-only) as the live medium. Make that writable and use it.
+        let real = dev; try { real = fs.realpathSync(dev); } catch {}
+        const live = (fs.readFileSync('/proc/mounts', 'utf8').split('\n').map(l => l.split(' ')).find(m => { try { return fs.realpathSync(m[0]) === real; } catch { return m[0] === dev; } }) || [])[1];
+        if (live) {
+          sh('mount', ['-o', 'remount,rw', live]);
+          // FAT keeps no owners: show the stick as the user's, so Windows apps (Wine) can save to it too
+          if (sh('which', ['bindfs']) === null || sh('bindfs', ['--force-user=1000', '--force-group=1000', '--perms=u+rwX:g+rwX', live, MOUNT_POINT]) === null || !isMounted(MOUNT_POINT))
+            sh('mount', ['--bind', live, MOUNT_POINT]);
+          if (isMounted(MOUNT_POINT)) global.__triDriveSource = 'this USB stick ' + dev + ' (' + type + ')';
+        } else {
+          const opts = /fat|exfat|ntfs/.test(type) ? ['-o', 'uid=1000,gid=1000,umask=002'] : [];
+          sh('mount', [...opts, dev, MOUNT_POINT]);
+          if (isMounted(MOUNT_POINT)) global.__triDriveSource = 'USB drive ' + dev + ' (' + type + ')';
+        }
       }
     }
   } else {

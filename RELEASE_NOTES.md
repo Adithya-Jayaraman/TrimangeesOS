@@ -1,5 +1,12 @@
 # TrimangeesOS Max — release notes
 
+## 2.1.0
+TrimangeesOS Max can now run on a real PC from a USB stick (PC edition ISO):
+- Wi-Fi: Settings > Wi-Fi lists nearby networks, asks for the password, remembers networks, hidden networks too. Offers to connect on first start.
+- Real laptop screen brightness from Quick Settings, real volume through the sound service.
+- One-stick setup: the OS and your TrimangeesOS-Max folder can live on the same TRIMANGEES stick (made with Rufus).
+- PC edition: newest Ubuntu 24.04 kernel with Intel/AMD/NVIDIA graphics, Wi-Fi and laptop sound drivers and firmware, Secure Boot, BIOS and UEFI.
+
 ## 2.0.7
 Fixes "update failed" when TriUpdate renamed System to System.old: the Chrome/Windows apps installer now runs from a copy in memory (it kept a file in System open, and Windows will not rename a folder with an open file), a running install is stopped before the swap, and if Windows still refuses, the update is written in place. Includes everything from 2.0.6.
 

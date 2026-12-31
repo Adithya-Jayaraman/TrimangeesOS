@@ -555,7 +555,7 @@
     try { const v = await API.volume(); if (v.ok) vol = v; } catch {}
     const tile = (label, icon, on, run) => h('div', { class: 'q-tile' + (on ? ' on' : '') }, h('button', { html: icon, onclick: () => { run(); renderQuick(); } }), h('span', { text: label }));
     q.append(h('div', { class: 'q-tiles' },
-      tile(netOk ? 'Connected' : 'Offline', netOk ? I.U.wifi : I.U.nonet, netOk, () => Apps.open('settings', { page: 'network' })),
+      tile(netOk ? 'Connected' : (window.TriHW && TriHW.hasWifi ? 'Wi-Fi' : 'Offline'), netOk ? I.U.wifi : I.U.nonet, netOk, () => Apps.open('settings', { page: window.TriHW && TriHW.hasWifi ? 'wifi' : 'network' })),
       tile('Dark mode', I.U.moon, s.theme === 'dark', () => Settings.set('theme', s.theme === 'dark' ? 'light' : 'dark')),
       tile('Night light', I.U.sun, s.nightLight, () => Settings.set('nightLight', !s.nightLight)),
       ...(window.TriSoft ? [tile('Soft night', I.U.moon, TriSoft.active(), () => { TriSoft.toggle(); })] : []),
@@ -566,7 +566,8 @@
       ...(isExe() ? [tile('Full screen', I.U.fullscreen, true, () => hostWin('fullscreen')), tile('Minimize', I.U.min, false, () => hostWin('minimize')), tile('Close app', I.U.power, false, () => power('shutdown'))] : [])));
     const sl = (icon, val, on) => { const r = h('input', { type: 'range', min: 0, max: 100, value: val, style: { '--p': val + '%' } }); r.oninput = () => { r.style.setProperty('--p', r.value + '%'); on(+r.value); }; return h('div', { class: 'q-slider', html: icon }, r); };
     q.append(h('div', { class: 'q-sliders' },
-      sl(I.U.sun, s.brightness, v => { Settings.data.brightness = Math.max(20, v); applySettings(); Settings.save(); }),
+      window.TriHW && TriHW.backlight != null ? sl(I.U.sun, TriHW.backlight, v => { TriHW.backlight = Math.max(5, v); TriHW.setBrightness(TriHW.backlight); })   // 2.1: real laptop screen
+        : sl(I.U.sun, s.brightness, v => { Settings.data.brightness = Math.max(20, v); applySettings(); Settings.save(); }),
       sl(vol.muted ? I.U.mute : I.U.vol, vol.level, Tri.debounce(v => { API.setVolume(v, false).catch(() => {}); }, 120))));
     let bat = ''; const sys = window.__lastSys; if (sys && sys.battery) bat = `${I.U.battery} ${sys.battery.level}%`;
     q.append(h('div', { class: 'q-foot' }, h('span', { html: bat || `<span class="muted">${esc(status.drive.ok ? (status.drive.source || 'Pendrive') : 'No pendrive')}</span>` }),
