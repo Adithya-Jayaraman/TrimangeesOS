@@ -33,8 +33,9 @@ svg { display: block; }
 
 /* ---------- wallpaper & filters ---------- */
 #wallpaper { position: fixed; inset: 0; background: #0a0d18 center/cover no-repeat; transition: filter .6s, transform .6s; }
-#nightlight { position: fixed; inset: 0; pointer-events: none; background: rgba(255,140,40,.0); mix-blend-mode: multiply; z-index: 99998; transition: background .6s; }
-body.night #nightlight { background: rgba(255,150,60,.22); }
+/* 2.0.6: the night light only exists while it is on, and uses a plain tint - a full-screen 'multiply' layer made every frame redraw the whole screen */
+#nightlight { position: fixed; inset: 0; pointer-events: none; background: rgba(255,150,60,.14); z-index: 99998; display: none; }
+body.night #nightlight { display: block; }
 #dimmer { position: fixed; inset: 0; pointer-events: none; background: #000; opacity: 0; z-index: 99999; transition: opacity .2s; }
 
 /* ---------- boot ---------- */
@@ -801,7 +802,7 @@ body.lite .rd-gear, body.lite .rd-bar i, body.calm .rd-gear, body.calm .rd-bar i
 #hub-bubble { position: fixed; z-index: 59000; width: 60px; height: 60px; border-radius: 50%; cursor: pointer; touch-action: none; user-select: none;
   box-shadow: 0 8px 24px rgba(30,20,80,.45), 0 0 0 3px rgba(255,255,255,.14); transition: transform .15s, box-shadow .2s; }
 #hub-bubble svg { width: 100%; height: 100%; display: block; border-radius: 50%; pointer-events: none; }
-#hub-bubble::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: radial-gradient(circle, rgba(140,110,255,.45), transparent 70%); z-index: -1; animation: hbGlow 3.2s ease-in-out infinite; }
+#hub-bubble::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: radial-gradient(circle, rgba(140,110,255,.45), transparent 70%); z-index: -1; opacity: .75; }
 #hub-bubble:hover { transform: scale(1.08); box-shadow: 0 10px 30px rgba(30,20,80,.55), 0 0 0 3px rgba(255,255,255,.3); }
 #hub-bubble.drag { transform: scale(1.12); cursor: grabbing; box-shadow: 0 16px 40px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.35); transition: none; }
 #hub-bubble.pop { animation: hbPop .38s cubic-bezier(.2,1.4,.4,1); }
@@ -933,3 +934,7 @@ body.iso-lite *, body.iso-lite *::before, body.iso-lite *::after {
 }
 body.iso-lite #livesky, body.iso-lite #livewall, body.iso-lite #hub-bubble::before { display: none !important; }
 body.iso-lite .win { border: 1px solid var(--border); }
+
+/* 2.0.6: the TriHub map lines stand still in light mode (they redrew the screen non-stop) */
+body.iso-lite .hub-map-svg line.spoke, body.iso-lite .hub-map-svg path.arc { animation: none !important; }
+.window.dragging { transition: none !important; animation: none !important; }

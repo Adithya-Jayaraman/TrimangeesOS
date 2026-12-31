@@ -1,10 +1,10 @@
-// TrimangeesOS Max 2.0.2 — small fixes to the ISO itself, applied by the system server (root) every start,
+// TrimangeesOS Max 2.0.2 / 2.0.6 — small fixes to the ISO itself, applied by the system server (root) every start,
 // so a .triupdate can improve the ISO without reinstalling it. Each fix is safe to run again and again.
 'use strict';
 const fs = require('fs');
 
 const SESSION = '/opt/trimangees/session.sh';
-const MARK = '# TRI-SESSION-V3';
+const MARK = '# TRI-SESSION-V4';
 const session = `#!/bin/bash
 ${MARK}
 # TrimangeesOS Max graphical session (runs as user "tri" inside X) — written by the system server (isotweaks.js)
@@ -28,16 +28,18 @@ command -v pulseaudio >/dev/null && pulseaudio --check 2>/dev/null || { command 
 openbox --config-file "$HOME/.config/openbox/rc.xml" &
 sleep 1
 
-# use the graphics card when VirtualBox offers one (3D acceleration); if the desktop keeps crashing with it,
-# fall back to software drawing and remember that
-GPU="--ignore-gpu-blocklist --enable-gpu-rasterization --enable-zero-copy --enable-features=CanvasOopRasterization"
-[ -f "$HOME/.config/trimangees-nogpu" ] && GPU="--disable-gpu-compositing"
+# 2.0.6: let Chromium choose. It uses a real graphics card when VirtualBox offers one (3D acceleration on)
+# and fast CPU drawing otherwise. (2.0.2 forced GPU drawing, which without a graphics card was much slower.)
+# The flags are read again every time the desktop starts, so a later update can change them without a reboot.
+FLAGS_FILE=/opt/trimangees/electron-flags
 FAILS=0
 while true; do
+  GPU=$(cat "$FLAGS_FILE" 2>/dev/null)
+  [ -f "$HOME/.config/trimangees-nogpu" ] && GPU="--disable-gpu"
   T0=$(date +%s)
   /opt/trimangees/electron/electron --no-sandbox --class=trimangeesos-max-host $GPU /opt/trimangees/host
   if [ $(( $(date +%s) - T0 )) -lt 25 ]; then FAILS=$((FAILS + 1)); else FAILS=0; fi
-  if [ $FAILS -ge 2 ] && [ ! -f "$HOME/.config/trimangees-nogpu" ]; then touch "$HOME/.config/trimangees-nogpu"; GPU="--disable-gpu-compositing"; FAILS=0; fi
+  if [ $FAILS -ge 2 ] && [ ! -f "$HOME/.config/trimangees-nogpu" ]; then touch "$HOME/.config/trimangees-nogpu"; FAILS=0; fi
   sleep 1
 done
 `;
@@ -49,6 +51,11 @@ module.exports = function applyIsoTweaks() {
     const cur = fs.existsSync(SESSION) ? fs.readFileSync(SESSION, 'utf8') : '';
     if (!cur.includes(MARK)) { fs.writeFileSync(SESSION, session, { mode: 0o755 }); done.push('session'); }
   } catch (e) { console.error('[isotweaks] session', e.message); }
+  try {   // 2.0.6: the old 'no GPU' marker came from the forced-GPU mode; start fresh once
+    const m = '/home/tri/.config/trimangees-nogpu', once = '/opt/trimangees/.nogpu-reset-206';
+    if (!fs.existsSync(once)) { try { fs.unlinkSync(m); } catch {} fs.writeFileSync(once, ''); }
+    if (!fs.existsSync('/opt/trimangees/electron-flags')) fs.writeFileSync('/opt/trimangees/electron-flags', '');
+  } catch (e) { console.error('[isotweaks] flags', e.message); }
   try {   // sound fix, if PulseAudio is installed
     const pa = '/etc/pulse/default.pa';
     if (fs.existsSync(pa)) { const t = fs.readFileSync(pa, 'utf8'); if (/^load-module module-udev-detect$/m.test(t)) { fs.writeFileSync(pa, t.replace(/^load-module module-udev-detect$/m, 'load-module module-udev-detect tsched=0')); done.push('pulse'); } }

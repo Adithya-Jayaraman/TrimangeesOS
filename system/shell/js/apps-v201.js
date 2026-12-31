@@ -50,9 +50,10 @@
     const log = st.log || ''; const steps = [...log.matchAll(/^STEP (\d+)\/(\d+) (.*)$/gm)]; const last = steps[steps.length - 1];
     if (!st.setup) return null; const n = last ? +last[1] : 0, t = last ? +last[2] : 1;
     const dl = [...log.matchAll(/^PROGRESS (\d+) (\d+) (\d+)/gm)].pop();
-    let frac = st.setup.done ? 1 : Math.max(.03, (n - 1) / t + (n === 2 && dl ? Math.min(1, +dl[1] / 100) / t : .5 / t));
+    const live = dl && (n === 2 || n === 4) && log.lastIndexOf(dl[0]) > log.lastIndexOf(last ? last[0] : '\u0000');
+    let frac = st.setup.done ? 1 : Math.max(.03, (n - 1) / t + (live ? Math.min(1, +dl[1] / 100) / t : .5 / t));
     let text = st.setup.done ? (st.setup.ok ? 'Finished!' : 'Stopped: ' + ((log.match(/^FAIL (.*)$/m) || [])[1] || 'something went wrong')) : (last ? last[3] : 'Starting…');
-    if (!st.setup.done && n === 2 && dl) text += ` — ${dl[2]} of ${dl[3]} MB (${dl[1]}%)`;
+    if (!st.setup.done && live) text += n === 2 ? ` — ${dl[2]} of ${dl[3]} MB (${dl[1]}%)` : ` — ${dl[2]} of ${dl[3]} parts (${dl[1]}%)`;
     return { frac, text, n, t };
   }
   (window.TriSettingsPages = window.TriSettingsPages || []).push(['native', 'Chrome & Windows apps', I.U.apps || I.U.sparkle, async ({ main, title, row }) => {

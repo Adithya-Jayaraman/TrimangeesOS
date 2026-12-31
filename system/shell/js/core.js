@@ -252,16 +252,22 @@
           win.state = 'normal'; win.el.classList.remove('max'); if (win.maxBtn) win.maxBtn.innerHTML = Icons.U.max;
           win.w = s.w; win.h = s.h; win.x = sx - s.w * ratio; win.y = 0; WM.place(win, win, false); Bus.emit('wins');
         }
-        if (!moved) { win.ox = win.x = win.el.offsetLeft; win.oy = win.y = win.el.offsetTop; }
+        if (!moved) { win.ox = win.x = win.el.offsetLeft; win.oy = win.y = win.el.offsetTop; win.el.classList.add('dragging'); }
         moved = true;
-        win.x = win.ox + dx; win.y = Math.max(0, win.oy + dy); win.el.style.left = win.x + 'px'; win.el.style.top = win.y + 'px';
+        // 2.0.6: move the window at most once per screen frame (mouse events can come much faster than frames)
+        win.x = win.ox + dx; win.y = Math.max(0, win.oy + dy);
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; win.el.style.left = win.x + 'px'; win.el.style.top = win.y + 'px'; });
         const x = ev.clientX, y = ev.clientY, m = 8, c = 60;
         zone = y <= m ? (x < c ? 'tl' : x > A.w - c ? 'tr' : 'max') : x <= m ? (y < c ? 'tl' : y > A.h - c ? 'bl' : 'left') : x >= A.w - m ? (y < c ? 'tr' : y > A.h - c ? 'br' : 'right') : null;
         if (zone) { const W = A.w, H = A.h; const r = { max: [0, 0, W, H], left: [0, 0, W / 2, H], right: [W / 2, 0, W / 2, H], tl: [0, 0, W / 2, H / 2], tr: [W / 2, 0, W / 2, H / 2], bl: [0, H / 2, W / 2, H / 2], br: [W / 2, H / 2, W / 2, H / 2] }[zone];
           Object.assign(pv.style, { left: r[0] + 8 + 'px', top: r[1] + 8 + 'px', width: r[2] - 16 + 'px', height: r[3] - 16 + 'px' }); pv.classList.add('on'); }
         else pv.classList.remove('on');
       };
-      const mu = () => { shield.remove(); removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); pv.classList.remove('on'); if (moved && zone) WM.snap(win, zone); };
+      let raf = 0;
+      const mu = () => { shield.remove(); removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); pv.classList.remove('on');
+        if (raf) cancelAnimationFrame(raf), raf = 0;
+        if (moved) { win.el.style.left = win.x + 'px'; win.el.style.top = win.y + 'px'; win.el.classList.remove('dragging'); }
+        if (moved && zone) WM.snap(win, zone); };
       addEventListener('mousemove', mm); addEventListener('mouseup', mu);
     },
     startResize(e, win, dir) {

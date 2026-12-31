@@ -84,7 +84,7 @@
       liteChecked = true;
       if (SOFT && !Settings.get('efficiency') && !Settings.get('liteUserOff')) {
         window.TriPerf ? TriPerf.set(true) : Settings.set('efficiency', true);
-        Notify.push({ app: 'TrimangeesOS', title: 'Light mode is on', body: 'VirtualBox is not giving TrimangeesOS any graphics acceleration, so glass, shadows and animations are off to keep it smooth. For the full look: shut down, run the new Start-TrimangeesOS-Max.bat (it turns on 3D acceleration) and start again.', timeout: 20000,
+        Notify.push({ app: 'TrimangeesOS', title: 'Light mode is on', body: 'There is no graphics acceleration here, so glass, shadows and animations are off to keep TrimangeesOS smooth. You can change this in Settings.', timeout: 20000,
           actions: [{ label: 'OK', primary: true, run: () => {} }, { label: 'Turn light mode off', run: () => { Settings.set('liteUserOff', true); TriPerf ? TriPerf.set(false) : Settings.set('efficiency', false); } }] });
       }
     }
