@@ -41,7 +41,6 @@ echo.
 
 "%VBM%" createvm --name "%NAME%" --ostype Ubuntu_64 --basefolder "%~dp0VM" --register || goto :fail
 "%VBM%" modifyvm "%NAME%" --memory 4096 --cpus 2 --ioapic on --vram 128 --graphicscontroller vmsvga --nic1 nat --mouse usbtablet --keyboard ps2 --rtc-use-utc on --boot1 dvd --boot2 none --boot3 none --boot4 none || goto :fail
-"%VBM%" modifyvm "%NAME%" --accelerate-3d on >nul 2>&1 || "%VBM%" modifyvm "%NAME%" --accelerate3d on >nul 2>&1
 rem sound (VirtualBox 7 and 6 use different switches, try both)
 "%VBM%" modifyvm "%NAME%" --audio-enabled on --audio-controller hda --audio-out on >nul 2>&1 || "%VBM%" modifyvm "%NAME%" --audio dsound --audiocontroller hda --audioout on >nul 2>&1
 "%VBM%" modifyvm "%NAME%" --clipboard-mode bidirectional >nul 2>&1

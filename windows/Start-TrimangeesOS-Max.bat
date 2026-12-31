@@ -33,30 +33,24 @@ for /f "tokens=2 delims={}" %%u in ('""%VBM%" list vms ^| findstr /c:"<inaccessi
 "%VBM%" showvminfo "%NAME%" >nul 2>&1 || "%VBM%" registervm "%~dp0VM\%NAME%\%NAME%.vbox" >nul 2>&1
 "%VBM%" showvminfo "%NAME%" >nul 2>&1 || ( echo Run Create-VM.bat first. & pause & exit /b 1 )
 
-rem Always point the shared folder and the ISO at this pendrive's current letter (and the newest ISO here)
+rem Only if Windows gave the pendrive a NEW drive letter: point the shared pendrive folder at it again.
+rem (Nothing else about the machine is changed - your VirtualBox settings stay exactly as you set them.)
+"%VBM%" showvminfo "%NAME%" --machinereadable | findstr /i "SharedFolderPath" | findstr /i /l "%~d0" >nul && goto :sharedok
 "%VBM%" sharedfolder remove "%NAME%" --name TRIMANGEES >nul 2>&1
 "%VBM%" sharedfolder add "%NAME%" --name TRIMANGEES --hostpath "%~d0\." >nul 2>&1
-if defined ISO "%VBM%" storageattach "%NAME%" --storagectl IDE --port 0 --device 0 --type dvddrive --medium "%ISO%" >nul 2>&1
+:sharedok
 
-rem Machines made with an older Create-VM.bat have no data disk yet - add one (it keeps the programs you install)
-if not exist "%~dp0VM\%NAME%\TrimangeesOS-data.vdi" (
-  echo Adding the data disk - one time only...
-  "%VBM%" storagectl "%NAME%" --name SATA --add sata --controller IntelAhci --portcount 1 >nul 2>&1
-  "%VBM%" createmedium disk --filename "%~dp0VM\%NAME%\TrimangeesOS-data.vdi" --size 40960 --format VDI >nul
-  "%VBM%" storageattach "%NAME%" --storagectl SATA --port 0 --device 0 --type hdd --medium "%~dp0VM\%NAME%\TrimangeesOS-data.vdi" >nul
-)
-rem Best settings for this PC: 3D graphics, half the processor cores (2 to 8), more memory on big PCs.
-rem (Only works while the machine is switched off - otherwise these quietly do nothing.)
-set /a "CPUS=%NUMBER_OF_PROCESSORS%/2"
-if %CPUS% LSS 2 set "CPUS=2"
-if %CPUS% GTR 8 set "CPUS=8"
-set "RAMGB=8"
-for /f %%m in ('powershell -NoProfile -Command "[math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB)" 2^>nul') do set "RAMGB=%%m"
-set "MEM=4096"
-if %RAMGB% GEQ 12 set "MEM=5120"
-if %RAMGB% GEQ 16 set "MEM=6144"
-"%VBM%" modifyvm "%NAME%" --cpus %CPUS% --memory %MEM% --vram 128 --graphicscontroller vmsvga >nul 2>&1
-"%VBM%" modifyvm "%NAME%" --accelerate-3d on >nul 2>&1 || "%VBM%" modifyvm "%NAME%" --accelerate3d on >nul 2>&1
+rem Machines made with an older Create-VM.bat have no data disk - offer to add one (it keeps the programs you install)
+if exist "%~dp0VM\%NAME%\TrimangeesOS-data.vdi" goto :hasdisk
+"%VBM%" showvminfo "%NAME%" --machinereadable | findstr /i "\.vdi" >nul && goto :hasdisk
+echo.
+echo  This machine has no data disk, so programs you install (Chrome, Windows apps) vanish at shutdown.
+choice /c YN /m "  Add a 40 GB data disk now - it only uses the space it needs"
+if errorlevel 2 goto :hasdisk
+"%VBM%" storagectl "%NAME%" --name SATA --add sata --controller IntelAhci --portcount 1 >nul 2>&1
+"%VBM%" createmedium disk --filename "%~dp0VM\%NAME%\TrimangeesOS-data.vdi" --size 40960 --format VDI >nul
+"%VBM%" storageattach "%NAME%" --storagectl SATA --port 0 --device 0 --type hdd --medium "%~dp0VM\%NAME%\TrimangeesOS-data.vdi" >nul
+:hasdisk
 echo  Starting TrimangeesOS Max...
 set "LOG=%~dp0start-log.txt"
 > "%LOG%" echo TrimangeesOS Max start log

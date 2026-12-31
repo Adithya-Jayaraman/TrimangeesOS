@@ -251,9 +251,11 @@
         main.append(h('div', { style: { display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '22px' } }, h('div', { html: I.A.update(), style: { width: '64px' } }),
           h('div', { style: { flex: 1 } }, h('div', { style: { fontSize: '24px', fontWeight: 600 }, text: 'TriUpdate' }), h('div', { class: 'muted', text: `TrimangeesOS Max ${info.version || '?'} · running the ${info.from || ''} system` }))));
         if (info.safeMode) main.append(h('div', { class: 'card', style: { padding: '14px 18px', marginBottom: '14px', borderColor: '#c4372b' }, html: `<b>Safe mode</b><div class="small muted">The installed update didn't start, so the built-in version is running. Roll back or install another update.</div>` }));
-        const status = h('div', { class: 'card', style: { padding: '18px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '14px' } }, h('div', { style: { flex: 1 } }, h('b', { text: 'Check for updates online' }), h('div', { class: 'small muted', text: 'Looks at the "trimangees" GitHub releases for a newer .triupdate' })),
+        const status = h('div', { class: 'card', style: { padding: '18px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '14px' } }, h('div', { style: { flex: 1 } }, h('b', { text: 'Check for updates online' }), h('div', { class: 'small muted', text: 'Checks GitHub (Adithya-Jayaraman/TrimangeesOS) every time TriUpdate opens' })),
           h('button', { class: 'btn primary', text: 'Check now', onclick: check }));
         main.append(status);
+        // 2.0.4: look on GitHub straight away every time TriUpdate opens
+        if (!draw._checked) { draw._checked = true; setTimeout(check, 400); }
         main.append(h('div', { class: 'card', style: { padding: '18px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '14px' } }, h('div', { style: { flex: 1 } }, h('b', { text: 'Install from a .triupdate file' }), h('div', { class: 'small muted', text: 'From the pendrive\'s Updates folder, or from the computer you\'re using' })),
           h('button', { class: 'btn', text: 'From pendrive', onclick: async () => { const p = await filePicker({ title: 'Choose a .triupdate', host: win.body, start: '/Updates', filter: ['triupdate'] }); if (p) installFile(p); } }),
           h('button', { class: 'btn', text: 'From PC', onclick: () => { const f = h('input', { type: 'file', accept: '.triupdate', style: { display: 'none' } }); f.onchange = () => f.files[0] && installBlob(f.files[0], f.files[0].name); document.body.append(f); f.click(); } })));
