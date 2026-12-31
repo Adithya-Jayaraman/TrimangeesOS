@@ -52,6 +52,9 @@ if [ "$MODE" = pack ]; then tar -xf pack.tar -C debs || fail "Could not unpack t
 # ---- 4. install
 step "Installing — this takes a few minutes, please wait"
 dpkg --add-architecture i386
+# finish or undo anything a stopped install left behind
+dpkg --configure -a --force-confdef --force-confold || true
+apt-get -f install -y --no-download -o Dpkg::Options::=--force-confold >/dev/null 2>&1 || true
 if [ "$MODE" = pack ]; then
   # everything except Chrome first (Wine, sound, and the parts Chrome needs), then Chrome on its own
   ls debs/*.deb | grep -v google-chrome > debs.list
