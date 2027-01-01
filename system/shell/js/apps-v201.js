@@ -89,7 +89,7 @@
     Apps.register('winapps', { name: 'Windows apps', keywords: 'windows exe msi wine programs install setup games', width: 960, height: 660, single: true, icon: WIN_ICON,
       launch(win) {
         const root = h('div', { class: 'nv-root' }); win.body.append(root);
-        const draw = async () => {
+        const draw = Tri.serial(async () => {
           const st = await status(); root.innerHTML = '';
           root.append(h('div', { class: 'cd-head' }, h('div', {}, h('div', { class: 'hub-h1', text: '🪟 Windows apps' }), h('div', { class: 'muted', text: st.wine ? 'Install and run Windows programs (.exe and .msi files).' : 'Windows app support is not installed yet.' })),
             st.wine ? h('button', { class: 'btn primary', html: I.U.plus + 'Install a program (.exe)', onclick: pick }) : h('button', { class: 'btn primary', text: 'Install Windows app support', onclick: () => askSetup(['wine']) })));
@@ -103,7 +103,7 @@
             h('div', { class: 'sec-title', style: { margin: '18px 0 8px' }, text: 'Tools' }),
             h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
               h('button', { class: 'btn', text: '📁 Browse C: drive', onclick: () => N.run({ tool: 'explorer' }) }), h('button', { class: 'btn', text: '🗑️ Uninstall a program', onclick: () => N.run({ tool: 'uninstall' }) }), h('button', { class: 'btn', text: '⚙️ Windows settings (Wine)', onclick: () => N.run({ tool: 'config' }) })));
-        };
+        });
         async function pick() { const p = await Tri.filePicker({ mode: 'open', start: `/Users/${me()}/Downloads`, filter: ['exe', 'msi'] }); if (p) N.runPath(p); }
         draw(); const off = Bus.on('native:apps', () => win.el.isConnected && draw()); win.onclose = () => off();
       } });

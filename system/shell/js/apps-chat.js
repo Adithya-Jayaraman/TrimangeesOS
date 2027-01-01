@@ -294,6 +294,7 @@
         if (newest > mine) { S.myReads[S.active] = newest; Settings.set('ctReads', S.myReads); fb.put(`meta/${S.active}/reads/${ME}`, newest); renderList(); } }
       const focusCheck = setInterval(markRead, 3000);
       document.addEventListener('visibilitychange', markRead);
+      const typingTimer = setInterval(() => renderTyping(), 2000);
 
       function renderHead() {
         const h = $('.ct-head'); const r = room(S.active); if (!h || !r) return;
@@ -358,7 +359,6 @@
         const who = Object.entries(S.typing).filter(([u, ts]) => u !== ME && Date.now() - ts < 6000).map(([u]) => nameOf(u));
         el.textContent = who.length ? (who.length === 1 ? `${who[0]} is typing…` : who.length === 2 ? `${who[0]} and ${who[1]} are typing…` : 'Several people are typing…') : '';
       }
-      setInterval(renderTyping, 2000);
       function cleanupBoom() {   // self-destructing messages: whoever sees an expired one removes it
         for (const [id, m] of Object.entries(S.msgs)) if (m && m.destructAt) { const left = m.destructAt - Date.now(); if (left <= 0) fb.del(`messages/${S.active}/${id}`); else setTimeout(() => { renderTimeline(); if (m.by === ME) fb.del(`messages/${S.active}/${id}`); }, left + 200); }
       }
@@ -496,7 +496,7 @@
           const ms = recent(); const mem = Object.keys(r.members || {});
           out.push(`room:      ${r.type === 'dm' ? 'direct message with ' + roomTitle(r) : '#' + r.name}`, `members:   ${mem.length} (${mem.map(u => nameOf(u) + (isAdmin(r, u) ? '*' : '') + ({ on: ' ●', idle: ' ◐', off: '' })[presenceOf(u)]).join(', ')})`,
             `online:    ${mem.filter(u => presenceOf(u) !== 'off').length}`, `messages:  ${ms.length}${ms.length ? ' (last ' + ago(ms[ms.length - 1].ts) + ')' : ''}`, `locked:    ${r.locked ? 'yes' : 'no'}`, `banned:    ${Object.keys(r.banned || {}).map(nameOf).join(', ') || 'nobody'}`,
-            `muted:     ${muted().map(nameOf).join(', ') || 'nobody'} (only for you)`, `you:       ${MYNAME}${isAdmin(r) ? ' (admin)' : ''}`, `sync:      ${S.online ? 'connected to Firebase' : 'offline'}`);
+            `muted:     ${muted().map(nameOf).join(', ') || 'nobody'} (only for you)`, `you:       ${MYNAME}${isAdmin(r) ? ' (admin)' : ''}`, `sync:      ${window.TRI_CHAT_DEMO ? 'demo mode (this browser only)' : S.online ? 'connected to Firebase' : 'offline'}`);
         } else if ((mt = /^self-?destruct(?: in)? (.+)$/i.exec(cmd))) {
           const ms = parseDur(mt[1]); if (!ms || ms > 24 * 36e5) { out.push('Usage: $sudo self-destruct 10s | 5m | 1h  (up to 24 hours)'); return localNote(cmd, out); }
           S.boom = ms; renderComposer(); out.push(`Armed 💣 Your next message deletes itself ${mt[1].trim()} after sending.`); return localNote(cmd, out);
@@ -575,7 +575,7 @@
       }
 
       renderList();
-      win.onclose = () => { stops.forEach(f => f()); stopMsgs && stopMsgs(); stopTyping && stopTyping(); clearInterval(hb); clearInterval(presTimer); clearInterval(focusCheck); fb.put(`presence/${ME}`, { name: MYNAME, ts: Date.now() - 100e3 }); };
+      win.onclose = () => { stops.forEach(f => f()); stopMsgs && stopMsgs(); stopTyping && stopTyping(); clearInterval(hb); clearInterval(presTimer); clearInterval(focusCheck); clearInterval(typingTimer); document.removeEventListener('visibilitychange', markRead); fb.put(`presence/${ME}`, { name: MYNAME, ts: Date.now() - 100e3 }); };
     },
   });
 

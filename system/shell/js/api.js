@@ -23,7 +23,13 @@
     async exists(path) { return (await this.get('/api/fs/exists?path=' + enc(path))).exists; },
     url(path) { return '/api/fs/read?path=' + enc(path) + '&t=' + Date.now(); },
     async readText(path) { const r = await fetch('/api/fs/read?path=' + enc(path), { cache: 'no-store' }); if (!r.ok) throw new Error('Cannot open ' + path); return r.text(); },
-    async readJSON(path, fallback) { try { return JSON.parse(await this.readText(path)); } catch { return fallback; } },
+    async readJSON(path, fallback) {
+      let text; try { text = await this.readText(path); } catch { return fallback; }   // missing: use the default
+      try { return JSON.parse(text); } catch {}
+      // 2.4: the file is there but broken (cut off by a power cut or a pulled stick): use the last good copy
+      const i = path.lastIndexOf('/'), bak = path.slice(0, i + 1) + '.' + path.slice(i + 1) + '.bak';
+      try { const v = JSON.parse(await this.readText(bak)); console.warn('[TrimangeesOS] restored from backup:', path); this.write(path, JSON.stringify(v, null, 2)).catch(() => {}); return v; } catch { return fallback; }
+    },
     async write(path, data) { const r = await fetch('/api/fs/write?path=' + enc(path), { method: 'POST', body: data }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Write failed'); return true; },
     writeJSON(path, obj) { return this.write(path, JSON.stringify(obj, null, 2)); },
     mkdir(path) { return this.post('/api/fs/mkdir', { path }); },

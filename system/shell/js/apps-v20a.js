@@ -164,6 +164,7 @@
       desk.insertBefore(el, document.getElementById('windows'));
     });
   }
+  drawStickies = Tri.serial(drawStickies);
   window.TriStickies = { draw: drawStickies, async add() { const l = await API.readJSON(KFILE(), []).catch(() => []); l.unshift({ id: Date.now(), text: '', color: '#ffe27a', desk: true, t: Date.now() }); await API.writeJSON(KFILE(), l); await drawStickies(); const ta = document.querySelector('.dsticky textarea'); ta && ta.focus(); Bus.emit('keep:changed', 'desk'); } };
   Bus.on('keep:changed', src => { if (src !== 'desk') drawStickies(); });
   Bus.on('signedin', () => setTimeout(drawStickies, 600));
@@ -204,6 +205,7 @@
             h('div', { style: { display: 'flex', gap: '6px', marginTop: '10px' } }, h('button', { class: 'btn primary', disabled: !d && !dk.cards.length, text: d ? `Study ${d}` : 'Practise all', onclick: () => study(dk, !d) }), h('button', { class: 'btn', text: 'Edit', onclick: () => edit(dk) })))); });
         root.append(g);
       }
+      home = Tri.serial(home);
       async function importText() {
         const box = h('textarea', { class: 'input', style: { width: '100%', height: '220px' }, placeholder: 'One card per line:  front - back\n\nPhotosynthesis - how plants make food from sunlight\nPrecipitation - water falling from clouds' });
         const name = h('input', { class: 'input', placeholder: 'Deck name', value: 'My cards' });

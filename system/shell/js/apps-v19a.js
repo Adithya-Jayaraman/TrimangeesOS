@@ -201,6 +201,7 @@
         out.append(h('div', { class: 'sa-h', text: `Files and folders named like “${q}” (${f.length})` }));
         f.slice(0, 50).forEach(r => out.append(h('div', { class: 'sa-item', onclick: () => openFile(r.path, r.dir) }, h('span', { class: 'sa-ic', html: I.fileIcon(r.name, r.dir) }), h('div', {}, h('b', { text: r.name }), h('div', { class: 'muted small', text: r.path.replace('/Users/' + me(), '~') })))));
       }
+      go = Tri.serial(go);
       go();
     }
   });

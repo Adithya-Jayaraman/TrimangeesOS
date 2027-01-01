@@ -170,6 +170,7 @@
           upd(); iv = setInterval(upd, 15000);
         }
       }
+      draw = Tri.serial(draw);
       win.onclose = () => clearInterval(iv);
       draw();
     }

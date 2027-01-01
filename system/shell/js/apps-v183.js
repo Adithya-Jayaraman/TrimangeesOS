@@ -74,6 +74,7 @@
         }
         draw();
       }
+      shelf = Tri.serial(shelf);
       const bar = f => h('div', { class: 'st-bar' }, h('i', { style: { width: Math.max(3, Math.min(100, f * 100)) + '%' } }));
 
       async function read(s) {

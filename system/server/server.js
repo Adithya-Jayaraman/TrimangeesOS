@@ -122,6 +122,20 @@ exports.start = function start(opts) {
     return { root: rtRoot, old };
   }
   async function readJSON(f, def) { try { return JSON.parse(await fsp.readFile(f, 'utf8')); } catch { return def; } }
+  // 2.4: save like Windows does — write a temporary file, flush it to the drive, then swap it in.
+  // A power cut or a pulled USB stick can no longer leave a half-written file. For .json files the previous
+  // good copy is kept as a hidden ".name.bak" next to it, and /api/fs/read falls back to it if a file is broken.
+  async function safeWrite(f, data) {
+    const tmp = path.join(path.dirname(f), '.' + path.basename(f) + '.' + process.pid + '.tmp');
+    const fh = await fsp.open(tmp, 'w');
+    try { await fh.writeFile(data); await fh.sync().catch(() => {}); } finally { await fh.close(); }
+    if (/\.json$/i.test(f) && fs.existsSync(f)) {
+      try { const old = await fsp.readFile(f, 'utf8'); JSON.parse(old); await fsp.writeFile(path.join(path.dirname(f), '.' + path.basename(f) + '.bak'), old); } catch {}
+    }
+    try { await fsp.rename(tmp, f); }
+    catch { await fsp.copyFile(tmp, f); await fsp.unlink(tmp).catch(() => {}); }   // some USB file systems refuse to rename over a file
+  }
+  global.__triSafeWrite = safeWrite;
   async function copyRecursive(src, dst) {
     const st = await fsp.stat(src);
     if (st.isDirectory()) {
@@ -292,7 +306,7 @@ exports.start = function start(opts) {
     },
     'GET /api/fs/stat': async (req, u) => { const st = await fsp.stat(resolve(u.searchParams.get('path'))); return { dir: st.isDirectory(), size: st.size, mtime: st.mtimeMs }; },
     'GET /api/fs/exists': async (req, u) => ({ exists: fs.existsSync(resolve(u.searchParams.get('path'))) }),
-    'POST /api/fs/write': async (req, u) => { const f = resolve(u.searchParams.get('path')); await fsp.mkdir(path.dirname(f), { recursive: true }); await fsp.writeFile(f, await readBody(req)); return { ok: true }; },
+    'POST /api/fs/write': async (req, u) => { const f = resolve(u.searchParams.get('path')); await fsp.mkdir(path.dirname(f), { recursive: true }); await safeWrite(f, await readBody(req)); return { ok: true }; },
     'POST /api/fs/mkdir': async (req) => { const { path: p } = await json(req); const f = await uniqueName(resolve(p)); await fsp.mkdir(f, { recursive: true }); return { ok: true, name: path.basename(f) }; },
     'POST /api/fs/rename': async (req) => { const { from, to } = await json(req); const t = resolve(to); if (fs.existsSync(t)) return { ok: false, error: 'An item with that name already exists.' }; await moveAny(resolve(from), t); return { ok: true }; },
     'POST /api/fs/move': async (req) => { const { from, toDir } = await json(req); const src = resolve(from); const dst = await uniqueName(path.join(resolve(toDir), path.basename(src))); await moveAny(src, dst); return { ok: true }; },

@@ -182,6 +182,7 @@
       box.append(el);
     }
   }
+  renderIcons = Tri.serial(renderIcons);
   Bus.on('fs:changed', dir => { if (!dir || dir === deskPath() || dir.startsWith('/RecycleBin')) renderIcons(); });
   async function emptyBin() {
     if (!(await Tri.confirmBox('Empty Recycle Bin?', 'Everything in the Recycle Bin will be permanently deleted from the pendrive.', null, 'Delete'))) return;
@@ -545,6 +546,7 @@
     for (const fn of (window.TriWidgetsExtra || [])) { try { const el = await fn({ user, weather, closeFlyouts }); if (el) g.append(el); } catch (e) { console.warn('widget', e); } }
     function row(l, v, t) { return h('div', { class: 'stat-row' }, h('span', { text: l }), h('div', { class: 'bar' }, h('i', { style: { width: Math.round(v * 100) + '%' } })), h('b', { text: t })); }
   }
+  renderWidgets = Tri.serial(renderWidgets);
 
   // ---- Quick settings ----
   let vol = { level: 70, muted: false };
@@ -573,6 +575,7 @@
     q.append(h('div', { class: 'q-foot' }, h('span', { html: bat || `<span class="muted">${esc(status.drive.ok ? (status.drive.source || 'Pendrive') : 'No pendrive')}</span>` }),
       h('div', {}, h('button', { class: 'iconbtn', title: 'Edit / All settings', html: I.U.gear, onclick: () => { closeFlyouts(); Apps.open('settings'); } }), h('button', { class: 'iconbtn', title: 'Power', html: I.U.power, onclick: e => powerMenu(e.clientX - 120, e.clientY - 140) }))));
   }
+  renderQuick = Tri.serial(renderQuick);
 
   // ---- Notifications + calendar ----
   let calMonth = null;
@@ -598,6 +601,7 @@
     };
     drawCal(); n.append(cal);
   }
+  renderNotif = Tri.serial(renderNotif);
   Bus.on('notify', () => { if (openFly === 'notif') renderNotif(); });
 
   // ======================== TASK VIEW & ALT-TAB ========================

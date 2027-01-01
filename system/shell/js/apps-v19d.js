@@ -81,6 +81,7 @@
         const tg = h('div', { class: 'au-templates' }); TEMPLATES.forEach(t => tg.append(h('div', { class: 'au-tpl', onclick: async () => { rules.push({ ...JSON.parse(JSON.stringify(t)), id: Date.now().toString(36), on: true }); await save(); home(); } }, h('div', { text: TRIG[t.trigger.type].icon + ' → ' + ACT[t.action.type].icon }), h('b', { text: t.name }), h('div', { class: 'muted small', text: describe(t) })))); root.append(tg);
         if (log.length) { root.append(h('div', { class: 'au-h', text: 'Recent activity' })); log.slice(0, 8).forEach(l => root.append(h('div', { class: 'au-log', html: `<span class="muted">${new Date(l.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</span> · <b>${esc(l.name)}</b> <span class="muted small">(${esc(l.why)}) ${esc(String(l.result).slice(0, 80))}</span>` }))); }
       }
+      home = Tri.serial(home);
       function edit(r0) {
         const r = r0 ? JSON.parse(JSON.stringify(r0)) : { id: Date.now().toString(36), on: true, name: '', trigger: { type: 'time', time: '07:00', days: [0, 1, 2, 3, 4, 5, 6] }, action: { type: 'notify', text: '' } };
         root.innerHTML = '';

@@ -362,6 +362,7 @@
             h('button', { class: 'btn', style: { alignSelf: 'flex-start' }, text: 'Clear cookies & site data', disabled: !isElectron, onclick: async () => { if (cur && cur.view && cur.view.getWebContentsId) { Notify.push({ title: 'Close all browser windows, then use Settings → Apps to reset if needed.' }); } } })));
         }
       }
+      drawPanel = Tri.serial(drawPanel);
       let aiBusy = false, aiUsePage = false;
       async function askAI(text, withPage) {
         text = (text || '').trim(); if (!text || aiBusy) return;

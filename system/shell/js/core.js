@@ -21,6 +21,12 @@
   const parentPath = p => { const i = p.replace(/\/$/, '').lastIndexOf('/'); return i <= 0 ? '/' : p.slice(0, i); };
   const baseName = p => p.replace(/\/$/, '').split('/').pop();
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+  // 2.4: run an async screen-drawing function one at a time. Calls that arrive while it is drawing are
+  // merged into one more run with the newest arguments, so a list can never be drawn twice on top of itself.
+  const serial = fn => { let running = null, again = false, args = [];
+    return function (...a) { args = a; const self = this; if (running) { again = true; return running; }
+      running = (async () => { try { do { again = false; await fn.apply(self, args); } while (again); } finally { running = null; } })();
+      return running; }; };
 
   // ---------------- per-user settings, saved on the pendrive ----------------
   const DEFAULTS = {
@@ -67,10 +73,21 @@
     } catch {}
   }
 
+  // 2.4: keep a short log of errors in /Users/<you>/.tri/errors.log, for fixing problems later
+  const errBuf = [];
+  const flushErr = debounce(() => { if (!Settings.user || !errBuf.length || !window.API || API.demo) return; const lines = errBuf.splice(0).join('\n') + '\n';
+    const f = `/Users/${Settings.user}/.tri/errors.log`; API.readText(f).catch(() => '').then(old => API.write(f, (old + lines).slice(-60000))).catch(() => {}); }, 3000);
+  function logError(msg) { errBuf.push(new Date().toISOString() + ' ' + String(msg).slice(0, 1500)); flushErr(); }
+  window.addEventListener('error', e => { if (e.message && !/ResizeObserver loop/.test(e.message)) logError((e.error && e.error.stack) || e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
+  window.addEventListener('unhandledrejection', e => { const r = e.reason; if (r && /Failed to fetch|NetworkError|AbortError|Load failed/.test(String(r.message || r))) return; logError('promise: ' + ((r && r.stack) || r)); });
+
   // ---------------- notifications ----------------
   const Notify = {
     list: [],
     push({ app = 'TrimangeesOS', icon, title, body = '', actions = [], silent = false, timeout = 6000 }) {
+      // 2.4: the same notification twice within a minute is shown once (it used to stack up duplicates)
+      const dupe = this.list.find(x => x.title === title && x.body === body && x.app === app && Date.now() - x.t < 60000);
+      if (dupe) return dupe;
       const n = { id: Math.random().toString(36).slice(2), app, icon: icon || Icons.A.logo(), title, body, t: Date.now() };
       this.list.unshift(n); Bus.emit('notify', n);
       if (Settings.get('focus')) return n;
@@ -152,6 +169,7 @@
           list.append(row);
         }
       }
+      go = serial(go);
       const finish = () => { const n = nameIn.value.trim(); if (!n) return; back.remove(); res(joinPath(cwd, n)); };
       const d = h('div', { class: 'dialog', style: { width: 'min(720px,94%)' } },
         h('div', { class: 'dbody' }, h('h3', { text: title || (mode === 'save' ? 'Save as' : 'Open') }),
@@ -305,7 +323,16 @@
       const a = this.list[id]; if (!a) return Notify.push({ title: 'App not found', body: id });
       if (a.single) { const ex = WM.wins.find(w => w.app === id); if (ex) { WM.focus(ex); ex.onargs && ex.onargs(args); return ex; } }
       const win = WM.create({ app: id, title: a.name, icon: Apps.icon(id), width: a.width, height: a.height, resizable: a.resizable, contentBg: a.contentBg, max: a.max });
-      try { a.launch(win, args); } catch (e) { console.error(e); win.body.append(h('div', { class: 'empty', text: 'This app crashed: ' + e.message })); }
+      // 2.4: an app that fails (now or while it loads) shows a Windows-style problem panel instead of a broken window
+      const crashed = e => { console.error(e); logError(a.name + ': ' + (e && e.stack || e));
+        if (!win.el.isConnected) return;
+        if (win.body.querySelector('*:not(.spinner):not(.empty)') && win.body.textContent.trim().length > 20) return;   // it drew its window already: keep it, the error is logged
+        win.body.innerHTML = '';
+        win.body.append(h('div', { class: 'empty', style: { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', height: '100%', textAlign: 'center', padding: '24px' } },
+          h('div', { style: { fontSize: '42px' }, text: '😕' }), h('b', { style: { fontSize: '16px' }, text: a.name + ' ran into a problem' }),
+          h('div', { class: 'muted small', style: { maxWidth: '420px' }, text: (e && e.message || String(e)).slice(0, 200) }),
+          h('div', { style: { display: 'flex', gap: '8px' } }, h('button', { class: 'btn primary', text: 'Restart app', onclick: () => { WM.close(win); setTimeout(() => Apps.open(id, args), 50); } }), h('button', { class: 'btn', text: 'Close', onclick: () => WM.close(win) })))); };
+      try { const r = a.launch(win, args); if (r && typeof r.catch === 'function') r.catch(crashed); } catch (e) { crashed(e); }
       return win;
     },
     async loadInstalled() {
@@ -333,5 +360,42 @@
     return Apps.open('notepad', { path });
   }
 
-  window.Tri = { $, $$, h, esc, fmtSize, fmtDate, ext, joinPath, parentPath, baseName, debounce, Settings, Bus, Notify, menu, closeMenu, dialog, confirmBox, promptBox, filePicker, WM, Apps, openFile, sound };
+  // 2.4: icons drawn with colour gradients share names like "tsg"; when two copies are on screen and the first is hidden,
+  // the browser loses the gradient and the others draw blank or black. Give every icon's gradients their own names.
+  (() => {
+    let n = 0; const SEL = 'svg linearGradient[id], svg radialGradient[id], svg filter[id], svg clipPath[id], svg mask[id], svg pattern[id], svg symbol[id]';
+    const ATTRS = ['fill', 'stroke', 'filter', 'clip-path', 'mask', 'href', 'xlink:href', 'style'];
+    const fix = root => {
+      const found = root.matches && root.matches(SEL) ? [root] : [];
+      if (root.querySelectorAll) found.push(...root.querySelectorAll(SEL));
+      const bySvg = new Map();
+      for (const d of found) { if (d.dataset.uq) continue; const svg = d.ownerSVGElement || d.closest('svg'); if (!svg) continue; (bySvg.get(svg) || bySvg.set(svg, []).get(svg)).push(d); }
+      for (const [svg, defs] of bySvg) {
+        const map = {};
+        for (const d of defs) { const nid = d.id.replace(/_u\d+$/, '') + '_u' + (++n); map[d.id] = nid; d.id = nid; d.dataset.uq = '1'; }
+        svg.querySelectorAll('*').forEach(el => { for (const a of ATTRS) { const v = el.getAttribute(a); if (!v || !v.includes('#')) continue;
+          let nv = v; for (const [o, m] of Object.entries(map)) { nv = nv.split('url(#' + o + ')').join('url(#' + m + ')').split('url("#' + o + '")').join('url(#' + m + ')'); if (nv === '#' + o) nv = '#' + m; }
+          if (nv !== v) el.setAttribute(a, nv); } });
+      }
+    };
+    new MutationObserver(ms => { for (const m of ms) for (const node of m.addedNodes) if (node.nodeType === 1) fix(node); }).observe(document.documentElement, { childList: true, subtree: true });
+    if (document.body) fix(document.body); else addEventListener('DOMContentLoaded', () => fix(document.body));
+  })();
+
+  // 2.4: when the screen size changes (external monitor, resolution), pull windows back into view
+  addEventListener('resize', debounce(() => {
+    const W = innerWidth, H = innerHeight - 48;
+    for (const w of WM.wins) {
+      if (!w.el || w.state !== 'normal') continue;
+      const el = w.el; let width = el.offsetWidth, height = el.offsetHeight, x = el.offsetLeft, y = el.offsetTop;
+      if (width > W - 20) { width = W - 20; el.style.width = width + 'px'; }
+      if (height > H - 10) { height = H - 10; el.style.height = height + 'px'; }
+      const nx = Math.min(Math.max(0, x), W - Math.min(width, 160)), ny = Math.min(Math.max(0, y), H - 40);
+      if (nx !== x) { w.x = Math.max(0, Math.min(nx, W - width)); el.style.left = w.x + 'px'; }
+      if (ny !== y) { w.y = ny; el.style.top = ny + 'px'; }
+      if (width !== w.w) w.w = width; if (height !== w.h) w.h = height;
+    }
+  }, 250));
+
+  window.Tri = { $, $$, h, esc, fmtSize, fmtDate, ext, joinPath, parentPath, baseName, debounce, serial, Settings, Bus, Notify, menu, closeMenu, dialog, confirmBox, promptBox, filePicker, WM, Apps, openFile, sound };
 })();

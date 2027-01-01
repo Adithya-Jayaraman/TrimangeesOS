@@ -28,6 +28,7 @@
         try { drawNav(); await E().load(); const scroll = body.scrollTop; body.innerHTML = ''; await ({ home, timeline, badges, week, family, links })[page](); if (page === 'timeline') body.scrollTop = scroll; }
         finally { busy = false; }
       }
+      draw = Tri.serial(draw);
       win.onargs = a => { if (a && a.page) { page = a.page; draw(); } };
       const off = Bus.on('eco:changed', () => { if (win.el.isConnected && !document.hidden) clearTimeout(win._hubT), win._hubT = setTimeout(draw, 300); });
       const offW = Bus.on('weather', () => { if (page === 'home' && win.el.isConnected) draw(); });

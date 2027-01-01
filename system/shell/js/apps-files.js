@@ -61,12 +61,14 @@
       const isRoot = () => cwd === '/';
       function setView(v) { view = v; Settings.set('explorerView', v); render(); }
       async function go(p, fromHist) { cwd = p.replace(/\/+$/, '') || '/'; if (!fromHist) { hist = hist.slice(0, hi + 1); hist.push(cwd); hi = hist.length - 1; } sel.clear(); search.value = ''; filterQ = ''; await load(); }
+      go = Tri.serial(go);
       win.onargs = a => a.path && go(a.path);
       async function load() {
         try { items = (await API.list(cwd)).filter(i => !i.name.startsWith('.') && !(cwd === '/' && /^System(\.old|\.new|\.swap)?$/.test(i.name))); }
         catch (e) { items = []; main.innerHTML = ''; main.append(h('div', { class: 'empty', text: e.message })); }
         render();
       }
+      load = Tri.serial(load);
       function sorted() {
         let list = items.filter(i => !filterQ || i.name.toLowerCase().includes(filterQ));
         const cmp = { name: (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }), date: (a, b) => b.mtime - a.mtime, size: (a, b) => b.size - a.size, type: (a, b) => ext(a.name).localeCompare(ext(b.name)) }[sortBy];
@@ -134,6 +136,7 @@
         }
         box.innerHTML = I.fileIcon(it.name); box.classList.add('icon');
       }
+      drawPrev = Tri.serial(drawPrev);
       function itemEl(it, grid) {
         const p = joinPath(cwd, it.name); const isImg = /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(it.name) && it.size < 15e6;
         const icon = isImg && grid ? `<img src="${API.url(p)}" loading="lazy" alt="">` : I.fileIcon(it.name, it.dir);

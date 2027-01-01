@@ -107,7 +107,7 @@ module.exports = function nativeRoutes({ resolve, json }) {
     'GET /api/native/windows': async () => {
       const out = await runOut('wmctrl', ['-lx']); const act = (await runOut('xdotool', ['getactivewindow'])).trim();
       return out.split('\n').filter(Boolean).map(l => { const m = l.match(/^(0x[0-9a-f]+)\s+(-?\d+)\s+(\S+)\s+\S+\s+(.*)$/i); if (!m) return null; return { id: m[1], desk: +m[2], cls: m[3], title: m[4], active: act && parseInt(act) === parseInt(m[1], 16) }; })
-        .filter(w => w && w.desk >= 0 && !/trimangeesos|electron|openbox/i.test(w.cls) && w.title && !/^Wine System Tray$/.test(w.title));
+        .filter(w => w && w.desk >= 0 && !/trimangeesos|electron|openbox/i.test(w.cls) && w.title && !/^(Wine System Tray|Default IME|MSCTFIME UI|Chrome Legacy Window|Wine Desktop|Program Manager)$/i.test(w.title) && !/^explorer\.exe/i.test(w.cls));
     },
     'POST /api/native/window': async (req) => {
       const b = await json(req); if (!/^0x[0-9a-f]+$/i.test(b.id || '')) return { ok: false };

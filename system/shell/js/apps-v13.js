@@ -259,6 +259,7 @@
         if (tok !== drawTok) return;
         if (box.parentNode !== main) { const st = main.scrollTop; main.innerHTML = ''; main.append(box); if (keepTabs) main.scrollTop = st; }
       }
+      draw = Tri.serial(draw);
       function hero(box) {
         box.append(h('div', { class: 'st-hero' },
           h('div', {}, h('div', { style: { fontSize: '30px', fontWeight: 700 }, text: 'Apps made by the Trimangees' }), h('div', { style: { opacity: .9, maxWidth: '560px', marginTop: '6px', lineHeight: 1.5 }, text: 'Install apps that Adithya, Tarun and Arjun publish, with one click. Anything you install lives on your pendrive and opens in its own window.' }),

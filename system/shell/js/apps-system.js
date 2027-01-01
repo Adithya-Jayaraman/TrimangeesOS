@@ -61,7 +61,7 @@
           const pv = h('div', { style: { height: '200px', borderRadius: '12px', overflow: 'hidden', position: 'relative', marginBottom: '20px', border: '1px solid var(--border)' } });
           const drawPv = () => { const css = getComputedStyle($('#wallpaper')); pv.style.backgroundImage = css.backgroundImage; pv.style.backgroundColor = css.backgroundColor; pv.style.backgroundSize = 'cover'; pv.style.backgroundPosition = 'center';
             pv.innerHTML = `<div style="position:absolute;left:50%;top:40px;width:240px;margin-left:-120px;height:110px;border-radius:10px;background:var(--win);backdrop-filter:var(--blur);border:1px solid var(--border-2);box-shadow:var(--shadow)"><div style="height:20px;border-bottom:1px solid var(--border)"></div><div style="margin:14px;height:10px;width:60%;border-radius:5px;background:var(--accent)"></div><div style="margin:0 14px;height:8px;width:80%;border-radius:4px;background:var(--panel-3)"></div></div><div style="position:absolute;bottom:0;left:0;right:0;height:22px;background:var(--panel);backdrop-filter:var(--blur);display:flex;justify-content:center;gap:6px;align-items:center"><i style="width:12px;height:12px;border-radius:3px;background:var(--accent)"></i><i style="width:12px;height:12px;border-radius:3px;background:var(--panel-3)"></i><i style="width:12px;height:12px;border-radius:3px;background:var(--panel-3)"></i></div>`; };
-          main.append(pv); setTimeout(drawPv, 50); Bus.on('settings', () => pv.isConnected && setTimeout(drawPv, 50));
+          main.append(pv); setTimeout(drawPv, 50); const offPv = Bus.on('settings', () => { if (!pv.isConnected) return offPv(); setTimeout(drawPv, 50); });
           sub('Background');
           const wg = h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '10px', marginBottom: '10px' } });
           for (const [k, w] of Object.entries(TriWalls)) {
@@ -278,6 +278,7 @@
           status.lastChild.disabled = false;
         }
       }
+      draw = Tri.serial(draw);
       function busy(text) { main.innerHTML = ''; main.append(h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '22px', paddingTop: '120px' } }, h('div', { class: 'spinner', html: '<i></i><i></i><i></i><i></i><i></i>' }), h('div', { style: { fontSize: '18px' }, text }), h('div', { class: 'muted small', text: 'Please don\'t unplug the pendrive.' }))); }
       function restarting() {
         busy('Restarting TrimangeesOS Max…');

@@ -241,6 +241,7 @@
           list.append(h('div', { class: 'set-row', style: { minHeight: '56px', gap: '10px' } }, h('div', { style: { width: '180px', fontSize: '12px' }, text: i.name.replace('.webm', '') }), a,
             h('button', { class: 'iconbtn', html: I.U.rename, onclick: async () => { const nn = await promptBox('Rename', i.name, win.body); if (nn) { await API.rename(p, joinPath(dir, nn)); load(); } } }), h('button', { class: 'iconbtn', html: I.U.trash, onclick: async () => { await API.trash(p, me()); load(); } }))); });
       }
+      load = Tri.serial(load);
       win.onclose = () => { if (rec) stop(); };
       load();
     }

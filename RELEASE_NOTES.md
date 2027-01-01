@@ -1,5 +1,14 @@
 # TrimangeesOS Max — release notes
 
+## 2.4.0 — reliability
+- Nothing duplicates itself any more: desktop icons, desktop sticky notes, the file list in Files, widgets, Quick Settings, notifications and 15 other screens could be drawn twice on top of each other when two refreshes happened at once. Each screen now draws one at a time.
+- Icons no longer draw blank or black: icons that use colour gradients shared internal names, so hiding one broke the others.
+- The same notification within a minute is shown once.
+- Safe saving, like Windows: files are written to a temporary file, flushed to the stick and then swapped in, so a power cut or a pulled stick cannot leave a half-written file. Settings and other .json files keep a hidden backup of the last good copy, which is used automatically if a file is ever broken.
+- Crash guard: an app that fails shows "… ran into a problem" with Restart app and Close, instead of a broken window. Errors are kept in Users/<you>/.tri/errors.log for fixing.
+- Windows that end up off screen after a screen change (external monitor, resolution) come back into view.
+- Fixed listeners that piled up every time Settings or ChatTrimangees was opened. Hidden helper windows of Chrome and Wine no longer get taskbar buttons.
+
 ## 2.3.0
 - ChatTrimangees 2, pinned on the taskbar: Element-style chat for the family and team. Rooms and direct messages, live sync through the Trimangees Firebase database, online/away/offline, "is typing", Seen receipts, reactions, replies, edits (press Up), @mentions with notifications, **bold** *italic* `code` and links.
   - /commands: /me /shrug /tableflip /unflip /topic /roll /flip /8ball /storm /clear /help
