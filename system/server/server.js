@@ -556,6 +556,7 @@ exports.start = function start(opts) {
   try { Object.assign(routes, require('./native.js')({ resolve, json })); } catch (e) { console.error('[native]', e.message); }
   try { Object.assign(routes, require('./hw.js')({ json })); } catch (e) { console.error('[hw]', e.message); }
   try { Object.assign(routes, require('./display.js')({ json })); } catch (e) { console.error('[display]', e.message); }
+  let linuxTerm = null; try { linuxTerm = require('./term.js')({ json, resolve }); Object.assign(routes, linuxTerm.routes); } catch (e) { console.error('[term]', e.message); }
 
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://localhost');
@@ -564,6 +565,7 @@ exports.start = function start(opts) {
     if (!/^(::1|127\.|::ffff:127\.)/.test(ip) && !process.env.TRI_ALLOW_LAN) return send(res, 403, { error: 'Local only' });
     try {
       const key = req.method + ' ' + u.pathname;
+      if (linuxTerm && req.method === 'GET' && u.pathname === '/api/term/stream') return linuxTerm.stream(req, res, u);
       if (routes[key]) return send(res, 200, await routes[key](req, u));
       if (req.method === 'GET' && u.pathname === '/api/fs/read') return serveFile(req, res, resolve(u.searchParams.get('path')), u.searchParams.get('download') === '1');
       if (req.method === 'GET' && u.pathname.startsWith('/apps/')) return serveFile(req, res, resolve('/Apps/' + decodeURIComponent(u.pathname.slice(6))));

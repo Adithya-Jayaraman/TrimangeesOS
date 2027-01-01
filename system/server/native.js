@@ -64,7 +64,7 @@ module.exports = function nativeRoutes({ resolve, json }) {
       let log = ''; try { log = fs.readFileSync(LOG, 'utf8').split('\n').filter(l => /^(STEP|FAIL|OK|DONE|NOTE|PROGRESS)/.test(l)).slice(-40).join('\n'); } catch {}
       let detail = ''; try { detail = fs.readFileSync('/var/log/tri-native-detail.log', 'utf8').split('\n').filter(l => l.trim() && !/^(Selecting|Preparing|Unpacking|\(Reading|Get:|Hit:|Fetched)/.test(l)).slice(-12).join('\n'); } catch {}
       let free = 0; try { free = +cp.execFileSync('df', ['-Pm', '/']).toString().split('\n')[1].split(/\s+/)[3]; } catch {}
-      return { iso: true, persistent: persistent(), chrome: has('google-chrome-stable') || has('google-chrome'), wine: has('wine'), sound: has('pulseaudio'), setup, log, detail, free, online: await new Promise(r => require('dns').lookup('archive.ubuntu.com', e => r(!e))) };
+      return { iso: true, persistent: persistent(), chrome: has('google-chrome-stable') || has('google-chrome'), wine: has('wine'), sound: has('pulseaudio'), setup, log, detail, free, online: await new Promise(r => require('dns').lookup('github.com', e => r(!e))) };
     },
     // install Chrome and/or Windows-program support (needs internet; runs as root)
     'POST /api/native/setup': async (req) => {

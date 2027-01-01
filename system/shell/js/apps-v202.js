@@ -44,11 +44,14 @@
     if (st.setup && !st.setup.done) { TriNative.watch && TriNative.watch(); return; }
     if (st.chrome && st.wine && st.sound) return;
     if (!st.persistent) {
-      Notify.push({ app: 'Setup', title: 'One step before Chrome and Windows apps', body: 'TrimangeesOS has no data disk yet, so installed programs would vanish at shutdown. Shut down, run Start-TrimangeesOS-Max.bat once (it adds the disk), and start again — the install then happens by itself.', timeout: 0,
+      Notify.push({ app: 'Setup', title: 'One step before Chrome and Windows apps', body: 'TrimangeesOS has nowhere to keep installed programs yet, so they would vanish at shutdown. In VirtualBox: shut down, run Start-TrimangeesOS-Max.bat once (it adds a data disk) and start again. On a USB stick: make the stick again with Rufus with a Persistent partition size set.', timeout: 0,
         actions: [{ label: 'Shut down now', primary: true, run: () => API.power('shutdown') }, { label: 'Later', run: () => {} }] });
       return;
     }
+    // 2.2: failures counted before 2.2 were mostly "not connected yet" — start fresh once
+    if (!Settings.get('nativeReset22')) { Settings.set('nativeAutoFailed', 0); Settings.set('nativeReset22', true); }
     if (Settings.get('nativeAutoFailed') >= 3) return;   // stop trying by itself after 3 failures; the Settings page still works
+    if (st.online === false) return;   // wait until Wi-Fi or a cable is connected (this is not counted as a failure)
     const r = await TriNative.api('/api/native/setup', { what: ['chrome', 'wine'] });
     if (!r.ok) return;
     Notify.push({ app: 'Setup', title: 'Installing Chrome, Windows apps and better sound', body: 'It downloads about 500 MB from GitHub and takes 5–15 minutes. Keep using TrimangeesOS — you will get a message when it is done.', timeout: 15000,

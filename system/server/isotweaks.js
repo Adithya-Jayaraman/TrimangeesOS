@@ -61,6 +61,24 @@ module.exports = function applyIsoTweaks() {
     if (!fs.existsSync(once)) { try { fs.unlinkSync(m); } catch {} fs.writeFileSync(once, ''); }
     if (!fs.existsSync('/opt/trimangees/electron-flags')) fs.writeFileSync('/opt/trimangees/electron-flags', '');
   } catch (e) { console.error('[isotweaks] flags', e.message); }
+  try {   // 2.2: the clock. Windows keeps a PC's hardware clock in local time; tell Linux the same (real PCs only),
+    // so the time is right and Windows' clock is left alone. VirtualBox gives UTC, so VMs are not changed.
+    const cp = require('child_process');
+    let virt = 'none'; try { virt = cp.execFileSync('systemd-detect-virt', { encoding: 'utf8' }).trim(); } catch (e) { virt = String((e.stdout || 'none')).trim() || 'none'; }
+    let adj = ''; try { adj = fs.readFileSync('/etc/adjtime', 'utf8'); } catch {}
+    if (virt === 'none' && !/LOCAL/.test(adj)) { fs.writeFileSync('/etc/adjtime', '0.0 0 0.0\n0\nLOCAL\n'); done.push('clock: hardware clock is local time'); }
+    // this boot: if the clock was read as UTC, it is off by the time-zone offset; set it from GitHub once online
+    const sync = n => {
+      const rq = require('https').request('https://github.com/', { method: 'HEAD', timeout: 10000 }, res => {
+        const t = Date.parse(res.headers.date || ''); res.resume();
+        if (t && Math.abs(t - Date.now()) > 90 * 1000) cp.execFile('date', ['-u', '-s', '@' + Math.round(t / 1000)], () => console.log('[isotweaks] clock set from GitHub'));
+      });
+      rq.on('error', () => { if (n < 40) setTimeout(() => sync(n + 1), 45000); });
+      rq.on('timeout', () => rq.destroy(new Error('timeout')));
+      rq.end();
+    };
+    setTimeout(() => sync(0), 15000);
+  } catch (e) { console.error('[isotweaks] clock', e.message); }
   try {   // sound fix, if PulseAudio is installed
     const pa = '/etc/pulse/default.pa';
     if (fs.existsSync(pa)) { const t = fs.readFileSync(pa, 'utf8'); if (/^load-module module-udev-detect$/m.test(t)) { fs.writeFileSync(pa, t.replace(/^load-module module-udev-detect$/m, 'load-module module-udev-detect tsched=0')); done.push('pulse'); } }

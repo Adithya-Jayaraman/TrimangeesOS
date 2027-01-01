@@ -33,7 +33,16 @@ mkdir -p "$WORK"; cd "$WORK" || fail "Could not make a work folder."
 
 # ---- 2. download the pack (resumes if it was interrupted)
 step "Downloading Chrome, Windows app support and sound from GitHub (about 500 MB)"
-if curl -fsSL --retry 3 --connect-timeout 20 -o pack.json "$PACK_URL/pack.json"; then
+# 2.2: tell the real reason when GitHub cannot be reached (it used to always say "not on GitHub yet")
+PJ=0; curl -fsSL --retry 3 --connect-timeout 20 -o pack.json "$PACK_URL/pack.json" || PJ=$?
+echo "pack.json: curl exit $PJ"
+case $PJ in
+  0|22) ;;
+  6|7|28|35|56) fail "No internet connection yet. Connect to Wi-Fi (Settings → Wi-Fi) or plug in a network cable, then press Install again.";;
+  51|60|77) fail "GitHub's security certificate could not be checked. This usually means the computer's date and time are wrong. Restart TrimangeesOS once connected to the internet, then press Install again.";;
+  *) fail "Could not reach GitHub (error $PJ). Check the internet connection and press Install again.";;
+esac
+if [ "$PJ" = 0 ]; then
   SIZE=$(sed -n 's/.*"size": *\([0-9]*\).*/\1/p' pack.json); SHA=$(sed -n 's/.*"sha256": *"\([0-9a-f]*\)".*/\1/p' pack.json)
   ( curl -fsSL --retry 5 --retry-delay 3 --connect-timeout 20 -C - -o pack.tar "$PACK_URL/trimangees-native-pack.tar"; echo $? > curl.rc ) &
   CP=$!
@@ -45,7 +54,7 @@ if curl -fsSL --retry 3 --connect-timeout 20 -o pack.json "$PACK_URL/pack.json";
   if [ -n "$SHA" ] && [ "$(sha256sum pack.tar | cut -c1-64)" != "$SHA" ]; then rm -f pack.tar; fail "The download was damaged. Press Install again to download it fresh."; fi
   MODE=pack
 else
-  say "NOTE The ready-made pack is not on GitHub yet, so downloading from Ubuntu and Google instead."
+  say "NOTE The ready-made pack was not found on GitHub, so downloading from Ubuntu and Google instead."
   MODE=online
 fi
 

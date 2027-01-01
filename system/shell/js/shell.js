@@ -456,7 +456,7 @@
       if (window.TriSearchExtra) { const ex = TriSearchExtra(q); if (ex.length) { right.append(h('div', { class: 'sec-title', text: 'From your apps' })); ex.forEach(e => right.append(item(e.icon, e.title, e.sub, e.run))); } }
       right.append(h('div', { class: 'sec-title', text: 'Files on your pendrive' }));
       const fbox = h('div', {}, h('div', { class: 'muted small', style: { padding: '4px 10px' }, text: 'Searching…' })); right.append(fbox);
-      if (inp.value.trim().startsWith('>') || (window.TriShell && TriShell.commands[inp.value.trim().split(' ')[0]] && inp.value.trim().includes(' '))) { const c = inp.value.trim().replace(/^>\s*/, ''); right.append(item(I.A.terminal(), `Run "${c}" in TriShell`, 'Command', () => Apps.open('terminal', { run: c }))); }
+      if (inp.value.trim().startsWith('>') || (window.TriShell && TriShell.commands[inp.value.trim().split(' ')[0]] && inp.value.trim().includes(' '))) { const c = inp.value.trim().replace(/^>\s*/, ''); right.append(item(I.A.terminal(), `Run "${c}" in TriShell`, 'Command', () => Apps.open('trishell', { run: c }))); }
       const gbox = h('div'); right.append(gbox);
       right.append(item(I.A.browser(), `Search the web for "${inp.value}"`, 'Trimangees Browser', () => Apps.open('browser', { url: 'https://duckduckgo.com/?q=' + encodeURIComponent(inp.value) })));
       if (!best) left.append(h('div', { class: 'best', html: I.U.search + `<b>${esc(inp.value)}</b><span class="muted small">No app matches — see files and web results</span>` }));

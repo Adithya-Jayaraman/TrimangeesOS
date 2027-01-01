@@ -94,7 +94,7 @@
       const cats = [...new Set(idx.apps.map(a => a.cat))]; const cat = ctx.cat || 'All'; const q = (ctx.q || '').toLowerCase();
       box.append(h('div', { class: 'st-hero', style: { background: 'linear-gradient(120deg,#1b2a52,#3d6bd8 45%,#ff8a3d)' } },
         h('div', {}, h('div', { style: { fontSize: '30px', fontWeight: 700 }, text: `${idx.apps.length} apps for sky watchers` }), h('div', { style: { opacity: .9, maxWidth: '600px', marginTop: '6px', lineHeight: 1.5 }, text: 'Clouds, lightning, wind, rain, storms and sky optics: calculators, field guides, quizzes, simulations, games and trackers. Install what you like — each one is a real HTML app saved on your pendrive.' }),
-          h('div', { style: { display: 'flex', gap: '10px', marginTop: '16px' } }, h('span', { class: 'k-chip st-ghost', style: { padding: '6px 14px', borderRadius: '8px' }, text: `${inst.length} installed` }), h('button', { class: 'btn st-ghost', html: I.U.terminal ? I.U.terminal + 'Install from TriShell' : 'TriShell', onclick: () => Apps.open('terminal', { run: 'lib' }) }))),
+          h('div', { style: { display: 'flex', gap: '10px', marginTop: '16px' } }, h('span', { class: 'k-chip st-ghost', style: { padding: '6px 14px', borderRadius: '8px' }, text: `${inst.length} installed` }), h('button', { class: 'btn st-ghost', html: I.U.terminal ? I.U.terminal + 'Install from TriShell' : 'TriShell', onclick: () => Apps.open('trishell', { run: 'lib' }) }))),
         h('div', { class: 'st-hero-art', style: { fontSize: '120px', opacity: .35 }, text: '⛈️' })));
       box.append(h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px', alignItems: 'center' } }, ['All', ...cats].map(c => h('button', { class: 'ml-chip' + (cat === c ? ' on' : ''), text: c + (c === 'All' ? '' : ' · ' + idx.apps.filter(a => a.cat === c).length), onclick: () => ctx.set({ cat: c }) })),
         h('div', { style: { flex: 1 } }), cat !== 'All' ? h('button', { class: 'btn', text: `Install all ${cat}`, onclick: async e => { e.target.disabled = true; const list = idx.apps.filter(a => a.cat === cat && !byId[a.id]); for (const [i, a] of list.entries()) { e.target.textContent = `Installing ${i + 1}/${list.length}…`; await this.install(a.id); } Notify.push({ app: 'TrimangeesStore', title: `${list.length} apps installed`, body: cat, silent: true }); ctx.redraw(); } }) : null));
@@ -233,8 +233,8 @@
   window.TriShell = TriShell;
 
   // the terminal window
-  Apps.register('terminal', {
-    name: 'TriTerminal', keywords: 'terminal console command shell trishell bash cmd', icon: () => I.A.terminal(), width: 900, height: 560, contentBg: false,
+  Apps.register('trishell', {   // 2.2: was 'TriTerminal'; 'Terminal' is now the real Linux terminal
+    name: 'TriShell', keywords: 'trishell triterminal friendly console command shell talk', icon: () => I.A.terminal(), width: 900, height: 560, contentBg: false,
     launch(win, args) {
       win.body.style.background = '#0c0f17';
       const out = h('div', { class: 'tsh', tabIndex: -1 }); const promptEl = h('span', { class: 'tsh-p' }); const inp = h('input', { class: 'tsh-in', spellcheck: false, autocomplete: 'off' });
@@ -280,7 +280,7 @@
     }
   });
 
-  // "Open in TriTerminal" from Files, and ">" commands from Search
+  // "Open in TriShell" from Files, and ">" commands from Search
   document.addEventListener('contextmenu', () => {}, true);
-  window.TriOpenTerminal = path => Apps.open('terminal', { cwd: path });
+  window.TriOpenTerminal = path => Apps.open('trishell', { cwd: path });
 })();

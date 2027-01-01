@@ -5,7 +5,7 @@
   const me = () => Settings.user;
   const PG = () => `/Users/${me()}/TermiGuide Playground`;
 
-  // [command, what it does, category, level 1-3, real?]  real = does something outside the playground (copy it to TriTerminal)
+  // [command, what it does, category, level 1-3, real?]  real = does something outside the playground (copy it to TriShell)
   const CMDS = [
     // Just say it — TriShell understands plain English
     ['show my files', 'Lists what is in the folder you are in.', 'Just say it', 1], ['show my pictures', 'Lists your Pictures folder — works with documents, music, downloads…', 'Just say it', 1],
@@ -121,7 +121,7 @@
     for (const part of line.split('&&')) {
       const p = part.trim(); if (!p) continue; const words = TriShell.split(p); const name = (words[0] || '').toLowerCase();
       if (!TriShell.commands[name]) continue;
-      if (!SAFE.has(name)) return `"${name}" does real things, so it's off in the playground. Copy it and try it in TriTerminal.`;
+      if (!SAFE.has(name)) return `"${name}" does real things, so it's off in the playground. Copy it and try it in TriShell.`;
       if (name === 'mail' && words[1] === 'send') return 'Sending mail is off in the playground — try it in TriTerminal.';
       if (name === 'settings' && words[1] === 'set') return 'Changing settings directly is off in the playground — try it in TriTerminal.';
       if ((name === 'backup' && words[1]) || (name === 'update' && words[1])) return 'That one is off in the playground — try it in TriTerminal.';
@@ -213,7 +213,7 @@
         misBox.append(h('div', { style: { display: 'flex', gap: '6px', marginTop: '10px', flexWrap: 'wrap' } },
           h('button', { class: 'btn', text: 'Reset playground', onclick: async () => { if (!(await Tri.confirmBox('Reset the playground?', 'Its files go to the Recycle Bin and fresh practice files are made. Your mission progress is kept.', win.body, 'Reset'))) return; await resetPlayground(); x.cwd = PG(); setPrompt(); x.out('Playground reset.', '#7d869e'); lastFolder = ''; drawFolder(); } }),
           h('button', { class: 'btn', text: 'Restart missions', onclick: () => { done = new Set(); ran = []; Settings.set('tgMissions', []); drawMissions(); } }),
-          h('button', { class: 'btn', text: 'Open real TriTerminal', onclick: () => Apps.open('terminal') })));
+          h('button', { class: 'btn', text: 'Open TriShell', onclick: () => Apps.open('trishell') })));
       }
       // ---- tabs
       const T = [['commands', `Commands (${CMDS.length})`], ['playground', 'Playground & missions'], ['cheats', 'Cheat sheet']];
@@ -239,7 +239,7 @@
                 h('div', { class: 'tg-what', text: what }),
                 h('div', { class: 'tg-foot' }, h('span', { class: 'tg-lv l' + level, text: lvl[level] }), h('span', { class: 'muted small', text: cg }), h('div', { style: { flex: 1 } }),
                   h('button', { class: 'tbb', title: favs.has(c) ? 'Remove from favourites' : 'Add to favourites', html: favs.has(c) ? '★' : '☆', onclick: e => { favs.has(c) ? favs.delete(c) : favs.add(c); Settings.set('tgFavs', [...favs]); e.currentTarget.innerHTML = favs.has(c) ? '★' : '☆'; } }),
-                  real ? h('button', { class: 'tbb', title: 'This does real things — runs in TriTerminal', html: I.A.terminal().replace('<svg', '<svg width="16" height="16"') + 'Terminal', onclick: () => Apps.open('terminal', { type: c }) }) : h('button', { class: 'btn primary tg-try', text: '▶ Try', onclick: () => tryIt(c) }))));
+                  real ? h('button', { class: 'tbb', title: 'This does real things — runs in TriShell', html: I.A.terminal().replace('<svg', '<svg width="16" height="16"') + 'Terminal', onclick: () => Apps.open('trishell', { type: c }) }) : h('button', { class: 'btn primary tg-try', text: '▶ Try', onclick: () => tryIt(c) }))));
             }
           }
           list();

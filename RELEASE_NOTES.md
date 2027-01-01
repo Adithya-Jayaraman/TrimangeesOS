@@ -1,5 +1,11 @@
 # TrimangeesOS Max — release notes
 
+## 2.2.0
+- New Terminal: a real Linux terminal (bash) with colours, progress bars, nano and top. Install programs with `sudo apt update` (once), then `sudo apt install <name>`. Copy with Ctrl+Shift+C, paste with Ctrl+Shift+V or right-click.
+- The friendly talk-to-it terminal (TriTerminal) is now called TriShell. On the Windows exe, Terminal opens TriShell.
+- Chrome / Windows apps install: waits until Wi-Fi or a cable is connected, and says what is really wrong (no internet, wrong date and time) instead of "the pack is not on GitHub". Earlier failed tries are forgotten once, so it starts again by itself.
+- The laptop clock is right: Windows keeps the hardware clock in local time, and TrimangeesOS now reads it the same way (and corrects the time from the internet).
+
 ## 2.1.1
 - External monitors now work on laptops with two graphics chips (Acer Nitro 5 and most gaming laptops), where the HDMI port is wired to the NVIDIA chip: TrimangeesOS joins the two chips like Windows does.
 - New Settings > Display & pointer: choose Duplicate, External monitor only or Laptop screen only. A monitor is picked up within a few seconds of plugging it in.

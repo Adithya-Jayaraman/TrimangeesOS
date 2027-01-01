@@ -234,7 +234,7 @@
         { label: 'Sort by', icon: I.U.sort, sub: ['name', 'date', 'size', 'type'].map(s => ({ label: s[0].toUpperCase() + s.slice(1), checked: sortBy === s, run: () => { sortBy = s; render(); } })) },
         { label: 'Refresh', icon: I.U.refresh, run: load }, '-', { label: 'Paste', icon: I.U.paste, disabled: !clipboard, key: 'Ctrl+V', run: paste },
         { label: 'New', icon: I.U.plus, sub: newItems() },
-        { label: 'Open in TriTerminal', icon: I.U.terminal || I.A.terminal(), run: () => TriOpenTerminal(cwd) },
+        { label: 'Open in TriShell', icon: I.U.terminal || I.A.terminal(), run: () => TriOpenTerminal(cwd) },
         '-', { label: 'Open in Terminal', icon: I.A.terminal(), run: () => Apps.open('terminal', { cwd }) }]); });
       win.el.addEventListener('keydown', e => {
         if (e.target.tagName === 'INPUT') return;
