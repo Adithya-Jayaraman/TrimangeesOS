@@ -1,5 +1,11 @@
 # TrimangeesOS Max — release notes
 
+## 2.3.0
+- ChatTrimangees 2, pinned on the taskbar: Element-style chat for the family and team. Rooms and direct messages, live sync through the Trimangees Firebase database, online/away/offline, "is typing", Seen receipts, reactions, replies, edits (press Up), @mentions with notifications, **bold** *italic* `code` and links.
+  - /commands: /me /shrug /tableflip /unflip /topic /roll /flip /8ball /storm /clear /help
+  - $sudo admin commands: delete last message, delete last N messages, delete message from <name>, delete all messages, ban/unban, mute/unmute, highlight/unhighlight, rename room to, set topic to, promote/demote, lock/unlock room, status, self-destruct <time>, cancel self-destruct, matrix, whoami, help
+- Developer tools for the Terminal install by themselves once online: git, Python with pip and venv, gcc/g++, make, npm, nano, vim, htop, jq, tree, zip, ssh, dig and neofetch. Also in Settings > Chrome & Windows apps.
+
 ## 2.2.1
 Fixes "no internet" inside apps, the browser and Terminal while Wi-Fi shows connected: the ISO contained the build machine's DNS servers, so no website name could be looked up. Name lookups now come from NetworkManager (your router's DNS).
 

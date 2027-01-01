@@ -64,14 +64,15 @@ module.exports = function nativeRoutes({ resolve, json }) {
       let log = ''; try { log = fs.readFileSync(LOG, 'utf8').split('\n').filter(l => /^(STEP|FAIL|OK|DONE|NOTE|PROGRESS)/.test(l)).slice(-40).join('\n'); } catch {}
       let detail = ''; try { detail = fs.readFileSync('/var/log/tri-native-detail.log', 'utf8').split('\n').filter(l => l.trim() && !/^(Selecting|Preparing|Unpacking|\(Reading|Get:|Hit:|Fetched)/.test(l)).slice(-12).join('\n'); } catch {}
       let free = 0; try { free = +cp.execFileSync('df', ['-Pm', '/']).toString().split('\n')[1].split(/\s+/)[3]; } catch {}
-      return { iso: true, persistent: persistent(), chrome: has('google-chrome-stable') || has('google-chrome'), wine: has('wine'), sound: has('pulseaudio'), setup, log, detail, free, online: await new Promise(r => require('dns').lookup('github.com', e => r(!e))) };
+      return { iso: true, persistent: persistent(), chrome: has('google-chrome-stable') || has('google-chrome'), wine: has('wine'), sound: has('pulseaudio'), tools: has('git') && has('gcc') && has('pip3'), setup, log, detail, free, online: await new Promise(r => require('dns').lookup('github.com', e => r(!e))) };
     },
     // install Chrome and/or Windows-program support (needs internet; runs as root)
     'POST /api/native/setup': async (req) => {
-      const b = await json(req); const what = (b.what || ['chrome', 'wine']).filter(x => ['chrome', 'wine'].includes(x));
+      const b = await json(req); const what = (b.what || ['chrome', 'wine']).filter(x => ['chrome', 'wine', 'tools'].includes(x));
+      const toolsOnly = what.length === 1 && what[0] === 'tools';
       if (setup && !setup.done) return { ok: false, error: 'Already installing' };
       fs.writeFileSync(LOG, ''); setup = { what, started: Date.now(), done: false };
-      let script = fs.existsSync(path.join(__dirname, 'native-setup.sh')) ? path.join(__dirname, 'native-setup.sh') : '/opt/trimangees/native/setup.sh';
+      let script = toolsOnly ? path.join(__dirname, 'tools-setup.sh') : fs.existsSync(path.join(__dirname, 'native-setup.sh')) ? path.join(__dirname, 'native-setup.sh') : '/opt/trimangees/native/setup.sh';
       // 2.0.7: run a copy from memory. Running it straight from the pendrive kept a file in System/ open,
       // and Windows then refused to rename System/ when an update was installed.
       try { const run = '/run/tri-native'; fs.rmSync(run, { recursive: true, force: true }); fs.mkdirSync(run + '/native', { recursive: true });

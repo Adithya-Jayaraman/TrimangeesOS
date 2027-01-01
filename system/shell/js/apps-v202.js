@@ -42,7 +42,16 @@
     const st = await TriNative.status(); if (!st.iso) { autoTried = true; return; }
     autoTried = true; Settings.set('nativeOffered', true);
     if (st.setup && !st.setup.done) { TriNative.watch && TriNative.watch(); return; }
-    if (st.chrome && st.wine && st.sound) return;
+    if (st.chrome && st.wine && st.sound) {
+      // 2.3: then the developer tools for the Terminal (git, Python, compilers…)
+      if (st.tools || st.online === false || (Settings.get('toolsAutoFailed') || 0) >= 3 || !st.persistent) return;
+      const r = await TriNative.api('/api/native/setup', { what: ['tools'] });
+      if (!r.ok) return;
+      Notify.push({ app: 'Setup', title: 'Installing developer tools', body: 'git, Python and pip, C/C++ compilers, npm, nano, htop and more, for the Terminal. About 5 minutes.', timeout: 12000,
+        actions: [{ label: 'Watch progress', primary: true, run: () => Apps.open('settings', { page: 'native' }) }] });
+      TriNative.watch && TriNative.watch();
+      return;
+    }
     if (!st.persistent) {
       Notify.push({ app: 'Setup', title: 'One step before Chrome and Windows apps', body: 'TrimangeesOS has nowhere to keep installed programs yet, so they would vanish at shutdown. In VirtualBox: shut down, run Start-TrimangeesOS-Max.bat once (it adds a data disk) and start again. On a USB stick: make the stick again with Rufus with a Persistent partition size set.', timeout: 0,
         actions: [{ label: 'Shut down now', primary: true, run: () => API.power('shutdown') }, { label: 'Later', run: () => {} }] });
@@ -63,8 +72,10 @@
   Bus.on('native:status', st => {
     if (!st || !st.setup || !st.setup.done) return;
     const key = 'nativeDone:' + st.setup.started; if (Settings.get('nativeLastSeen') === key) return; Settings.set('nativeLastSeen', key);
-    if (!st.setup.ok) { Settings.set('nativeAutoFailed', (Settings.get('nativeAutoFailed') || 0) + 1); return; }
-    Settings.set('nativeAutoFailed', 0);
+    const toolsRun = (st.setup.what || []).join() === 'tools';
+    if (!st.setup.ok) { const k = toolsRun ? 'toolsAutoFailed' : 'nativeAutoFailed'; Settings.set(k, (Settings.get(k) || 0) + 1); return; }
+    Settings.set(toolsRun ? 'toolsAutoFailed' : 'nativeAutoFailed', 0);
+    if (toolsRun) { Notify.push({ app: 'Setup', title: 'Developer tools are ready', body: 'git, python, pip, gcc, make, npm, nano, htop and more now work in the Terminal.', timeout: 8000, actions: [{ label: 'Open Terminal', primary: true, run: () => Apps.open('terminal') }] }); return; }
     setTimeout(() => Notify.push({ app: 'Setup', title: 'Restart to finish', body: 'Restart TrimangeesOS once so the new sound system starts. Chrome and Windows apps are ready to use now.', timeout: 0,
       actions: [{ label: 'Restart now', primary: true, run: () => API.power('restart') }, { label: 'Later', run: () => {} }] }), 4000);
   });
