@@ -124,6 +124,7 @@
   async function pollWins() {
     if (!N.iso || !me() || document.hidden) return;
     try { wins = await api('/api/native/windows'); } catch { wins = []; }
+    N.windows = wins;
     drawWins();
   }
   function drawWins() {

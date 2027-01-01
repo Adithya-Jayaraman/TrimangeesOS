@@ -9,7 +9,8 @@ let setupProc = null;
 // used by the updater: stop a running install (it starts again by itself later and repairs where it stopped)
 global.__triStopNativeSetup = () => { if (!setupProc) return false; try { process.kill(-setupProc.pid, 'SIGTERM'); } catch {} return true; };
 const LOG = '/var/log/tri-native.log';
-const ENV = () => ({ ...process.env, HOME, USER, LOGNAME: USER, DISPLAY: ':0', XAUTHORITY: HOME + '/.Xauthority', WINEDEBUG: '-all', WINEDLLOVERRIDES: 'mscoree,mshtml=', LANG: 'en_US.UTF-8', XDG_RUNTIME_DIR: '/run/user/1000' });
+const busAddr = () => { try { return fs.readFileSync(HOME + '/.cache/tri-dbus', 'utf8').trim(); } catch { return ''; } };
+const ENV = () => ({ ...process.env, ...(busAddr() ? { DBUS_SESSION_BUS_ADDRESS: busAddr() } : {}), XDG_CURRENT_DESKTOP: 'trimangees', GTK_USE_PORTAL: '1', HOME, USER, LOGNAME: USER, DISPLAY: ':0', XAUTHORITY: HOME + '/.Xauthority', WINEDEBUG: '-all', WINEDLLOVERRIDES: 'mscoree,mshtml=', LANG: 'en_US.UTF-8', XDG_RUNTIME_DIR: '/run/user/1000' });
 const has = bin => { try { cp.execFileSync('sh', ['-c', 'command -v ' + bin], { stdio: 'ignore' }); return true; } catch { return false; } };
 const runOut = (cmd, args) => new Promise(res => cp.execFile(cmd, args, { env: ENV(), timeout: 5000, maxBuffer: 4 << 20 }, (e, out) => res(e ? '' : String(out))));
 let setup = null;   // { what, started, done, ok, code }
@@ -64,7 +65,7 @@ module.exports = function nativeRoutes({ resolve, json }) {
       let log = ''; try { log = fs.readFileSync(LOG, 'utf8').split('\n').filter(l => /^(STEP|FAIL|OK|DONE|NOTE|PROGRESS)/.test(l)).slice(-40).join('\n'); } catch {}
       let detail = ''; try { detail = fs.readFileSync('/var/log/tri-native-detail.log', 'utf8').split('\n').filter(l => l.trim() && !/^(Selecting|Preparing|Unpacking|\(Reading|Get:|Hit:|Fetched)/.test(l)).slice(-12).join('\n'); } catch {}
       let free = 0; try { free = +cp.execFileSync('df', ['-Pm', '/']).toString().split('\n')[1].split(/\s+/)[3]; } catch {}
-      return { iso: true, persistent: persistent(), chrome: has('google-chrome-stable') || has('google-chrome'), wine: has('wine'), sound: has('pulseaudio'), tools: has('git') && has('gcc') && has('pip3'), setup, log, detail, free, online: await new Promise(r => require('dns').lookup('github.com', e => r(!e))) };
+      return { iso: true, persistent: persistent(), chrome: has('google-chrome-stable') || has('google-chrome'), wine: has('wine'), sound: has('pulseaudio'), tools: has('git') && has('gcc') && has('pip3') && fs.existsSync('/usr/libexec/xdg-desktop-portal'), setup, log, detail, free, online: await new Promise(r => require('dns').lookup('github.com', e => r(!e))) };
     },
     // install Chrome and/or Windows-program support (needs internet; runs as root)
     'POST /api/native/setup': async (req) => {

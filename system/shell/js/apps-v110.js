@@ -198,7 +198,7 @@
     const back = h('div', { class: 'sys-dialog-back' });
     const close = () => back.remove();
     const done = async label => { close(); const d = await load(); d.counts.share = (d.counts.share || 0) + 1; save(); pushTimeline({ app: item.from || 'trihub', kind: 'share', title: `📤 Shared “${item.title.replace(/^Quick note: /, '')}” → ${label}` }); award(2, 'Shared'); checkBadges(); };
-    const T = [
+    const T = [...(window.TriShareTargets || []).map(([a, b, c, f]) => [a, b, c, () => f(item)]),
       ['📝', 'Quick note', 'Save it in Quick Notes', async () => { const dir = `/Users/${me()}/Documents/Quick Notes`; if (!(await API.exists(dir))) await API.mkdir(dir); const n = new Date(); await API.write(`${dir}/${dkey(n)} ${pad(n.getHours())}-${pad(n.getMinutes())} ${item.title.replace(/[\\/:*?"<>|]/g, '').slice(0, 40)}.txt`, item.text + (item.path ? '\n\n' + item.path : '')); Bus.emit('fs:changed'); Notify.push({ app: 'Quick Notes', icon: appIcon('notepad'), title: 'Saved to Quick Notes', body: item.title, silent: true, timeout: 2500 }); return 'Quick note'; }],
       ['✉️', 'TriMail', 'Send it to family', async () => { Apps.open('mail', { compose: { subject: item.title, body: item.text, attachments: item.path ? [item.path] : [] } }); return 'Mail'; }],
       ['☁️', 'Sky Journal', 'Start an entry with this note', async () => { window.__sjPrefill = item.text; Apps.open('skyjournal'); return 'Sky Journal'; }],

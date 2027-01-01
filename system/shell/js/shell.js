@@ -228,7 +228,7 @@
   Bus.on('notify', tickClock);
   async function updateTray() {
     try { const n = await API.net(); $('#tray-net').innerHTML = n.connected && navigator.onLine ? (n.interfaces.some(i => /^w/.test(i.name)) ? I.U.wifi : I.U.ethernet) : I.U.nonet; } catch {}
-    try { const s = await API.sys(); $('#tray-bat').innerHTML = s.battery ? I.U.battery : ''; window.__lastSys = s; } catch {}
+    try { const s = await API.sys(); if (!window.TriBattery) $('#tray-bat').innerHTML = s.battery ? I.U.battery : ''; window.__lastSys = s; } catch {}
     try {
       status = await API.status(); const d = status.drive, el = $('#tb-drive'); if (!el) return;
       const pct = d.total ? d.free / d.total : 1; el.classList.toggle('warn', pct < .1 && pct >= .03); el.classList.toggle('bad', pct < .03 || !d.ok);
@@ -292,7 +292,7 @@
     const order = [...pinned, ...running.filter(a => !pinned.includes(a))];
     for (const id of order) {
       const wins = WM.wins.filter(w => w.app === id);
-      const b = h('button', { class: 'tbtn app' + (wins.length ? ' running' : '') + (WM.active && WM.active.app === id && WM.active.state !== 'min' ? ' active' : ''), html: Apps.icon(id) });
+      const b = h('button', { class: 'tbtn app' + (wins.length ? ' running' : '') + (WM.active && WM.active.app === id && WM.active.state !== 'min' ? ' active' : ''), html: Apps.icon(id), 'data-app': id });
       b.onclick = () => {
         if (!wins.length) return Apps.open(id);
         if (wins.length === 1) { const w = wins[0]; if (WM.active === w && w.state !== 'min') WM.minimize(w); else WM.focus(w); return; }

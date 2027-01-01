@@ -286,7 +286,7 @@ exports.start = function start(opts) {
       if (rec && rec.hash) { if (hashPin(pin, rec.salt) !== rec.hash) return { ok: false, error: 'That PIN is incorrect. Try again.' }; }
       else { if (!/^\d{4,8}$/.test(String(pin || ''))) return { ok: false, needPin: true, error: 'Create a 4–8 digit PIN first.' };
         const salt = crypto.randomBytes(8).toString('hex'); all[name] = { salt, hash: hashPin(pin, salt) }; await saveAcc(all); }
-      const token = crypto.randomBytes(16).toString('hex'); tokens.set(token, name); currentUser = name; return { ok: true, token };
+      const token = crypto.randomBytes(16).toString('hex'); tokens.set(token, name); currentUser = name; try { triPicker.onLogin(name); } catch {} return { ok: true, token };
     },
     'POST /api/accounts/setpin': async (req) => {
       const { name, oldPin, pin } = await json(req); const all = await loadAcc(); const rec = all[name];
@@ -306,6 +306,9 @@ exports.start = function start(opts) {
     },
     'GET /api/fs/stat': async (req, u) => { const st = await fsp.stat(resolve(u.searchParams.get('path'))); return { dir: st.isDirectory(), size: st.size, mtime: st.mtimeMs }; },
     'GET /api/fs/exists': async (req, u) => ({ exists: fs.existsSync(resolve(u.searchParams.get('path'))) }),
+    // 2.5: the file picker for Chrome and other programs hands them real paths on the drive
+    'GET /api/fs/real': async (req, u) => ({ path: resolve(u.searchParams.get('path') || '/') }),
+    'GET /api/fs/fromreal': async (req, u) => { const root = dataRoot(); const r = path.resolve(u.searchParams.get('real') || ''); if (!root || !(r + path.sep).startsWith(path.resolve(root) + path.sep)) return { path: null }; return { path: '/' + path.relative(root, r).split(path.sep).join('/') }; },
     'POST /api/fs/write': async (req, u) => { const f = resolve(u.searchParams.get('path')); await fsp.mkdir(path.dirname(f), { recursive: true }); await safeWrite(f, await readBody(req)); return { ok: true }; },
     'POST /api/fs/mkdir': async (req) => { const { path: p } = await json(req); const f = await uniqueName(resolve(p)); await fsp.mkdir(f, { recursive: true }); return { ok: true, name: path.basename(f) }; },
     'POST /api/fs/rename': async (req) => { const { from, to } = await json(req); const t = resolve(to); if (fs.existsSync(t)) return { ok: false, error: 'An item with that name already exists.' }; await moveAny(resolve(from), t); return { ok: true }; },
@@ -570,6 +573,8 @@ exports.start = function start(opts) {
   try { Object.assign(routes, require('./native.js')({ resolve, json })); } catch (e) { console.error('[native]', e.message); }
   try { Object.assign(routes, require('./hw.js')({ json })); } catch (e) { console.error('[hw]', e.message); }
   try { Object.assign(routes, require('./display.js')({ json })); } catch (e) { console.error('[display]', e.message); }
+  let triPicker = { onLogin() {} }; try { triPicker = require('./picker.js')({ dataRoot }); } catch (e) { console.error('[picker]', e.message); }
+  try { Object.assign(routes, require('./v25.js')({ json, dataRoot })); } catch (e) { console.error('[v25]', e.message); }
   let linuxTerm = null; try { linuxTerm = require('./term.js')({ json, resolve }); Object.assign(routes, linuxTerm.routes); } catch (e) { console.error('[term]', e.message); }
 
   const server = http.createServer(async (req, res) => {

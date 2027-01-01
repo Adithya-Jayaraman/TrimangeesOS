@@ -281,6 +281,7 @@
         stopTyping = live(`meta/${id}`, '', t => { S.typing = (t && t.typing) || {}; S.reads[id] = (t && t.reads) || {}; renderTyping(); renderSeen(); });
         if (root.classList.contains('panel')) renderRight();
         if (!quiet) setTimeout(() => { const ta = $('.ct-box textarea'); ta && ta.focus(); }, 30);
+        takeDraft();
       }
       async function openDM(uid) {
         const ex = visibleRooms().find(r => r.type === 'dm' && (r.members || {})[uid] && (uid === ME || Object.keys(r.members).length === 2));
@@ -409,6 +410,10 @@
         closeAC(); ta.focus(); autosize(ta);
       }
 
+      // text shared from elsewhere ("Send in ChatTrimangees")
+      function takeDraft() { const d = Settings.get('ctDraft'); if (!d) return; const ta = $('.ct-box textarea'); if (!ta) return; Settings.set('ctDraft', null); ta.value = d; autosize(ta); ta.focus();
+        Notify.push({ app: 'ChatTrimangees', title: 'Ready to send', body: 'Pick a room on the left if you want a different one, then press Enter.', timeout: 5000, silent: true }); }
+      const offDraft = Tri.Bus.on('chat:draft', () => setTimeout(takeDraft, 300));
       // ---------- sending ----------
       async function post(roomId, msg) {
         const id = newId(); const m = { by: ME, ts: Date.now(), ...msg };
@@ -575,7 +580,7 @@
       }
 
       renderList();
-      win.onclose = () => { stops.forEach(f => f()); stopMsgs && stopMsgs(); stopTyping && stopTyping(); clearInterval(hb); clearInterval(presTimer); clearInterval(focusCheck); clearInterval(typingTimer); document.removeEventListener('visibilitychange', markRead); fb.put(`presence/${ME}`, { name: MYNAME, ts: Date.now() - 100e3 }); };
+      win.onclose = () => { stops.forEach(f => f()); stopMsgs && stopMsgs(); stopTyping && stopTyping(); clearInterval(hb); clearInterval(presTimer); clearInterval(focusCheck); clearInterval(typingTimer); document.removeEventListener('visibilitychange', markRead); offDraft(); fb.put(`presence/${ME}`, { name: MYNAME, ts: Date.now() - 100e3 }); };
     },
   });
 

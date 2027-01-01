@@ -4,11 +4,17 @@
 const fs = require('fs');
 
 const SESSION = '/opt/trimangees/session.sh';
-const MARK = '# TRI-SESSION-V5';
+const MARK = '# TRI-SESSION-V6';
 const session = `#!/bin/bash
 ${MARK}
 # TrimangeesOS Max graphical session (runs as user "tri" inside X) — written by the system server (isotweaks.js)
 xset s off -dpms s noblank 2>/dev/null
+
+# 2.5: a session message bus, and "use the TrimangeesOS file picker" for every program started from here
+export XDG_CURRENT_DESKTOP=trimangees GTK_USE_PORTAL=1
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then eval "$(dbus-launch --sh-syntax --exit-with-x11)"; fi
+dbus-update-activation-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP GTK_USE_PORTAL 2>/dev/null
+mkdir -p "$HOME/.cache"; echo "$DBUS_SESSION_BUS_ADDRESS" > "$HOME/.cache/tri-dbus"
 
 # wait for the system server (it also mounts the pendrive)
 for i in $(seq 1 120); do curl -s -o /dev/null http://127.0.0.1:7777/api/status && break; sleep 0.5; done
@@ -92,7 +98,7 @@ module.exports = function applyIsoTweaks() {
       rq.on('timeout', () => rq.destroy(new Error('timeout')));
       rq.end();
     };
-    setTimeout(() => sync(0), 15000);
+    if (!process.env.TRI_BUILD) setTimeout(() => sync(0), 15000);   // not while an ISO is being built
   } catch (e) { console.error('[isotweaks] clock', e.message); }
   try {   // sound fix, if PulseAudio is installed
     const pa = '/etc/pulse/default.pa';

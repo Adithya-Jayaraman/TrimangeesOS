@@ -1,0 +1,58 @@
+# Base live system
+linux-image-amd64
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+sudo
+dbus
+kmod
+util-linux
+tzdata
+ca-certificates
+# System server
+nodejs
+tar
+gzip
+curl
+# Graphics (X11 with VirtualBox VMSVGA driver)
+xserver-xorg-core
+xserver-xorg-legacy
+xserver-xorg-video-vmware
+xserver-xorg-video-fbdev
+xserver-xorg-video-vesa
+xserver-xorg-input-libinput
+xinit
+xauth
+x11-xserver-utils
+dbus-x11
+# Libraries the Electron desktop host needs
+libgtk-3-0
+libnss3
+libgbm1
+libasound2
+libxss1
+libxtst6
+libatk-bridge2.0-0
+libatspi2.0-0
+libdrm2
+libcups2
+libsecret-1-0
+libnotify4
+xdg-utils
+# Sound, network, drives
+alsa-utils
+network-manager
+exfatprogs
+ntfs-3g
+# Fonts
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-dejavu-core
+# Handy tools for TriTerminal
+python3
+nano
+htop
+less
+git
+unzip

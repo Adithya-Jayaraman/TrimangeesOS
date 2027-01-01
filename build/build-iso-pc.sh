@@ -78,7 +78,7 @@ cp /etc/skel/.bash_profile /dev/null 2>&1 || true
 chroot "$CH" /bin/sh -c 'cp /etc/skel/.bash_profile /home/tri/ 2>/dev/null; cp -r /etc/skel/.config /home/tri/ 2>/dev/null; chown -R tri:tri /home/tri'
 echo "TrimangeesOS Max $VERSION PC edition" > "$CH/etc/trimangees-edition"
 # write the newest desktop start-up script and sound settings now (the same thing an update does at first start)
-chroot "$CH" /usr/bin/node -e "require('/opt/trimangees/system/server/isotweaks.js')()" || true
+chroot "$CH" /usr/bin/env TRI_BUILD=1 /usr/bin/node -e "require('/opt/trimangees/system/server/isotweaks.js')()" || true
 # lid closed = sleep, power button = shut down
 mkdir -p "$CH/etc/systemd/logind.conf.d"; printf '[Login]\nHandleLidSwitch=suspend\nHandlePowerKey=poweroff\n' > "$CH/etc/systemd/logind.conf.d/trimangees.conf"
 for KD in "$CH"/lib/modules/*; do

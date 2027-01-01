@@ -1,5 +1,15 @@
 # TrimangeesOS Max — release notes
 
+## 2.5.0 — Windows-style file picker, adapts to any storage
+- Chrome, Windows programs and every other app now use the TrimangeesOS file picker when you upload, open or save a file — Quick access, your own Desktop/Documents/Downloads/Pictures/Music/Videos, back/forward/up, search, sortable columns, new folder and file types, like Windows. Works after this update plus one restart.
+- Windows programs' Desktop, Documents, Downloads, Pictures, Music and Videos folders point to your TrimangeesOS folders.
+- Adapts to whatever storage a family member has (PC edition ISO 2.5.0): a TRIMANGEES stick, any USB stick or drive with a TrimangeesOS-Max folder, the stick it booted from whatever its name, or the computer's own space. Everything shared between people goes through Firebase.
+- Alt+Tab with live window previews, including Chrome and Windows programs. Taskbar thumbnails on hover.
+- Clipboard history (Win+V) and an emoji picker (Win+. or Ctrl+Alt+.).
+- Battery on the taskbar with time left, low-battery warnings at 20% and 10%, and battery saver. Power modes: Battery saver, Balanced, Best performance (Settings → Power & battery).
+- Recycle Bin empties items older than 30 days by itself (change or turn off in Settings → Recycle Bin).
+- "Send in ChatTrimangees" in the Share menu.
+
 ## 2.4.0 — reliability
 - Nothing duplicates itself any more: desktop icons, desktop sticky notes, the file list in Files, widgets, Quick Settings, notifications and 15 other screens could be drawn twice on top of each other when two refreshes happened at once. Each screen now draws one at a time.
 - Icons no longer draw blank or black: icons that use colour gradients shared internal names, so hiding one broke the others.
