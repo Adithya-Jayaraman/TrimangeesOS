@@ -1,5 +1,8 @@
 # TrimangeesOS Max — release notes
 
+## 2.2.1
+Fixes "no internet" inside apps, the browser and Terminal while Wi-Fi shows connected: the ISO contained the build machine's DNS servers, so no website name could be looked up. Name lookups now come from NetworkManager (your router's DNS).
+
 ## 2.2.0
 - New Terminal: a real Linux terminal (bash) with colours, progress bars, nano and top. Install programs with `sudo apt update` (once), then `sudo apt install <name>`. Copy with Ctrl+Shift+C, paste with Ctrl+Shift+V or right-click.
 - The friendly talk-to-it terminal (TriTerminal) is now called TriShell. On the Windows exe, Terminal opens TriShell.

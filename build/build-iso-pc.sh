@@ -94,6 +94,9 @@ rm -rf "$IMG"; mkdir -p "$IMG/live" "$IMG/boot/grub/i386-pc" "$IMG/EFI/BOOT" "$I
 cp "$(ls "$CH"/boot/vmlinuz-* | head -1)" "$IMG/live/vmlinuz"
 cp "$(ls "$CH"/boot/initrd.img-* | head -1)" "$IMG/live/initrd.img"
 umount_all
+# resolv.conf-fix: never ship the build machine's DNS servers; NetworkManager writes the real one
+rm -f "$CH/etc/resolv.conf"; ln -s /run/NetworkManager/resolv.conf "$CH/etc/resolv.conf"
+mkdir -p "$CH/etc/NetworkManager/conf.d"; printf '[main]\ndns=default\nrc-manager=symlink\n' > "$CH/etc/NetworkManager/conf.d/90-trimangees-dns.conf"
 mksquashfs "$CH" "$IMG/live/filesystem.squashfs" -comp xz -Xbcj x86 -b 1M -noappend -e boot -wildcards -e 'var/cache/apt/*' -e 'tmp/*' -e '.tri-pc'
 fi
 echo "TrimangeesOS Max $VERSION PC edition" > "$IMG/.disk/info"

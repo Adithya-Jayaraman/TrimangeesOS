@@ -61,6 +61,21 @@ module.exports = function applyIsoTweaks() {
     if (!fs.existsSync(once)) { try { fs.unlinkSync(m); } catch {} fs.writeFileSync(once, ''); }
     if (!fs.existsSync('/opt/trimangees/electron-flags')) fs.writeFileSync('/opt/trimangees/electron-flags', '');
   } catch (e) { console.error('[isotweaks] flags', e.message); }
+  try {   // 2.2.1: internet names (DNS). The ISO was built with the build machine's own DNS servers baked into
+    // /etc/resolv.conf, which do not exist anywhere else: Wi-Fi connected, but no program could find any website.
+    // Hand it back to NetworkManager, which uses the DNS server your router gives.
+    const RC = '/etc/resolv.conf', NMRC = '/run/NetworkManager/resolv.conf';
+    let link = ''; try { link = fs.readlinkSync(RC); } catch {}
+    let txt = ''; try { txt = fs.readFileSync(RC, 'utf8'); } catch {}
+    if (link !== NMRC && (!link || /203\.0\.113\.|10\.255\.255\.53/.test(txt))) {
+      fs.mkdirSync('/etc/NetworkManager/conf.d', { recursive: true });
+      fs.writeFileSync('/etc/NetworkManager/conf.d/90-trimangees-dns.conf', '[main]\ndns=default\nrc-manager=symlink\n');
+      try { fs.unlinkSync(RC); } catch {}
+      fs.symlinkSync(NMRC, RC);
+      require('child_process').execFile('nmcli', ['general', 'reload'], () => {});
+      done.push('dns: now from NetworkManager');
+    }
+  } catch (e) { console.error('[isotweaks] dns', e.message); }
   try {   // 2.2: the clock. Windows keeps a PC's hardware clock in local time; tell Linux the same (real PCs only),
     // so the time is right and Windows' clock is left alone. VirtualBox gives UTC, so VMs are not changed.
     const cp = require('child_process');
