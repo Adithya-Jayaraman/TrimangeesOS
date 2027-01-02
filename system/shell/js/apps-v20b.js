@@ -21,7 +21,7 @@
   function snapshot() {
     const w = window.TriWeather && TriWeather.get(); const out = { aqi: null, pm25: null, uv: null, uvMax: null, uvMaxAt: null, golden: null, sunset: null, sunrise: null };
     if (AQ && AQ.hourly) { const H = AQ.hourly, i = hourIndex(H.time); out.aqi = H.us_aqi?.[i]; out.pm25 = H.pm2_5?.[i]; out.uv = H.uv_index?.[i];
-      const today = dkey(); let mx = -1, at = null; (H.time || []).forEach((t, j) => { if (t.startsWith(today) && (H.uv_index[j] ?? -1) > mx) { mx = H.uv_index[j]; at = t; } }); out.uvMax = mx >= 0 ? mx : null; out.uvMaxAt = at; }
+      const today = dkey(); let mx = -1, at = null; (H.time || []).forEach((t, j) => { if (t.startsWith(today) && (H.uv_index?.[j] ?? -1) > mx) { mx = H.uv_index[j]; at = t; } }); out.uvMax = mx >= 0 ? mx : null; out.uvMaxAt = at; }
     if (w && w.daily && w.daily.sunset) { const ss = new Date(w.daily.sunset[0]); const sr = new Date(w.daily.sunrise[0]); out.sunset = ss; out.sunrise = sr; out.golden = new Date(ss.getTime() - 45 * 60e3); if (out.uvMax == null && w.daily.uv_index_max) out.uvMax = w.daily.uv_index_max[0]; }
     return out;
   }
@@ -172,7 +172,7 @@
     main.append(row(I.U.palette || I.U.sparkle, 'Accent colour follows the wallpaper', 'Buttons, highlights and the taskbar dot take a colour from your wallpaper', toggle(!!Settings.get('accentAuto'), v => Settings.set('accentAuto', v))));
     main.append(h('div', { class: 'sec-title', style: { margin: '18px 0 8px' }, text: 'Live wallpapers' }), h('div', { class: 'muted small', style: { marginBottom: '10px' }, text: 'They pause when a window is maximised, so games and apps stay fast.' }));
     const g = h('div', { class: 'lw-grid' });
-    [['live:aurora', 'Aurora', 'NEW'], ['live:snow', 'Snowfall', 'NEW'], ['live:rain', 'Rain on Glass', ''], ['live:storm', 'Distant Storm', ''], ['live:fluid', 'Fluid', '']].forEach(([k, n, tag]) => { const W = (window.TriWalls || {})[k]; if (!W) return;
+    [['live:weather', 'Live weather', 'NEW'], ['live:aurora', 'Aurora', ''], ['live:snow', 'Snowfall', 'NEW'], ['live:rain', 'Rain on Glass', ''], ['live:storm', 'Distant Storm', ''], ['live:fluid', 'Fluid', '']].forEach(([k, n, tag]) => { const W = (window.TriWalls || {})[k]; if (!W) return;
       g.append(h('button', { class: 'lw-t' + (Settings.get('wallpaper') === k ? ' on' : ''), style: { background: W.css }, onclick: e => { Settings.set('wallpaper', k); main.querySelectorAll('.lw-t').forEach(x => x.classList.remove('on')); e.currentTarget.classList.add('on'); } }, h('span', { text: n }), tag ? h('i', { text: tag }) : null)); });
     main.append(g);
   }]);

@@ -1,5 +1,20 @@
 # TrimangeesOS Max — release notes
 
+## 2.9.5 — weather and sky
+- **Trimangees Weather** (the Weather app, renamed) now has five views:
+  - **Forecast** — as before.
+  - **Storm** — a storm score out of 100, the next storm window, hail chance, and the storm ingredients: CAPE, lifted index, K-index, Total Totals, 0–6 km wind shear, freezing level, cloud base, dew point, gusts and cloud layers. Click any of the next 48 hours.
+  - **Sky profile** — a sounding chart (temperature, dew point and a rising air parcel through the atmosphere), for any of the next 48 hours.
+  - **Radar** — animated RainViewer rain radar, with a button to open Zoom Earth.
+  - **Next 2 hours** — rain in 15-minute steps.
+- **Alerts:** a notification up to 3 hours before a storm window, and when rain is about to start. Switch them off in the Storm view.
+- **Sky ID** — "what's above me": answer a few questions and it names the cloud (24 types, including mammatus, shelf clouds, wall clouds and asperitas), then saves it to Sky Journal with an optional photo. Works offline.
+- **The Cloud Book** — a reader that finds The Cloud Book (.docx) in Documents by itself, with chapters, search, bookmarks, text size, dark/light/sepia and your place remembered. Opens any .docx, Markdown, HTML or text book.
+- **StormWatch** — a live storm dashboard (storm score, pressure trend, gusts, CAPE, rain in the next 2 hours) and a storm log (hail size, wind, duration, photos, the forecast's numbers at that time), with stats, CSV export and sharing to ChatTrimangees.
+- **Live weather** wallpaper: the sky outside drawn from the real weather — sun and clouds, overcast, stars at night, fog, rain on glass, a distant storm or snow.
+- New widgets (Win+W): storm outlook, rain in the next 2 hours, TriGuard.
+- Storm numbers are worked out from forecast models as a guide for storm spotting, not official warnings.
+
 ## 2.9.2 — TriGuard antivirus
 - **TriGuard**, a new antivirus app for the PC and VirtualBox editions, built on the free ClamAV scanner. Open it and press **Set up TriGuard** (needs the internet once).
 - **Lite mode by default:** about 60 MB of virus definitions (fingerprints of known viruses) with the newest and most common threats. Full mode (about 230 MB, every known threat) is one click away in TriGuard → Settings.

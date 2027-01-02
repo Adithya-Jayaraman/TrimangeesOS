@@ -7,6 +7,7 @@
     'live:rain': { name: 'Rain on Glass (live)', fps: 18, css: 'radial-gradient(circle at 20% 70%, rgba(255,190,110,.55) 0 4%, transparent 9%), radial-gradient(circle at 70% 60%, rgba(120,200,255,.45) 0 5%, transparent 10%), radial-gradient(circle at 45% 80%, rgba(255,120,150,.4) 0 3%, transparent 8%), linear-gradient(180deg, #1c2638, #2c3a52 60%, #19202e)' },
     'live:storm': { name: 'Distant Storm (live)', fps: 10, css: 'radial-gradient(ellipse at 60% 45%, #7d74b8 0%, transparent 35%), linear-gradient(180deg, #1a1d36 0%, #3a3560 45%, #2a2440 70%, #121320 100%)' },
     'live:aurora': { name: 'Aurora (live)', fps: 15, css: 'radial-gradient(ellipse at 40% 35%, rgba(80,255,170,.45) 0%, transparent 45%), radial-gradient(ellipse at 70% 30%, rgba(150,90,255,.35) 0%, transparent 40%), linear-gradient(180deg, #030a1c 0%, #0b1b3a 60%, #0a1220 100%)' },
+    'live:weather': { name: 'Live weather', fps: 15, css: 'linear-gradient(180deg, #3b78c4 0%, #7fb2e5 60%, #cfe3f5 100%)' },
     'live:snow': { name: 'Snowfall (live)', fps: 20, css: 'radial-gradient(circle at 30% 20%, rgba(255,255,255,.35) 0 1%, transparent 2%), linear-gradient(180deg, #2c3e5c 0%, #5d7598 55%, #c9d6e6 100%)' }
   };
   const reg = () => { if (!window.TriWalls) return; for (const [k, v] of Object.entries(DEFS)) if (!TriWalls[k]) TriWalls[k] = { name: v.name, css: v.css }; };
@@ -146,7 +147,55 @@
       ctx.fillStyle = `rgba(255,255,255,${.45 + f.z * .5})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill();
     }
   }
-  const FR = { 'live:rain': d => frameRain(d), 'live:storm': d => frameStorm(d), 'live:aurora': d => frameAurora(d), 'live:snow': d => frameSnow(d) };
+
+  // ---------- Live weather: the sky outside, drawn from the real weather (2.9.5) ----------
+  // thunderstorm → Distant Storm, rain → Rain on Glass, snow → Snowfall, anything else → this sky
+  let wmode = null, wcheck = 0, wdirty = true;
+  function weatherMode() {
+    const w = window.TriWeather && TriWeather.get(); const c = w && w.current;
+    if (!c) return { mode: 'sky', day: 1, cover: 30, fog: false, tod: 'day' };
+    const code = c.weather_code;
+    const mode = code >= 95 ? 'storm' : (code >= 51 && code <= 67) || (code >= 80 && code <= 82) ? 'rain' : (code >= 71 && code <= 77) || code === 85 || code === 86 ? 'snow' : 'sky';
+    let tod = c.is_day ? 'day' : 'night';
+    try { const d = w.daily, now = Date.now(), sr = new Date(d.sunrise[0]).getTime(), ss = new Date(d.sunset[0]).getTime();
+      if (Math.abs(now - sr) < 50 * 60e3) tod = 'dawn'; else if (Math.abs(now - ss) < 50 * 60e3) tod = 'dusk'; } catch {}
+    return { mode, day: c.is_day, cover: c.cloud_cover ?? 30, fog: code === 45 || code === 48, tod };
+  }
+  function initSky(m) {
+    const W = cv.width, H = cv.height;
+    const bg = document.createElement('canvas'); bg.width = W; bg.height = H; const b = bg.getContext('2d');
+    const grey = Math.min(1, m.cover / 100) * .75;
+    const pal = { day: ['#2f6fc2', '#79aee6', '#cfe3f5'], dawn: ['#34427a', '#d78a8a', '#ffd3a0'], dusk: ['#2c2f66', '#c4567a', '#ffad6b'], night: ['#05070f', '#0d1630', '#1b2648'] }[m.tod];
+    const mix = (hx, t) => { const n = parseInt(hx.slice(1), 16); const r = n >> 16, g = n >> 8 & 255, bl = n & 255; const gr = m.tod === 'night' ? 40 : 150; return `rgb(${Math.round(r + (gr - r) * t)},${Math.round(g + (gr - g) * t)},${Math.round(bl + (gr + 8 - bl) * t)})`; };
+    const g = b.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mix(pal[0], grey)); g.addColorStop(.6, mix(pal[1], grey)); g.addColorStop(1, mix(pal[2], grey)); b.fillStyle = g; b.fillRect(0, 0, W, H);
+    if (m.tod === 'night' && m.cover < 80) for (let i = 0; i < W * H / 900; i++) { b.fillStyle = `rgba(255,255,255,${rnd(.15, .9) * (1 - m.cover / 100)})`; b.fillRect(rnd(0, W), rnd(0, H * .75), rnd(.6, 1.6), rnd(.6, 1.6)); }
+    if (m.cover < 85) { const sx = W * .78, sy = H * (m.tod === 'day' ? .2 : .32); const r = m.tod === 'night' ? W * .018 : W * .03;
+      const sg = b.createRadialGradient(sx, sy, 0, sx, sy, r * 6); sg.addColorStop(0, m.tod === 'night' ? 'rgba(235,240,255,.9)' : 'rgba(255,250,220,1)'); sg.addColorStop(.18, m.tod === 'night' ? 'rgba(210,220,255,.35)' : 'rgba(255,240,190,.55)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+      b.fillStyle = sg; b.beginPath(); b.arc(sx, sy, r * 6, 0, 7); b.fill(); }
+    // hills
+    b.fillStyle = m.tod === 'night' ? '#070a14' : m.tod === 'day' ? 'rgba(30,55,60,.85)' : 'rgba(40,30,55,.9)'; b.beginPath(); b.moveTo(0, H); for (let x = 0; x <= W; x += W / 14) b.lineTo(x, H * (.86 + Math.sin(x / W * 7) * .03 + Math.random() * .015)); b.lineTo(W, H); b.fill();
+    // a cloud sprite
+    const spr = document.createElement('canvas'); spr.width = 256; spr.height = 128; const sc = spr.getContext('2d');
+    const lit = m.tod === 'night' ? 70 : m.tod === 'day' ? 250 - grey * 110 : 230 - grey * 80;
+    for (let i = 0; i < 22; i++) { const x = rnd(40, 216), y = rnd(50, 92), r = rnd(18, 40); const cg = sc.createRadialGradient(x, y - r * .3, 1, x, y, r); cg.addColorStop(0, `rgba(${lit},${lit},${lit + 6},.9)`); cg.addColorStop(1, `rgba(${lit - 40},${lit - 40},${lit - 30},0)`); sc.fillStyle = cg; sc.beginPath(); sc.arc(x, y, r, 0, 7); sc.fill(); }
+    const n = Math.round(3 + m.cover / 100 * 22);
+    const clouds = Array.from({ length: n }, () => { const z = Math.random(); return { x: rnd(-W * .3, W), y: rnd(H * .05, H * .6), z, w: W * (.18 + z * .3), s: 3 + z * 9, a: .35 + z * .55 }; }).sort((a, b) => a.z - b.z);
+    return { bg, spr, clouds, m };
+  }
+  function frameSky(dt, m) {
+    const W = cv.width, H = cv.height; if (!state || !state.spr) state = initSky(m); const S = state;
+    ctx.drawImage(S.bg, 0, 0);
+    for (const c of S.clouds) { c.x += c.s * dt * (soft() ? .5 : 1); if (c.x > W + 20) { c.x = -c.w - rnd(0, W * .2); c.y = rnd(H * .05, H * .6); } ctx.globalAlpha = c.a; ctx.drawImage(S.spr, c.x, c.y, c.w, c.w / 2); }
+    ctx.globalAlpha = 1;
+    if (m.fog) { ctx.fillStyle = 'rgba(200,205,212,.55)'; ctx.fillRect(0, 0, W, H); }
+    if (soft()) { ctx.fillStyle = 'rgba(40,30,70,.28)'; ctx.fillRect(0, 0, W, H); }
+  }
+  function frameWeather(dt) {
+    const now = performance.now();
+    if (!wmode || wdirty || now - wcheck > 60000) { wcheck = now; wdirty = false; const m = weatherMode(); const key = JSON.stringify(m); if (!wmode || key !== wmode.key) { wmode = { ...m, key }; state = null; } }
+    if (wmode.mode === 'storm') frameStorm(dt); else if (wmode.mode === 'rain') frameRain(dt); else if (wmode.mode === 'snow') frameSnow(dt); else frameSky(dt, wmode);
+  }
+  const FR = { 'live:rain': d => frameRain(d), 'live:storm': d => frameStorm(d), 'live:aurora': d => frameAurora(d), 'live:snow': d => frameSnow(d), 'live:weather': d => frameWeather(d) };
 
   // ---------- loop ----------
   function frame(t) {
@@ -161,10 +210,10 @@
     reg(); const w = Settings.get('wallpaper'); const want = DEFS[w] ? w : null; const wp = document.getElementById('wallpaper'); if (!wp) return;
     document.body.classList.toggle('live-wall', !!want);
     if (!want) { if (cv) { stop(); cv.remove(); cv = null; kind = null; } return; }
-    if (!cv || kind !== want) { if (cv) { stop(); cv.remove(); } cv = document.createElement('canvas'); cv.id = 'livewall'; ctx = cv.getContext('2d', { alpha: false }); kind = want; state = null; wp.append(cv); size(); FR[kind](.05); }
+    if (!cv || kind !== want) { if (cv) { stop(); cv.remove(); } cv = document.createElement('canvas'); cv.id = 'livewall'; ctx = cv.getContext('2d', { alpha: false }); kind = want; state = null; wmode = null; wp.append(cv); size(); FR[kind](.05); }
     if (blocked()) stop(); else start();
   }
-  Bus.on('settings', sync); document.addEventListener('visibilitychange', sync); setInterval(sync, 1500);
+  Bus.on('weather', () => { wdirty = true; }); Bus.on('settings', sync); document.addEventListener('visibilitychange', sync); setInterval(sync, 1500);
   addEventListener('resize', () => { if (cv) { size(); } });
   window.TriLiveWall = { sync, get state() { return { kind, running } } };
 })();
