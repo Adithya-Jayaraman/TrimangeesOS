@@ -1,5 +1,10 @@
 # TrimangeesOS Max — release notes
 
+## 2.9.9.2 — new Cloud Atlas, CBLab
+- **Cloud Atlas** now uses your cloud chart: 39 clouds, each with its own photo cut from the chart, grouped like the chart — Cirrus, Cirrocumulus, Cirrostratus, Altocumulus, Altostratus, Nimbostratus, Stratus, Stratocumulus, Cumulus, Cumulonimbus, Mammatus, Lenticular, Anvil, Fog and Mist, Contrails, Accessory Clouds (pileus, virga), Other Special Forms (Kelvin-Helmholtz waves, undulatus asperatus) and Clouds at Sunset. Each has what it looks like, its height, rain and a spotter tip.
+- The photos also show in "Clouds to look for" (weather and TriHub) and on your sightings. Older sightings and forecast links ("Cumulus", "Asperitas" …) open the matching cloud.
+- **CBLab** is back (it was RoboDash, removed in 2.9.9.1). If RoboDash was pinned to the taskbar, CBLab takes its place.
+
 ## 2.9.9.1 — the sweep before 3.0
 A check of the whole OS before 3.0: every app and Settings page opened in dark and light, normal and maximised, looked at, and tested for things sticking out of windows, cut-off buttons and stray scrollbars; every keyboard shortcut and setting checked for clashes; speed and memory measured.
 - **Restore points were hidden.** The 2.9.6 Backup page used the same name inside Settings as Restore points, so clicking Restore points opened Backup. Both open properly now, and the pre-release check now catches two Settings pages with the same name.

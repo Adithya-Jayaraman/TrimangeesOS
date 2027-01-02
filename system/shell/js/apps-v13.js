@@ -461,7 +461,7 @@
     if (!f.list.length) { wrap.append(h('div', { class: 'sky-clear', text: f.clear ? '☀️ Clear skies ahead — a good night for stars.' : 'Not much cloud to spot in the next few hours.' })); return wrap; }
     const g = h('div', { class: 'sky-grid' + (compact ? ' compact' : '') });
     for (const c of f.list) {
-      const art = T ? (T.CLOUDS.find(x => x[0] === c.name) || [])[5] : null;
+      const art = T ? ((T.find ? T.find(c.name) : T.CLOUDS.find(x => x[0] === c.name)) || [])[5] : null;
       g.append(h('div', { class: 'sky-card', title: c.why, onclick: () => Apps.open('atlas', { cloud: c.name }) },
         h('div', { class: 'sky-art', html: art && T ? T.cloudArt(art) : '' }),
         h('div', { class: 'sky-info' }, h('b', { text: c.name }), h('div', { class: 'sky-like', html: `<i style="width:${c.score}%"></i>` }), h('div', { class: 'sky-l', text: `${c.label} · best around ${c.at}` }), compact ? null : h('div', { class: 'sky-why', text: c.why }))));

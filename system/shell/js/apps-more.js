@@ -282,23 +282,56 @@
   // =====================================================================================
   // Cloud Atlas — cloud guide + sighting log (written for Trimangees)
   // =====================================================================================
+  // 2.9.9.2: the cloud set and photos from Adithya's cloud atlas chart — [name, height, what it looks like, precipitation, spotter tip, picture, group]
+  const CG = { ci: 'Cirrus (Ci)', cc: 'Cirrocumulus (Cc)', cs: 'Cirrostratus (Cs)', ac: 'Altocumulus (Ac)', as: 'Altostratus (As)', ns: 'Nimbostratus (Ns)', st: 'Stratus (St)', sc: 'Stratocumulus (Sc)', cu: 'Cumulus (Cu)', cb: 'Cumulonimbus (Cb)',
+    mam: 'Mammatus (Ac, Sc, Cb)', len: 'Lenticular (Ac, As)', anv: 'Anvil (Cb)', fog: 'Fog and Mist', con: 'Contrails', acc: 'Accessory Clouds', sp: 'Other Special Forms', sun: 'Clouds at Sunset' };
+  const C = (name, g, height, look, rain, tip) => [name, height, look, rain, tip, 'img:' + name.toLowerCase().replace(/ /g, '-') + '.jpg', CG[g]];
   const CLOUDS = [
-    ['Cirrus', 'High (above 6 km)', 'Thin white strands or hooked "mares\' tails" made of ice crystals.', 'None reaching the ground.', 'Thickening cirrus from the west can mean a front arrives in a day or so.', 'wisps'],
-    ['Cirrocumulus', 'High', 'Tiny white grains or ripples in rows, like fish scales, with no shading.', 'None.', 'Short-lived; it often turns into cirrus or cirrostratus.', 'grains'],
-    ['Cirrostratus', 'High', 'A thin, milky veil across the sky. Look for a halo around the sun or moon.', 'None.', 'A halo plus a lowering veil is a classic sign rain may come within 12–24 hours.', 'veil'],
-    ['Altocumulus', 'Middle (2–6 km)', 'Grey-white rolls or patches, bigger than cirrocumulus, often with shaded sides.', 'Rarely any.', 'Turreted altocumulus (castellanus) on a humid morning can hint at afternoon storms.', 'puffs'],
-    ['Altostratus', 'Middle', 'A grey or bluish sheet. The sun looks like it is behind frosted glass, with no halo.', 'Light rain is possible.', 'Usually thickens into nimbostratus as a rain band moves in.', 'sheet'],
-    ['Nimbostratus', 'Low to middle', 'A thick, dark grey layer with no clear base, hiding the sun completely.', 'Long, steady rain.', 'Steady rather than stormy — no thunder or lightning.', 'rain'],
-    ['Stratocumulus', 'Low (below 2 km)', 'Lumpy grey and white patches in sheets or rolls, with gaps of blue between them.', 'Occasionally drizzle.', 'The most common cloud on Earth.', 'rolls'],
-    ['Stratus', 'Low', 'A flat, featureless grey layer, like fog that is not touching the ground.', 'Drizzle or light snow.', 'Morning stratus often lifts and breaks up as the ground warms.', 'layer'],
-    ['Cumulus', 'Low, growing upward', 'Puffy heaps with flat bases and bright, cauliflower tops.', 'Usually none; big ones bring showers.', 'Watch them grow: humilis → mediocris → congestus can become a storm.', 'heap'],
-    ['Cumulonimbus', 'Base low, top up to 12+ km', 'A huge tower that spreads into an anvil (incus) at the top.', 'Heavy showers, hail, lightning, gusts.', 'The anvil spreads downwind — the storm moves with the upper winds. Go indoors when you hear thunder.', 'anvil'],
-    ['Mammatus', 'Under an anvil', 'Rounded pouches hanging from the underside of a cloud, glowing at sunset.', 'Often near storms.', 'Usually seen after the worst of a storm has passed.', 'pouches'],
-    ['Asperitas', 'Low to middle', 'A wild, wavy underside, like a rough sea seen from below.', 'Usually none.', 'Added to the International Cloud Atlas in 2017.', 'waves'],
-    ['Shelf cloud', 'Low, at the storm\'s front', 'A wedge-shaped shelf along the leading edge of a storm.', 'Strong gusts, then heavy rain.', 'Marks the gust front: expect a sudden wind shift and a temperature drop.', 'shelf'],
-    ['Lenticular', 'Middle, over hills', 'Smooth lens or saucer shapes that stay in one place.', 'None.', 'Forms in waves of air flowing over mountains.', 'lens']
+    C('Cirrus fibratus', 'ci', 'High (above 6 km)', 'Fine, straight or gently curved white strands of ice, with no hooks or tufts at the ends.', 'None reaching the ground.', 'Long streaks show the direction of the high winds far above you.'),
+    C('Cirrus uncinus', 'ci', 'High (above 6 km)', 'Strands shaped like commas or hooks — the classic "mares\' tails" — with a tuft at one end.', 'None.', 'Thickening hooked cirrus coming from the west often means a front is a day or so away.'),
+    C('Cirrus spissatus', 'ci', 'High (above 6 km)', 'Thick, dense patches of cirrus, grey when you look towards the sun. Often left over from a storm anvil.', 'None.', 'Spissatus near the horizon after a hot day is usually the leftover top of a far-away thunderstorm.'),
+    C('Cirrus castellanus', 'ci', 'High (above 6 km)', 'Cirrus with little turrets rising from a common base, like the top of a castle wall.', 'None.', 'Turrets mean the air up high is unstable — storms can be nearby.'),
+    C('Cirrocumulus stratiformis', 'cc', 'High (above 6 km)', 'A sheet of tiny white grains or ripples with no shading — a "mackerel sky".', 'None.', 'Short-lived: it often changes into cirrus or cirrostratus within minutes.'),
+    C('Cirrocumulus lenticularis', 'cc', 'High (above 6 km)', 'Small, smooth lens or almond shapes high in the sky, often in a row.', 'None.', 'Made by waves in the high winds, usually downwind of hills or mountains.'),
+    C('Cirrocumulus cumulogenitus', 'cc', 'High (above 6 km)', 'Cirrocumulus that grew from the tops of cumulus clouds rising very high.', 'None.', 'Shows that rising air from below reached the icy levels of the sky.'),
+    C('Cirrostratus nebulosus', 'cs', 'High (above 6 km)', 'A thin, even milky veil with no detail, across much of the sky. The sun shines through it.', 'None.', 'Look for a halo around the sun or moon — a sign that rain may come within 12–24 hours.'),
+    C('Cirrostratus uncinus', 'cs', 'High (above 6 km)', 'A thin ice veil, here with a bright 22° halo ring around the sun. (Weather services usually call a streaky veil "cirrostratus fibratus".)', 'None.', 'A halo plus a veil that thickens and lowers is one of the classic signs of rain on the way.'),
+    C('Altocumulus stratiformis', 'ac', 'Middle (2–6 km)', 'A wide sheet of rounded grey-white patches with shaded sides — bigger than cirrocumulus.', 'Rarely any.', 'Hold out your arm: each patch is about the width of three fingers. Cirrocumulus is smaller than one finger.'),
+    C('Altocumulus lenticularis', 'ac', 'Middle (2–6 km)', 'Smooth lens or saucer shapes in the middle of the sky that seem to stay in one place.', 'None.', 'Air flows through them in waves — a sign of strong winds over hills.'),
+    C('Altocumulus castellanus', 'ac', 'Middle (2–6 km)', 'Altocumulus with small towers rising from a shared base, like turrets.', 'Sometimes showers later.', 'Seen on a humid morning, castellanus often means thunderstorms in the afternoon.'),
+    C('Altocumulus cumulogenitus', 'ac', 'Middle (2–6 km)', 'Altocumulus that spread out from the tops of growing cumulus clouds.', 'Rarely any.', 'Shows the cumulus reached a layer where they could not keep rising.'),
+    C('Altostratus translucidus', 'as', 'Middle (2–6 km)', 'A grey or bluish sheet thin enough to show where the sun is, as if through frosted glass — with no halo.', 'Light rain is possible.', 'If it thickens through the day, steady rain from nimbostratus usually follows.'),
+    C('Altostratus opacus', 'as', 'Middle (2–6 km)', 'A thick grey sheet that hides the sun, or shows it only as a dim, watery disc.', 'Light rain or drizzle.', 'Usually part of a rain band moving in.'),
+    C('Nimbostratus', 'ns', 'Low to middle', 'A thick, dark grey layer with no clear base that hides the sun completely.', 'Long, steady rain or snow.', 'Steady rather than stormy — usually no thunder or lightning.'),
+    C('Stratus nebulosus', 'st', 'Low (below 2 km)', 'A flat, featureless grey layer, like fog that is not touching the ground.', 'Drizzle.', 'Morning stratus often lifts and breaks up as the ground warms.'),
+    C('Stratus fractus', 'st', 'Low (below 2 km)', 'Ragged grey shreds of low cloud, often drifting under a rain cloud.', 'Usually none by itself.', 'Under nimbostratus these shreds are called "scud" and show the rain is close.'),
+    C('Stratocumulus stratiformis', 'sc', 'Low (below 2 km)', 'Lumpy grey and white patches spread in a sheet or rolls, with gaps of blue.', 'Occasionally drizzle.', 'The most common cloud on Earth.'),
+    C('Stratocumulus cumulogenitus', 'sc', 'Low (below 2 km)', 'Stratocumulus made when cumulus clouds spread out sideways, often in the evening.', 'Occasionally drizzle.', 'A sign the day\'s rising air is weakening.'),
+    C('Cumulus humilis', 'cu', 'Low (below 2 km)', 'Small, flat fair-weather cumulus, wider than they are tall.', 'None.', 'Fair weather — the air is too stable for them to grow.'),
+    C('Cumulus mediocris', 'cu', 'Low, growing upward', 'Medium cumulus about as tall as they are wide, with bumpy tops.', 'None.', 'Watch them: humilis → mediocris → congestus is how a storm begins.'),
+    C('Cumulus congestus', 'cu', 'Low, growing upward to 6 km+', 'Tall towering cumulus with hard, cauliflower tops — taller than they are wide.', 'Showers are possible.', 'If the tops start to look soft and fuzzy, it is turning into cumulonimbus — thunder may follow.'),
+    C('Cumulus fractus', 'cu', 'Low (below 2 km)', 'Ragged, broken pieces of cumulus with torn edges.', 'None.', 'Often the first bits of cumulus forming in the morning, or the last bits breaking up.'),
+    C('Cumulonimbus calvus', 'cb', 'Base low, top up to 12 km+', 'A storm tower whose top has just started to turn smooth and soft, with no fibres yet.', 'Heavy showers, thunder possible.', 'The first stage of a thunderstorm cloud. Go indoors when you hear thunder.'),
+    C('Cumulonimbus capillatus', 'cb', 'Base low, top up to 12 km+', 'A storm cloud with a fibrous, hair-like icy top.', 'Heavy rain, hail, lightning.', 'The icy top shows a fully grown thunderstorm.'),
+    C('Cumulonimbus incus', 'cb', 'Base low, top up to 12 km+', 'A giant storm cloud whose top has spread into a flat anvil (incus).', 'Heavy rain, hail, lightning, strong gusts.', 'The anvil points the way the storm is moving with the upper winds.'),
+    C('Cumulonimbus mammatus', 'cb', 'Under the anvil', 'Rounded pouches hanging from the underside of a cumulonimbus anvil.', 'Often near the storm.', 'Usually seen at the back of a storm, often glowing at sunset.'),
+    C('Mammatus', 'mam', 'Under altocumulus, stratocumulus or cumulonimbus', 'Rounded pouches hanging down from the base of a cloud, made by sinking pockets of cool air.', 'Usually none by itself.', 'Most dramatic under storm anvils at sunset.'),
+    C('Lenticularis', 'len', 'Middle, over hills', 'Smooth lens or flying-saucer shapes, sometimes stacked, that stay still over hills and mountains.', 'None.', 'Shows strong winds forming waves over high ground — a bumpy ride for planes.'),
+    C('Anvil', 'anv', 'Top of a cumulonimbus (about 10–15 km)', 'The flat, spreading top of a thunderstorm, where the storm hits the top of the lower atmosphere.', 'Heavy storms below.', 'Anvils can spread 100 km or more from the storm that made them.'),
+    C('Fog', 'fog', 'At the ground', 'A cloud touching the ground, cutting visibility to less than 1 km.', 'Drizzle, or dripping trees.', 'Forms on calm, clear nights as the ground cools the air above it.'),
+    C('Mist', 'fog', 'At the ground', 'Thin fog — you can still see more than 1 km through it.', 'None.', 'Often lies in valleys and over water early in the morning.'),
+    C('Contrail', 'con', 'High (8–12 km)', 'Straight white lines made by aircraft, when water vapour from the engines freezes into ice.', 'None.', 'Long-lasting contrails mean the air up high is humid — cirrus may follow.'),
+    C('Pileus', 'acc', 'On top of a growing cloud', 'A smooth cap or hood that forms just above a fast-rising cumulus tower.', 'None by itself.', 'Pileus shows a very strong updraft — the tower may grow into a storm.'),
+    C('Virga', 'acc', 'Hanging under a cloud', 'Streaks of rain or ice falling from a cloud that dry up before they reach the ground.', 'None reaching the ground.', 'Virga can bring sudden gusts as the falling rain cools the air.'),
+    C('Kelvin-Helmholtz waves', 'sp', 'Any height', 'Rows of curling waves on top of a cloud, like breaking ocean waves.', 'None.', 'Made where two layers of air slide past each other at different speeds — a sign of turbulence.'),
+    C('Undulatus asperatus', 'sp', 'Low to middle', 'A wild, wavy, rough underside, like a stormy sea seen from below. (Officially "asperitas".)', 'Usually none.', 'Added to the International Cloud Atlas in 2017.'),
+    C('Stratocumulus at sunset', 'sun', 'Low (below 2 km)', 'Stratocumulus lit orange and red from below by the setting sun.', 'None.', 'Low clouds catch the last light because the sun shines up at their undersides.')
   ];
+  // old names (from the forecast, sightings and earlier versions) still find the right cloud
+  const ALIAS = { asperitas: 'Undulatus asperatus', 'shelf cloud': 'Cumulonimbus incus', lenticular: 'Lenticularis', stratocumulus: 'Stratocumulus stratiformis', altocumulus: 'Altocumulus stratiformis', cumulus: 'Cumulus mediocris', cumulonimbus: 'Cumulonimbus incus', cirrus: 'Cirrus uncinus', cirrostratus: 'Cirrostratus nebulosus', altostratus: 'Altostratus translucidus', stratus: 'Stratus nebulosus', cirrocumulus: 'Cirrocumulus stratiformis' };
+  const findCloud = name => { if (!name) return null; const n = String(name).toLowerCase(); return CLOUDS.find(c => c[0].toLowerCase() === n) || CLOUDS.find(c => c[0] === ALIAS[n]) || CLOUDS.find(c => c[0].toLowerCase().startsWith(n.split(' ')[0])) || null; };
   function cloudArt(kind) {
+    if (String(kind).startsWith('img:')) return `<img src="/clouds/${kind.slice(4)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`;
     const W = '#ffffff', G = '#c9d3e8', D = '#8f9ab8';
     const puff = (x, y, s, c = W) => `<g fill="${c}"><circle cx="${x}" cy="${y}" r="${10 * s}"/><circle cx="${x + 12 * s}" cy="${y - 6 * s}" r="${13 * s}"/><circle cx="${x + 26 * s}" cy="${y}" r="${10 * s}"/><rect x="${x}" y="${y}" width="${26 * s}" height="${10 * s}"/></g>`;
     const art = {
@@ -319,12 +352,12 @@
     }[kind];
     return `<svg viewBox="0 0 180 120" style="width:100%;height:100%"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a78d8"/><stop offset="1" stop-color="#8cc2ff"/></linearGradient></defs><rect width="180" height="120" fill="url(#sky)"/>${art}</svg>`;
   }
-  window.TriClouds = { CLOUDS, cloudArt };
+  window.TriClouds = { CLOUDS, cloudArt, find: findCloud, groups: CG };
   Apps.register('atlas', {
     name: 'Cloud Atlas', keywords: 'clouds cloud atlas storm spotting sky weather log', icon: () => I.A.atlas(), width: 1060, height: 700, single: true,
     launch(win, args) {
       const logFile = () => `/Users/${me()}/.tri/sky-log.json`; let log = [], tab = 'guide', sel = 0, q = '';
-      const takeArgs = a => { if (a.cloud) { const i = CLOUDS.findIndex(c => c[0] === a.cloud); if (i > -1) { sel = i; tab = 'guide'; } } if (a.tab) tab = a.tab; };
+      const takeArgs = a => { if (a.cloud) { const i = CLOUDS.indexOf(findCloud(a.cloud)); if (i > -1) { sel = i; tab = 'guide'; } } if (a.tab) tab = a.tab; };
       takeArgs(args || {}); win.onargs = a => { takeArgs(a); draw(); main.scrollTop = 0; };
       const nav = h('div', { class: 'sidenav', style: { width: '220px' } }); const main = h('div', { style: { flex: 1, overflowY: 'auto', padding: '20px 26px' } });
       win.body.append(h('div', { class: 'split' }, nav, main));
@@ -332,7 +365,7 @@
         nav.innerHTML = '';
         nav.append(h('div', { class: 'navi' + (tab === 'today' ? ' on' : ''), html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 18z"/></svg>' + "Today's sky", onclick: () => { tab = 'today'; draw(); } }),
           h('div', { class: 'navi' + (tab === 'log' ? ' on' : ''), html: I.U.pen + 'My sightings (' + log.length + ')', onclick: () => { tab = 'log'; draw(); } }), h('div', { class: 'navsep' }));
-        CLOUDS.forEach((c, i) => nav.append(h('div', { class: 'navi' + (tab === 'guide' && sel === i ? ' on' : ''), text: c[0], onclick: () => { tab = 'guide'; sel = i; draw(); } })));
+        CLOUDS.forEach((c, i) => { if (!i || CLOUDS[i - 1][6] !== c[6]) nav.append(h('div', { class: 'small muted', style: { padding: '10px 12px 2px', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.4px' }, text: c[6] })); nav.append(h('div', { class: 'navi' + (tab === 'guide' && sel === i ? ' on' : ''), text: c[0], onclick: () => { tab = 'guide'; sel = i; draw(); } })); });
       }
       async function draw() {
         drawNav(); main.innerHTML = '';
@@ -350,7 +383,7 @@
           const c = CLOUDS[sel]; const seen = log.filter(l => l.cloud === c[0]).length;
           main.append(h('div', { style: { display: 'flex', gap: '24px', alignItems: 'flex-start', flexWrap: 'wrap' } },
             h('div', { style: { width: '360px', height: '240px', borderRadius: '14px', overflow: 'hidden', flex: 'none', boxShadow: 'var(--shadow)' }, html: cloudArt(c[5]) }),
-            h('div', { style: { flex: 1, minWidth: '260px' } }, h('h1', { class: 'pgtitle', style: { margin: '0 0 6px' }, text: c[0] }), h('div', { class: 'muted', text: c[1] }),
+            h('div', { style: { flex: 1, minWidth: '260px' } }, h('h1', { class: 'pgtitle', style: { margin: '0 0 6px' }, text: c[0] }), h('div', { class: 'muted', text: (c[6] ? c[6] + ' · ' : '') + c[1] }),
               h('p', { style: { fontSize: '15px', lineHeight: 1.6 }, text: c[2] }),
               h('div', { class: 'card', style: { padding: '12px 14px', marginBottom: '8px' } }, h('b', { text: 'Precipitation  ' }), h('span', { text: c[3] })),
               h('div', { class: 'card', style: { padding: '12px 14px', marginBottom: '14px', borderLeft: '4px solid var(--accent)' } }, h('b', { text: 'Spotter tip  ' }), h('span', { text: c[4] })),
@@ -370,7 +403,7 @@
             list.innerHTML = ''; const f = log.filter(l => !q || (l.notes + l.cloud).toLowerCase().includes(q.toLowerCase()));
             if (!f.length) list.append(h('div', { class: 'empty', text: 'No sightings yet. Look up, then press "Log a sighting".' }));
             f.forEach(l => list.append(h('div', { class: 'set-row', style: { alignItems: 'flex-start' } },
-              h('div', { style: { width: '90px', height: '60px', borderRadius: '8px', overflow: 'hidden', flex: 'none', background: l.photo ? `url("${API.url(l.photo)}") center/cover` : '' }, html: l.photo ? '' : cloudArt((CLOUDS.find(c => c[0] === l.cloud) || CLOUDS[0])[5]) }),
+              h('div', { style: { width: '90px', height: '60px', borderRadius: '8px', overflow: 'hidden', flex: 'none', background: l.photo ? `url("${API.url(l.photo)}") center/cover` : '' }, html: l.photo ? '' : cloudArt((findCloud(l.cloud) || CLOUDS[0])[5]) }),
               h('div', { class: 'sr-t' }, h('b', { text: l.cloud }), h('small', { text: new Date(l.t).toLocaleString() + (l.place ? ' · ' + l.place : '') }), l.notes ? h('div', { style: { marginTop: '4px', fontSize: '13px' }, text: l.notes }) : null),
               h('button', { class: 'iconbtn', html: I.U.trash, onclick: async () => { if (await confirmBox('Delete this sighting?', '', win.body, 'Delete')) { log = log.filter(x => x !== l); save(); draw(); } } }))));
           }

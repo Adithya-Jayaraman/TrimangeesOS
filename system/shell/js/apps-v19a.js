@@ -141,7 +141,18 @@
     win.body.append(p);
   }
 
-  // (2.9.9.1: the unfinished RoboDash placeholder was removed)
+  // ---------------- #9 CBLab (in progress) — was RoboDash; renamed in 2.9.9.2 ----------------
+  Apps.register('cblab', {
+    name: 'CBLab', keywords: 'cblab cb lab weather station sensors dashboard esp32 raspberry pi', width: 760, height: 520,
+    icon: () => `<svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="7" fill="#2b3350"/><rect x="11" y="16" width="26" height="14" rx="4" fill="#0f1424"/><text x="24" y="27" font-size="9" font-weight="700" text-anchor="middle" fill="#ffb23d" font-family="system-ui">CB</text></svg>`,
+    launch(win) {
+      win.body.append(h('div', { class: 'rd-wrap' }, h('div', { class: 'rd-gear', text: '⚙️' }), h('div', { class: 'rd-title', text: 'IN PROGRESS' }),
+        h('div', { class: 'rd-sub', text: 'CBLab is being built. Soon it will connect to your weather station and show its live readings here.' }),
+        h('div', { class: 'rd-bar' }, h('i'))));
+    }
+  });
+  // anything pinned as RoboDash becomes CBLab
+  Bus.on('signedin', () => { const p = Settings.get('pinned') || []; if (p.includes('robodash')) Settings.set('pinned', p.map(x => x === 'robodash' ? 'cblab' : x)); });
 
   // ---------------- #17 Quick Notes ----------------
   const QN_DIR = () => `/Users/${me()}/Documents/Quick Notes`;
