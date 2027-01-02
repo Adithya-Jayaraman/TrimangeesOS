@@ -88,8 +88,17 @@
     const styleMap = ['u => u', 'strike => s', 'highlight => mark', ...sizes.map(n => `r[style-name='trifs${n}'] => span.trifs${n}:fresh`), ...['center', 'right', 'both'].map(a => `p[style-name='trial${a}'] => p.trial${a}:fresh`)];
     const transformDocument = T.paragraph(pa => (pa.alignment && /^(center|right|both)$/.test(pa.alignment) && !pa.styleName) ? Object.assign({}, pa, { styleName: 'trial' + pa.alignment }) : pa);
     const tr2 = doc => T.run(r => (r.fontSize && !r.styleName) ? Object.assign({}, r, { styleName: 'trifs' + Math.round(r.fontSize * 2) }) : r)(transformDocument(doc));
-    const r = await m.convertToHtml({ arrayBuffer: (await bytes(p)).buffer }, { styleMap, transformDocument: tr2 });
-    return r.value.replace(/<span class="trifs(\d+)">/g, (_, n) => `<span style="font-size:${n / 2}pt">`).replace(/<p class="trial(center|right|both)">/g, (_, a) => `<p style="text-align:${a === 'both' ? 'justify' : a}">`).replace(/<mark>/g, '<span style="background-color:#fff176">').replace(/<\/mark>/g, '</span>');
+    // 3.3: text colours — mark each coloured run with a made-up character style, which mammoth then passes through
+    let buf = (await bytes(p)).buffer; const colors = new Set();
+    try { const ents = await TriZip.read(buf); const doc = ents.find(e => e.name === 'word/document.xml'), sty = ents.find(e => e.name === 'word/styles.xml');
+      if (doc && sty) { const dec = new TextDecoder(), enc = new TextEncoder(); let x = dec.decode(await doc.get());
+        x = x.replace(/<w:rPr>((?:(?!<\/w:rPr>)[\s\S])*?)<\/w:rPr>/g, (all, inner) => { if (/<w:rStyle /.test(inner)) return all; const c = /<w:color w:val="([0-9A-Fa-f]{6})"/.exec(inner); if (!c || /^0{6}$/.test(c[1])) return all; const sz = (/<w:sz w:val="(\d+)"/.exec(inner) || [])[1]; const id = c[1].toUpperCase() + (sz ? 'S' + sz : ''); colors.add(id); return `<w:rPr><w:rStyle w:val="TriC${id}"/>${inner}</w:rPr>`; });
+        if (colors.size) { let y = dec.decode(await sty.get()); y = y.replace('</w:styles>', [...colors].map(c => `<w:style w:type="character" w:customStyle="1" w:styleId="TriC${c}"><w:name w:val="TriC${c}"/></w:style>`).join('') + '</w:styles>');
+          const out = []; for (const e of ents) out.push({ name: e.name, data: e.name === 'word/document.xml' ? enc.encode(x) : e.name === 'word/styles.xml' ? enc.encode(y) : e.dir ? new Uint8Array(0) : await e.get() });
+          buf = await (await TriZip.make(out)).arrayBuffer(); } } } catch (e) { console.warn('[docx colours]', e); }
+    for (const c of colors) styleMap.push(`r[style-name='TriC${c}'] => span.tric${c}:fresh`);
+    const r = await m.convertToHtml({ arrayBuffer: buf }, { styleMap, transformDocument: tr2 });
+    return r.value.replace(/<span class="tric([0-9A-F]{6})(?:S(\d+))?">/g, (_, c, sz) => `<span style="color:#${c}${sz ? ';font-size:' + sz / 2 + 'pt' : ''}">`).replace(/<span class="trifs(\d+)">/g, (_, n) => `<span style="font-size:${n / 2}pt">`).replace(/<p class="trial(center|right|both)">/g, (_, a) => `<p style="text-align:${a === 'both' ? 'justify' : a}">`).replace(/<mark>/g, '<span style="background-color:#fff176">').replace(/<\/mark>/g, '</span>');
   }
 
   // ===================================================================== .xlsx workbooks

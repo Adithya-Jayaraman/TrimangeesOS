@@ -1,5 +1,10 @@
 # TrimangeesOS Max — release notes
 
+## 3.3.0 — small features
+- **Word colours kept**: coloured words in a .docx now keep their colour (and size) when TriWrite opens the file, so saving it again doesn't turn them black.
+- **Ask TriAssistant from Start**: type anything in Start search and there's an "Ask TriAssistant" row, which opens TriAssistant with what you typed (sums, units, settings, Gemini).
+- **Pick the sound output in Quick settings** (PC edition): when there's more than one speaker/headphone, a drop-down under the volume slider switches where sound plays.
+
 ## 3.2.9.1 — the ultimate final sweep
 - **Tested the two ways you'll get 3.x**: a brand-new pendrive (first sign-in makes the accounts and folders) and updating straight from **2.9.8** with real files and apps. In both, all 78 apps and 36 Settings pages open without errors, and after the update every system file matches its fingerprint.
 - **Search index kept small**: each file keeps at most 100,000 characters of its text in the index and the whole index stays under about 80 MB, so a pendrive with lots of big documents can't fill up with it.

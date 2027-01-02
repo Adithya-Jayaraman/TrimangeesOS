@@ -496,6 +496,7 @@
       const fbox = h('div', {}, h('div', { class: 'muted small', style: { padding: '4px 10px' }, text: 'Searching…' })); right.append(fbox);
       if (inp.value.trim().startsWith('>') || (window.TriShell && TriShell.commands[inp.value.trim().split(' ')[0]] && inp.value.trim().includes(' '))) { const c = inp.value.trim().replace(/^>\s*/, ''); right.append(item(I.A.terminal(), `Run "${c}" in TriShell`, 'Command', () => Apps.open('trishell', { run: c }))); }
       const gbox = h('div'); right.append(gbox);
+      if (window.TriAssistant && inp.value.trim().length > 1) right.append(item(I.U.search, `Ask TriAssistant: "${inp.value.trim()}"`, 'Answers, maths, settings and Gemini (Alt+Space)', () => TriAssistant.open(inp.value.trim())));
       right.append(item(I.A.browser(), `Search the web for "${inp.value}"`, 'Trimangees Browser', () => Apps.open('browser', { url: 'https://duckduckgo.com/?q=' + encodeURIComponent(inp.value) })));
       if (!best) left.append(h('div', { class: 'best', html: I.U.search + `<b>${esc(inp.value)}</b><span class="muted small">No app matches — see files and web results</span>` }));
       res.append(left, right); hl();
@@ -608,6 +609,13 @@
       window.TriHW && TriHW.backlight != null ? sl(I.U.sun, TriHW.backlight, v => { TriHW.backlight = Math.max(5, v); TriHW.setBrightness(TriHW.backlight); })   // 2.1: real laptop screen
         : sl(I.U.sun, s.brightness, v => { Settings.data.brightness = Math.max(20, v); applySettings(); Settings.save(); }),
       sl(vol.muted ? I.U.mute : I.U.vol, vol.level, Tri.debounce(v => { API.setVolume(v, false).catch(() => {}); }, 120))));
+    // 3.3: pick where sound plays (PC edition, when there's more than one output)
+    { const outBox = h('div', { class: 'q-outs' }); q.append(outBox);
+      fetch('/api/v303/sound', { cache: 'no-store' }).then(r => r.json()).then(sd => {
+        if (!sd || !sd.available || !sd.outputs || sd.outputs.length < 2 || !outBox.isConnected) return;
+        const sel = h('select', { class: 'q-out', title: 'Play sound through' }, ...sd.outputs.map(o => h('option', { value: o.name, text: (o.bt ? '🎧 ' : '🔊 ') + o.label, selected: !!o.def })));
+        sel.onchange = () => fetch('/api/v303/sound', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ output: sel.value }) }).then(() => Notify.toast && Notify.toast('Sound now plays through ' + sel.selectedOptions[0].text.slice(2))).catch(() => {});
+        outBox.append(sel); }).catch(() => {}); }
     let bat = ''; const sys = window.__lastSys; if (sys && sys.battery) bat = `${I.U.battery} ${sys.battery.level}%`;
     q.append(h('div', { class: 'q-foot' }, h('span', { html: bat || `<span class="muted">${esc(status.drive.ok ? (status.drive.source || 'Pendrive') : 'No pendrive')}</span>` }),
       h('div', {}, h('button', { class: 'iconbtn', title: 'Edit / All settings', html: I.U.gear, onclick: () => { closeFlyouts(); Apps.open('settings'); } }), h('button', { class: 'iconbtn', title: 'Power', html: I.U.power, onclick: e => powerMenu(e.clientX - 120, e.clientY - 140) }))));
