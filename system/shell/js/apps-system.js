@@ -22,7 +22,7 @@
       const GROUPS = [
         ['g-system', 'System', I.U.display, 'Display, power, battery, speed and notifications', ['system', 'display', 'power', 'batteryhealth', 'speed', 'schedules', 'about']],
         ['g-personal', 'Personalisation', I.U.palette, 'Background, themes, colours, lock screen and taskbar', ['personal', 'themes', 'looks20', 'look', 'soft', 'lockscreen', 'lockwidgets', 'taskbarapps']],
-        ['g-apps', 'Apps', I.U.apps, 'Installed apps, default apps, Chrome and Windows programs', ['apps', 'appmanage', 'defaultapps', 'native', 'moreopts']],
+        ['g-apps', 'Apps', I.U.apps, 'Installed apps, default apps, Chrome and Windows programs', ['apps', 'appmanage', 'assistant', 'defaultapps', 'native', 'moreopts']],
         ['g-accounts', 'Accounts & family', I.U.user, 'Your account, sign-in, other people, family and focus', ['accounts', 'family']],
         ['g-time', 'Time & language', I.U.clockU, 'Clock, date and your city for the weather', ['time']],
         ['g-network', 'Network & devices', I.U.globe, 'Internet, Wi-Fi, Bluetooth, printers and cloud sync', ['network', 'wifi', 'devices', 'cloud']],

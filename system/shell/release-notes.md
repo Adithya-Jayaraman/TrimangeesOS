@@ -1,5 +1,13 @@
 # TrimangeesOS Max — release notes
 
+## 3.0.1 — TriAssistant
+- **TriAssistant**: press **Alt+Space** anywhere (or open it from Start). One box that:
+  - finds **apps**, **settings** and **files** — including words inside Word, Excel, PowerPoint and PDF files;
+  - answers **sums** (24*7+3), **units** (30 km, 25 c, 10 lb) and **the weather** from the forecast TrimangeesOS already has;
+  - **does things in plain English** with Ctrl+Enter — "turn on dark mode", "make a folder called storms", "send Tarun a mail saying look up" — and asks first before anything risky;
+  - **asks Gemini** with Tab, and keeps the conversation for follow-up questions (Copy or Save to TriKeep).
+- **Gemini** needs your own free API key from Google AI Studio: Settings → Apps → **TriAssistant & Gemini** → paste it → Save key. TrimangeesOS checks the key with Google, lists the models your key can use and picks a Flash model (you can choose another). Only the questions you send to Gemini leave the PC.
+
 ## 3.0.0 — the biggest update yet
 **New look**
 - **Settings in groups**, like Windows 11: System, Personalisation, Apps, Accounts & family, Time & language, Network & devices, Storage & files, Privacy & security, Accessibility, Sky & TriHub, Update & recovery. Each group opens a page of its settings, with a "Group › Page" path at the top.
