@@ -255,7 +255,6 @@
         if (rooms && rooms.general) { if (!(rooms.general.members || {})[ME]) fb.put(`rooms/general/members/${ME}`, true); return; }
         const now = Date.now();
         await fb.put('rooms/general', { name: 'general', topic: 'Everything Trimangees 🌩️', type: 'room', createdBy: 'adithya', created: now, members: { adithya: true, tarun: true, arjun: true, [ME]: true }, admins: { adithya: true } });
-        await fb.put('rooms/roboholics', { name: 'roboholics', topic: 'RoboHolics@GIS — robots, patents and builds 🤖', type: 'room', createdBy: 'adithya', created: now, members: { adithya: true, tarun: true, arjun: true, [ME]: true }, admins: { adithya: true } });
         await post('general', { type: 'notice', body: 'Welcome to ChatTrimangees! Type / for commands, @ to mention someone, and $sudo help for admin commands.' });
       }
       function setOnline(on) { if (S.online === on) return; S.online = on; if (on) setTimeout(() => flushQueue(), 500); const b = $('.ct-off'); if (b) b.remove(); if (!on && main.querySelector('.ct-head')) main.insertAdjacentHTML('beforeend', '<div class="ct-off">No connection to ChatTrimangees — reconnecting…</div>'); }
@@ -628,7 +627,7 @@
         } else if (/^(cancel|disarm) self-?destruct$/.test(low)) { S.boom = 0; renderComposer(); out.push('Self-destruct disarmed.'); return localNote(cmd, out);
         } else if ((mt = /^poll\s+(?:"([^"]+)"|(.+?\?))\s*(.+)$/i.exec(cmd))) {
           const q = (mt[1] || mt[2]).trim(); const opts = mt[3].split(/,|\|/).map(x => x.trim()).filter(Boolean).slice(0, 10);
-          if (opts.length < 2) { out.push('Usage: $sudo poll "Which robot first?" MyBuddy, SAVIOR, Both'); return localNote(cmd, out); }
+          if (opts.length < 2) { out.push('Usage: $sudo poll "Pizza or pasta?" Pizza, Pasta, Both'); return localNote(cmd, out); }
           await post(S.active, { type: 'poll', q, opts, body: '📊 ' + q }); return;
         } else if ((mt = /^announce\s+([\s\S]+)$/i.exec(cmd))) {
           const id = await post(S.active, { type: 'announce', body: '📢 ' + mt[1].trim() }); await fb.put(`rooms/${S.active}/pins/${id}`, Date.now()); return;

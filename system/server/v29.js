@@ -628,7 +628,7 @@ module.exports = function ({ json, dataRoot, resolve, routes, deps }) {
         const l = storeList(); l[id] = { name: b.name || id, packages: pk.length ? pk : [debPkg].filter(Boolean), desktop: desk, t: Date.now() }; fs.writeFileSync(STORE_F, JSON.stringify(l)); await run('apt-get', ['clean']); say('Installed', 100); return true;
       }); return { ok: true, job: j.id }; },
 
-    // fetch a web page / feed for apps (podcasts, radio, maps search, PiCar-X)
+    // fetch a web page / feed for apps (podcasts, radio, maps search)
     'GET /api/v29/fetch': async (req, u) => {
       const url = u.searchParams.get('url') || ''; if (!/^https?:\/\//i.test(url)) throw new Error('Only web addresses');
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20000);

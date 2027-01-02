@@ -147,7 +147,7 @@
     { id: 'ember', name: 'Ember', theme: 'dark', accent: '#ff5f3d', wallpaper: 'builtin:ember', sound: 'soft', icons: 'default' },
     { id: 'glacier', name: 'Glacier (light)', theme: 'light', accent: '#3a6fd8', wallpaper: 'builtin:mint', sound: 'chime', icons: 'pastel' },
     { id: 'dusk', name: 'Anvil dusk', theme: 'dark', accent: '#ff5f6d', wallpaper: 'builtin:anvil', sound: 'soft', icons: 'round' },
-    { id: 'robot', name: 'RoboHolics', theme: 'dark', accent: '#46d160', wallpaper: 'builtin:space', sound: 'retro', icons: 'neon' }];
+    { id: 'robot', name: 'Neon Circuit', theme: 'dark', accent: '#46d160', wallpaper: 'builtin:space', sound: 'retro', icons: 'neon' }];
   const CURSORS = { default: null,
     big: `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><path d="M3 2l26 16-11 2 7 14-5 2-7-14-8 8z" fill="#fff" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg>')}") 3 2, auto`,
     black: `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><path d="M3 2l19 12-8 1.5 5 10-3.6 1.6-5-10L4 23z" fill="#000" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>')}") 3 2, auto`,

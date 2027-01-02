@@ -1,5 +1,11 @@
 # TrimangeesOS Max — release notes
 
+## 2.9.1 — personal and team projects taken out
+- Removed the apps for personal and team projects, which aren't part of Trimangees as a whole: the RoboHolics dashboard, Parts Inventory, Flight Logs, TriPiCar and Colour Lock Lab.
+- ChatTrimangees no longer creates a team room on a new chat server, and its examples no longer name team projects.
+- The "RoboHolics" theme pack is now called "Neon Circuit".
+- Circuit Sketcher and STL Viewer stay: they are general tools.
+
 ## 2.9.0 — everything from 2.6 to 2.9 in one update
 **Fixed:** the black box on the taskbar clock. ChatTrimangees' styling leaked onto the clock after the chat had been opened; it no longer does. Files dropped from the PC onto a window no longer also land on the desktop.
 
@@ -30,7 +36,7 @@
 - TrimangeesStore → PC programs: VLC, LibreOffice, GIMP, Inkscape, Krita, Audacity, OBS, Kdenlive, Shotcut, VS Code, Thonny, Geany, Arduino IDE, Fritzing, KiCad, OpenSCAD, PrusaSlicer, Blender, Stellarium, KStars, Marble, SuperTuxKart, Minetest, 0 A.D., FileZilla, PuTTY, GParted.
 - New: TriCode Studio, TriLab notebooks, TriArduino (Arduino / ESP32 / XIAO / Pico upload), TriPDF, TriSlides (+ PowerPoint text), Word and Excel files open in TriWrite / TriGrid, TriKeys passwords, TriGraph, TriMaps (with rain radar and directions), TriRadio (radio and podcasts), TriMusic, TriCut video editor, TriPix image editor with layers.
 - TriSerial now opens real USB boards on the PC edition, and can log to CSV.
-- Robotics: RoboHolics dashboard, Parts Inventory, Circuit Sketcher, STL Viewer, Flight Logs (LiteWing), TriPiCar (PiCar-X remote) and Colour Lock Lab.
+- Circuit Sketcher and STL Viewer.
 
 **ChatTrimangees (2.9)**
 - Pictures, files and voice messages; search (this room or all rooms, Ctrl+F); threads; pins; the full emoji picker; calls with TriMeet; messages wait and send by themselves when the internet comes back; per-room notifications; $sudo poll / announce / slowmode; TrimBot (!help, !weather, !remind, !quiz, !define, !wiki).
