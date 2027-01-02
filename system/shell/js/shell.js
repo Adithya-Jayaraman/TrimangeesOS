@@ -408,8 +408,11 @@
       body.append(grid);
       body.append(h('div', { class: 's-head' }, h('span', { text: 'Recommended' }), h('button', { html: 'More ' + I.U.chevR, onclick: () => { closeFlyouts(); Apps.open('explorer', { path: '/Users/' + user.name }); } })));
       const recs = h('div', { class: 'recs' });
-      const recent = Settings.get('recent').slice(0, 6);
-      if (!recent.length) recs.append(h('div', { class: 'muted small', style: { gridColumn: 'span 2', padding: '8px' }, text: 'Files you open will show up here.' }));
+      // 3.0: apps you opened lately sit next to your recent files
+      const ra = (Settings.get('recentApps') || []).filter(id => Apps.get(id) && !Settings.get('startPinned').includes(id)).slice(0, 2);
+      for (const id of ra) recs.append(h('div', { class: 'rec', onclick: () => { closeFlyouts(); Apps.open(id); } }, h('span', { html: Apps.icon(id) }), h('div', {}, h('b', { text: Apps.get(id).name }), h('small', { text: 'Recently opened app' }))));
+      const recent = Settings.get('recent').slice(0, 6 - ra.length);
+      if (!recent.length && !ra.length) recs.append(h('div', { class: 'muted small', style: { gridColumn: 'span 2', padding: '8px' }, text: 'Files you open will show up here.' }));
       for (const r of recent) recs.append(h('div', { class: 'rec', onclick: () => { closeFlyouts(); openFile(r.path); } }, h('span', { html: I.fileIcon(r.path, false) }), h('div', {}, h('b', { text: baseName(r.path) }), h('small', { text: timeAgo(r.t) }))));
       body.append(recs);
     } else {

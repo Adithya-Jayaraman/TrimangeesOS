@@ -11,18 +11,76 @@
   Apps.register('settings', {
     name: 'Settings', keywords: 'settings control panel preferences wallpaper theme', icon: () => I.A.settings(), width: 1060, height: 700, single: true,
     launch(win, args) {
-      const pages = [['system', 'System', I.U.display], ['personal', 'Personalization', I.U.palette], ['apps', 'Apps', I.U.apps], ['accounts', 'Accounts', I.U.user], ['time', 'Time & language', I.U.clockU],
+      const pages = [['system', 'System', I.U.display], ['personal', 'Background & colours', I.U.palette], ['apps', 'Apps', I.U.apps], ['accounts', 'Accounts', I.U.user], ['time', 'Time & language', I.U.clockU],
         ['network', 'Network & internet', I.U.globe], ['storage', 'Storage', I.U.storage], ...(window.TriSettingsPages || []).map(p => p.slice(0, 3)), ['update', 'TriUpdate', I.U.refresh], ['about', 'About', I.U.info]];
       let page = args.page || 'system';
       const nav = h('div', { class: 'sidenav', style: { width: '260px', padding: '10px 12px' } });
-      const main = h('div', { style: { flex: 1, overflowY: 'auto', padding: '18px 34px 40px' } });
+      let main = h('div', { style: { flex: 1, overflowY: 'auto', padding: '18px 34px 40px' } });
       win.body.append(h('div', { class: 'split' }, nav, main));
       nav.append(h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 8px 16px' } }, h('div', { class: 'avatar', style: { '--c': Shell.user.color, width: '56px', height: '56px', fontSize: '22px' }, text: me()[0] }), h('div', {}, h('b', { text: me() }), h('div', { class: 'small muted', text: 'Local account · TRIMANGEES' }))));
-      const sIn = h('input', { class: 'input', placeholder: 'Find a setting', style: { width: '100%', marginBottom: '10px' }, oninput: e => { const q = e.target.value.toLowerCase(); $$('.navi', nav).forEach(n => n.style.display = !q || n.textContent.toLowerCase().includes(q) ? '' : 'none'); } });
-      nav.append(sIn);
-      for (const [id, name, icon] of pages) { const n = h('div', { class: 'navi', html: icon + esc(name), onclick: () => show(id) }); n.dataset.id = id; nav.append(n); }
+      // 3.0: Settings in groups (like Windows 11). The left side lists the groups; a group opens a page of its settings pages.
+      const GROUPS = [
+        ['g-system', 'System', I.U.display, 'Display, power, battery, speed and notifications', ['system', 'display', 'power', 'batteryhealth', 'speed', 'schedules', 'about']],
+        ['g-personal', 'Personalisation', I.U.palette, 'Background, themes, colours, lock screen and taskbar', ['personal', 'themes', 'looks20', 'look', 'soft', 'lockscreen', 'lockwidgets', 'taskbarapps']],
+        ['g-apps', 'Apps', I.U.apps, 'Installed apps, default apps, Chrome and Windows programs', ['apps', 'appmanage', 'defaultapps', 'native', 'moreopts']],
+        ['g-accounts', 'Accounts & family', I.U.user, 'Your account, sign-in, other people, family and focus', ['accounts', 'family']],
+        ['g-time', 'Time & language', I.U.clockU, 'Clock, date and your city for the weather', ['time']],
+        ['g-network', 'Network & devices', I.U.globe, 'Internet, Wi-Fi, Bluetooth, printers and cloud sync', ['network', 'wifi', 'devices', 'cloud']],
+        ['g-storage', 'Storage & files', I.U.storage, 'Space, Storage Sense, Recycle Bin and backups', ['storage', 'storagesense', 'recycle', 'autobackup']],
+        ['g-privacy', 'Privacy & security', I.U.shield, 'TriGuard, firewall, camera and microphone', ['security', 'privacy']],
+        ['g-access', 'Accessibility', I.U.search, 'Bigger text, contrast, magnifier, keyboard and read aloud', ['access', 'seekeys']],
+        ['g-sky', 'Sky & TriHub', I.U.sun || I.U.sparkle, 'Storm alerts, air quality, golden hour and TriHub', ['stormalerts', 'skyhealth', 'ecosystem']],
+        ['g-update', 'Update & recovery', I.U.refresh, 'TriUpdate, update history, restore points and recovery', ['update', 'history', 'backup', 'recovery', 'repair']]];
+      const byId = Object.fromEntries(pages.map(p => [p[0], p]));
+      const placed = new Set(GROUPS.flatMap(g => g[4]));
+      const extra = pages.map(p => p[0]).filter(id => !placed.has(id));
+      if (extra.length) GROUPS.push(['g-more', 'More', I.U.info, 'Other settings', extra]);
+      GROUPS.forEach(g => g[4] = g[4].filter(id => byId[id]));
+      const groupOf = id => GROUPS.find(g => g[0] === id || g[4].includes(id));
+      // search: page names first, then the names of single settings inside the pages (read once, in the background)
+      let index = null, indexing = null;
+      const results = h('div', { class: 'set-results' });
+      const sIn = h('input', { class: 'input', placeholder: 'Find a setting', style: { width: '100%', marginBottom: '10px' }, oninput: () => find(sIn.value) });
+      sIn.onkeydown = e => { if (e.key === 'Enter') { const f = results.querySelector('.navi'); f && f.click(); } if (e.key === 'Escape') { sIn.value = ''; find(''); } };
+      // the built-in pages' settings by name; the other pages are read once in the background, into a hidden box
+      const BUILTIN_HINTS = { system: ['Display resolution', 'Brightness', 'Volume', 'System sounds', 'Startup sound', 'Focus (do not disturb)'], personal: ['Background', 'Choose a photo', 'Choose your mode', 'Dark mode', 'Light mode', 'Transparency effects', 'Accent colour', 'Taskbar alignment'],
+        apps: ['Install an HTML app', 'Installed apps', 'Uninstall', 'Built-in apps'], accounts: ['Change PIN', 'Lock now', 'Sign out', 'Other people on this PC'], time: ['24-hour clock', 'Show seconds in the taskbar clock', 'City for weather'],
+        network: ['Connected', 'Internet', 'Network'], storage: ['Pendrive meter', 'Where things are kept', 'Your folders'], about: ['Device name', 'Processor', 'Memory', 'Version'] };
+      async function buildIndex() {
+        if (index) return index; if (indexing) return indexing;
+        return indexing = (async () => { const out = [];
+          for (const [id, name] of pages) for (const t of BUILTIN_HINTS[id] || []) out.push([t, id, name]);
+          for (const [id, name, , fn] of (window.TriSettingsPages || [])) { const box = h('div');
+            try { await Promise.race([Promise.resolve(fn({ main: box, title: t => box.append(h('h1', { text: t })), sub: t => box.append(h('div', { class: 'subt', text: t })), row, toggle, win, refresh: () => {} })), new Promise(r => setTimeout(r, 1500))]); } catch {}
+            box.querySelectorAll('.set-row .sr-t > div:first-child, .subt').forEach(el => { const t = (el.textContent || '').trim(); if (t && t.length < 80) out.push([t, id, name]); }); }
+          return index = out; })();
+      }
+      function find(q) {
+        q = q.trim().toLowerCase(); results.innerHTML = ''; groupList.style.display = q ? 'none' : ''; if (!q) return;
+        const hits = []; const seen = new Set();
+        for (const [id, name] of pages) if (name.toLowerCase().includes(q)) { hits.push([name, id, null]); seen.add(id + name); }
+        for (const g of GROUPS) if (g[1].toLowerCase().includes(q)) hits.push([g[1], g[0], null]);
+        const draw = () => { results.innerHTML = ''; (hits.length ? hits : [['Nothing found', null]]).slice(0, 40).forEach(([t, id, pageName]) => { const d = h('div', { class: 'navi', html: (id && byId[id] ? byId[id][2] : id ? (GROUPS.find(g => g[0] === id) || [])[2] || '' : '') + `<span>${esc(t)}${pageName ? `<small style="display:block;opacity:.6;font-size:11px">${esc(pageName)}</small>` : ''}</span>` }); if (id) d.onclick = () => show(id, pageName ? t : null); results.append(d); }); };
+        draw();
+        buildIndex().then(ix => { if (sIn.value.trim().toLowerCase() !== q) return; for (const [t, id, name] of ix) if (t.toLowerCase().includes(q) && !seen.has(id + t)) { seen.add(id + t); hits.push([t, id, name]); } draw(); });
+      }
+      nav.append(sIn, results);
+      const groupList = h('div'); nav.append(groupList);
+      for (const [gid, name, icon] of GROUPS) { const n = h('div', { class: 'navi', html: icon + esc(name), onclick: () => show(gid) }); n.dataset.id = gid; groupList.append(n); }
       win.onargs = a => a.page && show(a.page);
-      function show(id) { page = id; $$('.navi', nav).forEach(n => n.classList.toggle('on', n.dataset.id === id)); main.innerHTML = ''; main.scrollTop = 0; P[id](); }
+      function groupPage(g) {
+        title(g[1]); main.append(h('div', { class: 'muted', style: { margin: '-6px 0 16px' }, text: g[3] }));
+        for (const id of g[4]) { const p = byId[id]; main.append(row(p[2], p[1], '', h('span', { class: 'muted', html: I.U.chevR || '›' }), () => show(id))); }
+      }
+      function show(id, highlight) {
+        page = id; const g = groupOf(id);
+        $$('.navi', groupList).forEach(n => n.classList.toggle('on', g && n.dataset.id === g[0]));
+        main.innerHTML = ''; main.scrollTop = 0;
+        if (id.startsWith('g-')) return groupPage(GROUPS.find(x => x[0] === id));
+        if (g && g[4].length > 1) main.append(h('div', { class: 'set-crumb' }, h('a', { text: g[1], onclick: () => show(g[0]) }), h('span', { text: ' › ' + (byId[id] || [, id])[1] })));
+        const r = P[id] ? P[id]() : null;
+        if (highlight) Promise.resolve(r).then(() => setTimeout(() => { const el = [...main.querySelectorAll('.set-row, .subt')].find(e => e.textContent.includes(highlight)); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('set-flash'); setTimeout(() => el.classList.remove('set-flash'), 2200); } }, 150));
+      }
       const title = t => main.append(h('h1', { class: 'pgtitle', text: t }));
       const sub = t => main.append(h('div', { class: 'subt', text: t }));
       const P = {

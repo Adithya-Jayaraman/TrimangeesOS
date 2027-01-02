@@ -38,10 +38,23 @@ def main():
                 "date": v["date"], "notes": notes}
     out_dir = ROOT / "dist"; out_dir.mkdir(exist_ok=True)
     out = out_dir / f"TrimangeesOS-Max-{version}.triupdate"
+    # 3.0: ship the release notes inside the system (Settings → Update history reads them)
+    notes_md = ROOT / "RELEASE_NOTES.md"
+    if notes_md.exists(): (SYSTEM / "shell" / "release-notes.md").write_text(notes_md.read_text(encoding="utf-8"), encoding="utf-8")
+    # 3.0: a list of every system file and its fingerprint, so TrimangeesOS can find and repair damaged files
+    import hashlib
+    lines = []
+    for folder in ("shell", "server"):
+        for f in sorted((SYSTEM / folder).rglob("*")):
+            if f.is_file() and "__pycache__" not in f.parts:
+                lines.append(hashlib.sha256(f.read_bytes()).hexdigest() + "  " + f.relative_to(SYSTEM).as_posix())
+    sums = ("\n".join(lines) + "\n").encode()
     with tarfile.open(out, "w:gz") as tar:
         data = json.dumps(manifest, indent=2).encode()
         info = tarfile.TarInfo("manifest.json"); info.size = len(data); info.mtime = int(datetime.datetime.now().timestamp())
         tar.addfile(info, io.BytesIO(data))
+        si = tarfile.TarInfo("files.sha256"); si.size = len(sums); si.mtime = info.mtime
+        tar.addfile(si, io.BytesIO(sums))
         for folder in ("shell", "server"):
             tar.add(SYSTEM / folder, arcname=folder, filter=lambda t: None if "__pycache__" in t.name else t)
     print(f"Made {out}  ({out.stat().st_size // 1024} KB)")

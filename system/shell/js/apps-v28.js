@@ -131,7 +131,7 @@
         const parts = await Promise.all([...html.matchAll(/<link[^>]+href="([^":]+\.css)"[^>]*>|<script[^>]+src="([^":]+\.js)"[^>]*><\/script>/g)].map(async m => [m[0], m[1] ? `<style>${await API.readText(joinPath(dir, m[1])).catch(() => '')}</style>` : `<script>${await API.readText(joinPath(dir, m[2])).catch(() => '')}<\/script>`]));
         for (const [a, b] of parts) html = html.replace(a, b); return html;
       }
-      win.el.addEventListener('keydown', e => { if (e.ctrlKey && e.key === 's') { e.preventDefault(); save(); } if (e.key === 'F5') { e.preventDefault(); run(); } if (e.ctrlKey && e.key === 'f') { e.preventDefault(); find(); } if (e.ctrlKey && e.key === 'w' && cur) { e.preventDefault(); tabs.querySelector('.stab.on .x').click(); } });
+      win.el.addEventListener('keydown', e => { if (e.ctrlKey && e.key === 's') { e.preventDefault(); save(e.shiftKey); } if (e.key === 'F5') { e.preventDefault(); run(); } if (e.ctrlKey && e.key === 'f') { e.preventDefault(); find(); } if (e.ctrlKey && e.key === 'w' && cur) { e.preventDefault(); tabs.querySelector('.stab.on .x').click(); } });
       win.onclose = () => { if (open.some(t => t.dirty)) { confirmBox('Save changes?', 'Some files have changes.', null, 'Save all').then(y => { if (y) open.filter(t => t.dirty).forEach(t => save(t)); }); } };
       win.onargs = a => a.path && openPath(a.path);
       (async () => { if (!args.folder && !args.path && Settings.get('studioRoot')) root = Settings.get('studioRoot'); if (!(await API.exists(root))) { await API.mkdir(root); await API.write(joinPath(root, 'hello.py'), 'name = "Adithya"\nfor i in range(3):\n    print(f"Hello {name}! #{i + 1}")\n'); await API.write(joinPath(root, 'index.html'), '<!doctype html>\n<h1>Hello from TriCode Studio</h1>\n<button onclick="alert(\'Hi!\')">Click me</button>\n'); } await drawTree(); if (args.path) openPath(args.path); })();
@@ -145,7 +145,7 @@
       const lab = h('div', { class: 'lab' });
       const title = () => WM.setTitle(win, (dirty ? '• ' : '') + (path ? baseName(path) : 'New notebook') + ' — TriLab');
       const bar = h('div', { class: 'toolbar', style: { gap: '6px' } },
-        h('button', { class: 'tbb', html: I.U.open + 'Open', onclick: async () => { const p = await filePicker({ mode: 'open', host: win.body, filter: ['trilab', 'ipynb'] }); if (p) load(p); } }), h('button', { class: 'tbb', html: I.U.save + 'Save', onclick: () => save() }),
+        h('button', { class: 'tbb', html: I.U.open + 'Open', onclick: async () => { const p = await filePicker({ mode: 'open', host: win.body, filter: ['trilab', 'ipynb'] }); if (p) load(p); } }), h('button', { class: 'tbb', html: I.U.save + 'Save', onclick: () => save() }), h('button', { class: 'tbb', text: 'Save as .pptx', title: 'Save as a PowerPoint file', onclick: () => save('pptx') }),
         h('div', { class: 'sep' }), h('button', { class: 'tbb', html: '＋ Python', onclick: () => add('py') }), h('button', { class: 'tbb', html: '＋ JavaScript', onclick: () => add('js') }), h('button', { class: 'tbb', html: '＋ Text', onclick: () => add('md') }),
         h('div', { style: { flex: 1 } }), h('button', { class: 'btn primary', html: '▶▶ Run all', onclick: async () => { for (const c of cells) if (c.lang !== 'md') await runCell(c); } }));
       win.body.append(bar, lab);
@@ -365,23 +365,27 @@
         ov.onclick = () => { if (k < deck.slides.length - 1) { k++; show(); } else end(); }; document.addEventListener('keydown', key, true); show();
       }
       function printDeck() { const f = h('iframe', { style: { position: 'fixed', width: 0, height: 0, border: 0 } }); document.body.append(f); const d = f.contentDocument; d.open(); d.write(`<style>@page{size:960px 540px;margin:0}body{margin:0}.sl{page-break-after:always;position:relative;width:960px;height:540px;overflow:hidden;font-family:Inter,Segoe UI,sans-serif}.box{position:absolute;padding:6px 10px;white-space:pre-wrap}.title{font-size:48px;font-weight:700}.body{font-size:26px;line-height:1.4}img{width:100%;height:100%;object-fit:contain}</style>` + deck.slides.map(s => slideEl(s, false).outerHTML).join('')); d.close(); setTimeout(() => { f.contentWindow.print(); setTimeout(() => f.remove(), 60000); }, 400); }
-      async function save() { if (!path) { const p = await filePicker({ mode: 'save', host: win.body, name: 'Presentation.trislides' }); if (!p) return; path = /\.trislides$/.test(p) ? p : p + '.trislides'; } await API.writeJSON(path, { trislides: 1, ...deck }); dirty = false; title(); Bus.emit('fs:changed', parentPath(path)); }
+      let fromPpt = false;
+      async function save(as) {
+        if (!path || as) { const p = await filePicker({ mode: 'save', host: win.body, name: as === 'pptx' ? (path ? baseName(path).replace(/\.\w+$/, '') : 'Presentation') + '.pptx' : 'Presentation.trislides' }); if (!p) return; path = /\.(trislides|pptx)$/i.test(p) ? p : p + (as === 'pptx' ? '.pptx' : '.trislides'); }
+        if (/\.pptx$/i.test(path)) {
+          if (fromPpt && !as) { const kept = await TriOfficeIO.keepOriginal(path); if (kept) Notify.push({ app: 'TriSlides', title: 'Kept the original PowerPoint file', body: baseName(kept) + ' — in case it had animations or layouts TriSlides doesn\'t know.', silent: true, timeout: 7000 }); }
+          try { await API.write(path, await TriOfficeIO.deckToPptx(deck, THEMES)); } catch (e) { return Notify.push({ app: 'TriSlides', title: 'Could not save as PowerPoint', body: e.message }); }
+        } else await API.writeJSON(path, { trislides: 1, ...deck });
+        dirty = false; title(); Bus.emit('fs:changed', parentPath(path)); }
       async function load(p) {
-        if (/\.pptx$/i.test(p)) { // take the text out of a PowerPoint file (one slide each)
-          try { const zip = await TriZip.read(await (await fetch(API.url(p))).arrayBuffer()); const sl = zip.filter(e => /^ppt\/slides\/slide\d+\.xml$/.test(e.name)).sort((a, b) => parseInt(a.name.match(/\d+/)) - parseInt(b.name.match(/\d+/)));
-            deck = { theme: 'light', slides: [] }; for (const e of sl) { const x = new TextDecoder().decode(await e.get()); const paras = [...x.matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)].map(m => [...m[1].matchAll(/<a:t>([^<]*)<\/a:t>/g)].map(t => t[1]).join('')).filter(Boolean); deck.slides.push({ boxes: [{ t: 'text', k: 'title', x: 60, y: 40, w: 840, h: 80, s: paras[0] || '' }, { t: 'text', k: 'body', x: 60, y: 140, w: 840, h: 340, s: paras.slice(1).map(l => '• ' + l).join('\n') }] }); }
-            path = p.replace(/\.pptx$/i, '.trislides'); dirty = true; Notify.push({ app: 'TriSlides', title: 'Opened the text of ' + baseName(p), body: 'Pictures and layouts are not copied. Save keeps it as ' + baseName(path) + '.' });
-          } catch (e) { return Notify.push({ title: 'Could not open this PowerPoint file', body: e.message }); } }
+        if (/\.pptx$/i.test(p)) {   // 3.0: text boxes, pictures and where they sit on each slide
+          try { deck = await TriOfficeIO.pptxToDeck(p); path = p; dirty = false; fromPpt = true; } catch (e) { return Notify.push({ title: 'Could not open this PowerPoint file', body: e.message }); } }
         else { const j = await API.readJSON(p, null); if (!j) return; deck = { theme: j.theme || 'light', slides: j.slides || [] }; path = p; dirty = false; }
         at = 0; title(); draw();
       }
-      win.el.addEventListener('keydown', e => { if (e.ctrlKey && e.key === 's') { e.preventDefault(); save(); } if (e.key === 'F5') { e.preventDefault(); present(e.shiftKey ? at : 0); } });
+      win.el.addEventListener('keydown', e => { if (e.ctrlKey && e.key === 's') { e.preventDefault(); save(e.shiftKey); } if (e.key === 'F5') { e.preventDefault(); present(e.shiftKey ? at : 0); } });
       if (args.path) load(args.path); else { deck.slides = [blank('title'), blank('content')]; title(); setTimeout(draw, 30); }
     } });
   Tri.fileApps.add('slides', ['trislides', 'pptx'], { primary: true });
   // Word and Excel files: open them in TriWrite / TriGrid (a copy in TrimangeesOS format is made next to the original)
-  Tri.fileApps.add('write', ['docx'], { key: 'write-docx', primary: true, label: 'TriWrite', open: async p => { try { const m = await TriLib.mammoth(); const r = await m.convertToHtml({ arrayBuffer: await (await fetch(API.url(p))).arrayBuffer() }); const out = p.replace(/\.docx$/i, '.tridoc'); if (!(await API.exists(out))) await API.write(out, r.value); else if (!(await confirmBox('Open the Word file again?', `${baseName(out)} already exists. Replace it with a fresh copy of ${baseName(p)}?`, null, 'Replace'))) return Apps.open('write', { path: out }); else await API.write(out, r.value); Bus.emit('fs:changed', parentPath(p)); Apps.open('write', { path: out }); Notify.push({ app: 'TriWrite', title: 'Opened ' + baseName(p), body: 'Your edits are saved in ' + baseName(out) + '. The Word file stays as it was.', silent: true }); } catch (e) { Notify.push({ title: 'Could not open the Word file', body: e.message }); } } });
-  Tri.fileApps.add('grid', ['xlsx', 'xls', 'ods'], { key: 'grid-xlsx', primary: true, label: 'TriGrid', open: async p => { try { const X = await TriLib.xlsx(); const wb = X.read(await (await fetch(API.url(p))).arrayBuffer()); let name = wb.SheetNames[0]; if (wb.SheetNames.length > 1) { const s = h('select', { class: 'select' }, wb.SheetNames.map(n => h('option', { value: n, text: n }))); if (!(await dialog({ title: 'Which sheet?', body: s, buttons: [{ label: 'Open', primary: true, value: true }, { label: 'Cancel', value: false }] }))) return; name = s.value; } const out = p.replace(/\.(xlsx|xls|ods)$/i, (wb.SheetNames.length > 1 ? ' - ' + name.replace(/[\\/:*?"<>|]/g, '') : '') + '.csv'); await API.write(out, X.utils.sheet_to_csv(wb.Sheets[name])); Bus.emit('fs:changed', parentPath(p)); Apps.open('grid', { path: out }); Notify.push({ app: 'TriGrid', title: 'Opened ' + baseName(p), body: 'Edits are saved in ' + baseName(out) + ' (formulas become their values).', silent: true }); } catch (e) { Notify.push({ title: 'Could not open the Excel file', body: e.message }); } } });
+  Tri.fileApps.add('write', ['docx'], { key: 'write-docx', primary: true, label: 'TriWrite' });   // 3.0: TriWrite opens and saves .docx itself
+  Tri.fileApps.add('grid', ['xlsx', 'xls', 'ods'], { key: 'grid-xlsx', primary: true, label: 'TriGrid' });   // 3.0: TriGrid opens and saves workbooks itself
   Tri.fileApps.add('studio', ['csv'], {});
   window.TriOffice = { async csvToXlsx(csvPath) { const X = await TriLib.xlsx(); const wb = X.read(await API.readText(csvPath), { type: 'string' }); const out = X.write(wb, { type: 'array', bookType: 'xlsx' }); const p = csvPath.replace(/\.csv$/i, '.xlsx'); await API.write(p, new Blob([out])); Bus.emit('fs:changed', parentPath(p)); return p; } };
 
@@ -571,7 +575,7 @@
     ['fritzing', 'Fritzing', '🔌', 'Draw breadboard circuits', ['fritzing'], 'Robotics'], ['kicad', 'KiCad', '🟩', 'Design printed circuit boards', ['kicad'], 'Robotics'], ['openscad', 'OpenSCAD', '📐', 'Design 3D-printable parts with code', ['openscad'], 'Robotics'], ['prusaslicer', 'PrusaSlicer', '🖨️', 'Slice STL files for 3D printers', ['prusa-slicer'], 'Robotics'], ['blender', 'Blender', '🧊', '3D modelling and animation', ['blender'], 'Graphics'],
     ['stellarium', 'Stellarium', '🌌', 'Planetarium — the real night sky', ['stellarium'], 'Science'], ['kstars', 'KStars', '🪐', 'Sky charts and telescope control', ['kstars'], 'Science'], ['marble', 'Marble', '🌍', 'Virtual globe', ['marble'], 'Science'],
     ['supertuxkart', 'SuperTuxKart', '🏎', 'Kart racing game', ['supertuxkart'], 'Games'], ['minetest', 'Minetest', '⛏', 'Block-building game (like Minecraft)', ['minetest'], 'Games'], ['0ad', '0 A.D.', '🏛', 'Strategy game', ['0ad'], 'Games'],
-    ['filezilla', 'FileZilla', '📡', 'Send files to servers (FTP/SFTP)', ['filezilla'], 'Tools'], ['putty', 'PuTTY', '🖥', 'Connect to a Raspberry Pi (SSH, serial)', ['putty'], 'Tools'], ['gparted', 'GParted', '💽', 'Partition drives (careful!)', ['gparted'], 'Tools']];
+    ['filezilla', 'FileZilla', '📡', 'Send files to servers (FTP/SFTP)', ['filezilla'], 'Tools'], ['putty', 'PuTTY', '🖥', 'Connect to a Raspberry Pi (SSH, serial)', ['putty'], 'Tools']];
   async function pcStore(host, win) {
     const pane = h('div', { class: 'store-pc' }); host.append(pane);
     const st = await api('/api/v29/store').catch(() => ({ iso: false, installed: {} }));

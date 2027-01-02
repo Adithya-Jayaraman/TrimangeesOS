@@ -32,7 +32,7 @@
         paste: h('button', { class: 'tbb', title: 'Paste', html: I.U.paste, onclick: paste }), rename: h('button', { class: 'tbb', title: 'Rename', html: I.U.rename, onclick: () => rename() }),
         del: h('button', { class: 'tbb', title: 'Delete', html: I.U.trash, onclick: () => del() })
       };
-      const viewItems = () => [{ label: 'Large icons', checked: view === 'grid', run: () => setView('grid') }, { label: 'Medium icons', checked: view === 'med', run: () => setView('med') }, { label: 'Tiles', checked: view === 'tiles', run: () => setView('tiles') }, { label: 'Details', checked: view === 'list', run: () => setView('list') }, '-', { label: 'Preview pane', checked: showPrev, key: 'Alt+P', run: togglePrev }];
+      const viewItems = () => [{ label: 'Large icons', checked: view === 'grid', run: () => setView('grid') }, { label: 'Medium icons', checked: view === 'med', run: () => setView('med') }, { label: 'Tiles', checked: view === 'tiles', run: () => setView('tiles') }, { label: 'Details', checked: view === 'list', run: () => setView('list') }, { label: 'Gallery (pictures by month)', checked: view === 'gallery', run: () => setView('gallery') }, '-', { label: 'Preview pane', checked: showPrev, key: 'Alt+P', run: togglePrev }];
       const viewBtn = h('button', { class: 'tbb', html: I.U.grid + 'View ' + I.U.chevD, onclick: e => menu(e.clientX, e.clientY + 10, viewItems()) });
       const prevBtn = h('button', { class: 'tbb', title: 'Preview pane (Alt+P)', html: I.U.preview + 'Preview', onclick: () => togglePrev() });
       const zipBtn = h('button', { class: 'tbb', title: 'Compress the selected items to a ZIP file', html: I.U.zip + 'Zip', onclick: () => sel.size && TriZip.compress([...sel], cwd, win.body).then(() => load()) });
@@ -106,7 +106,12 @@
             h('div', { style: { flex: 1 } }, h('b', { text: 'TRIMANGEES pendrive' }), h('div', { class: 'bar', style: { margin: '8px 0 4px' } }, h('i', { style: { width: Math.round((1 - d.free / d.total) * 100) + '%' } })), h('div', { class: 'small muted', text: `${fmtSize(d.free)} free of ${fmtSize(d.total)} · ${d.source || ''}` }))));
         }
         if (!list.length) { main.append(h('div', { class: 'empty', text: filterQ ? 'No items match your search.' : isBin() ? 'The Recycle Bin is empty.' : 'This folder is empty.' })); }
-        if (view !== 'list') {
+        if (view === 'gallery' && list.length) {   // 3.0: pictures and videos grouped by the month they were taken / saved
+          const PIC = /\.(png|jpe?g|gif|webp|bmp|svg|heic|mp4|webm|mov|mkv)$/i; const other = list.filter(it => it.dir || !PIC.test(it.name)); const pics = list.filter(it => !it.dir && PIC.test(it.name)).sort((a, b) => (b.mtime || 0) - (a.mtime || 0));
+          if (other.length) { const g = h('div', { class: 'filegrid med' }); other.forEach(it => g.append(itemEl(it, true))); main.append(g); }
+          let month = '', g = null; for (const it of pics) { const m = new Date(it.mtime || 0).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); if (m !== month) { month = m; main.append(h('div', { class: 'subt', style: { margin: '14px 16px 4px' }, text: m })); g = h('div', { class: 'filegrid' }); main.append(g); } g.append(itemEl(it, true)); }
+          if (!pics.length) main.append(h('div', { class: 'empty', text: 'No pictures in this folder.' }));
+        } else if (view !== 'list') {
           const g = h('div', { class: 'filegrid' + (view === 'med' ? ' med' : view === 'tiles' ? ' tiles' : '') });
           for (const it of list) g.append(itemEl(it, true));
           main.append(g);
@@ -203,14 +208,18 @@
       function setClip(mode) { if (!sel.size) return; clipboard = { mode, paths: [...sel] }; render(); Notify.push({ title: mode === 'cut' ? 'Cut' : 'Copied', body: `${sel.size} item(s) — paste anywhere with Ctrl+V`, silent: true, timeout: 2500 }); }
       async function paste() {
         if (!clipboard) return;
-        for (const p of clipboard.paths) { if (clipboard.mode === 'cut') { if (parentPath(p) !== cwd) await API.move(p, cwd); } else await API.copy(p, cwd); }
+        if (window.TriTransfer) await TriTransfer.run(clipboard.paths, cwd, { move: clipboard.mode === 'cut' });   // 3.0: progress, pause, replace / skip / keep both
+        else for (const p of clipboard.paths) { if (clipboard.mode === 'cut') { if (parentPath(p) !== cwd) await API.move(p, cwd); } else await API.copy(p, cwd); }
         if (clipboard.mode === 'cut') clipboard = null; changed();
       }
       async function dropOn(e, dir) {
         if (e.dataTransfer.files && e.dataTransfer.files.length) { for (const f of e.dataTransfer.files) await API.write(joinPath(dir, f.name), f); changed(); return; }
         let paths = []; try { paths = JSON.parse(e.dataTransfer.getData('text/tri-paths') || '[]'); } catch {}
         if (!paths.length) { const p = e.dataTransfer.getData('text/tri-path'); if (p) paths = [p]; }
-        for (const p of paths) if (p !== dir && parentPath(p) !== dir && !dir.startsWith(p + '/')) { dir.startsWith('/RecycleBin') ? await API.trash(p, me()) : (e.ctrlKey ? await API.copy(p, dir) : await API.move(p, dir)); }
+        const ok = paths.filter(p => p !== dir && parentPath(p) !== dir && !dir.startsWith(p + '/'));
+        if (dir.startsWith('/RecycleBin')) { for (const p of ok) await API.trash(p, me()); }
+        else if (window.TriTransfer) await TriTransfer.run(ok, dir, { move: !e.ctrlKey });
+        else for (const p of ok) e.ctrlKey ? await API.copy(p, dir) : await API.move(p, dir);
         changed();
       }
       main.addEventListener('dragover', e => e.preventDefault());

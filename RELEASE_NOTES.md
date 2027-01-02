@@ -1,5 +1,39 @@
 # TrimangeesOS Max — release notes
 
+## 3.0.0 — the biggest update yet
+**New look**
+- **Settings in groups**, like Windows 11: System, Personalisation, Apps, Accounts & family, Time & language, Network & devices, Storage & files, Privacy & security, Accessibility, Sky & TriHub, Update & recovery. Each group opens a page of its settings, with a "Group › Page" path at the top.
+- **Find a setting** now finds single settings inside pages too (for example "transparency" or "magnifier"), opens the page and flashes the setting.
+- **Start → Recommended** shows the apps you opened lately next to your recent files.
+- Clearer keyboard focus rings everywhere; text boxes light up in your accent colour.
+
+**Office files that stay Office files**
+- **TriWrite opens and saves Word (.docx) files** directly: headings, bold/italic/underline/strike, colours, text sizes, highlight, alignment, bullet and numbered lists, tables, pictures and links. "Save as Word (.docx)…" makes a Word file from any document.
+- **TriGrid opens and saves Excel (.xlsx) workbooks**: switch sheets from the toolbar, formulas are kept, and every other sheet is saved back untouched. "Save as Excel (.xlsx)…" too.
+- **TriSlides opens and saves PowerPoint (.pptx)**: text boxes, pictures and where they sit on each slide. "Save as .pptx" too.
+- The first time you save over a file that came from Word, Excel or PowerPoint, the original is kept next to it as "Name (original).docx", because TriWrite, TriGrid and TriSlides don't know every Office feature (comments, tracked changes, charts, animations, page layout).
+- **LibreOffice** (from TrimangeesStore → PC programs) appears in "Open with" for Office files — it keeps every detail. PC programs like LibreOffice and VLC now start even without Windows app support installed (they used to ask for it by mistake).
+- **PDF Tools**: merge, split / extract pages, rotate, fill in PDF forms, and sign (draw your signature) or type text onto a page.
+- **Print preview** for Word, Excel, PowerPoint, TriWrite and web pages, then the printer window (or Save as PDF).
+
+**Files 2.0**
+- **Search inside files** uses a new index and finds words inside Word, Excel, PowerPoint, OpenDocument and PDF files as well as text files — in Files, Start search and everywhere search is used.
+- **Copying and moving** shows a progress card with Pause and Cancel, and when a name is already taken asks: Replace, Skip or Keep both (with "do this for every clash").
+- **Gallery view** (View → Gallery): pictures and videos grouped by month.
+- **New previews**: PowerPoint slides and a sound waveform with a player.
+
+**Apps**
+- **App updates**: apps from the Trimangees collection get updates with TrimangeesOS — a notice offers "Update all", and Settings → Apps → App updates & permissions lists them.
+- **App permissions**: installed apps ask once before using the camera, microphone or your location; change it in Settings → Apps → App updates & permissions. (Installed apps can still use files and the internet — this covers devices.)
+- **App Maker** (SDK 2): start your own app from a template — Blank, List keeper, Quiz, Sky widget or Drawing pad — then edit it in TriCode Studio or install it straight away.
+
+**Reliability**
+- **Check & repair system files** (Settings → Update & recovery): every update now carries a list of its files and their fingerprints; TrimangeesOS compares itself with it and can put damaged files back.
+- The pre-release check now also catches two Settings pages with the same name.
+- **GParted is no longer offered** in PC programs: it can change any drive, including C: and D:.
+
+**Not in 3.0.0 (coming in 3.0.x):** the new lock, sign-in and boot screens; smaller (partial) updates. Going back to the previous version by itself after a failed update needs the new ISO, so until 3.3.3 it stays safe mode plus one-click Roll back.
+
 ## 2.9.9.2 — new Cloud Atlas, CBLab
 - **Cloud Atlas** now uses your cloud chart: 39 clouds, each with its own photo cut from the chart, grouped like the chart — Cirrus, Cirrocumulus, Cirrostratus, Altocumulus, Altostratus, Nimbostratus, Stratus, Stratocumulus, Cumulus, Cumulonimbus, Mammatus, Lenticular, Anvil, Fog and Mist, Contrails, Accessory Clouds (pileus, virga), Other Special Forms (Kelvin-Helmholtz waves, undulatus asperatus) and Clouds at Sunset. Each has what it looks like, its height, rain and a spotter tip.
 - The photos also show in "Clouds to look for" (weather and TriHub) and on your sightings. Older sightings and forecast links ("Cumulus", "Asperitas" …) open the matching cloud.

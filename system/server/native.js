@@ -90,9 +90,12 @@ module.exports = function nativeRoutes({ resolve, json }) {
     'POST /api/native/run': async (req) => {
       const b = await json(req);
       if (b.app === 'chrome') { const bin = has('google-chrome-stable') ? 'google-chrome-stable' : 'google-chrome'; if (!has(bin)) return { ok: false, error: 'Chrome is not installed yet' }; return { ok: true, pid: asUser(bin, ['--no-first-run', '--password-store=basic', ...(b.url ? [b.url] : [])]) }; }
+      // 3.0: PC programs (LibreOffice, VLC …) start without Windows app support, and can open a file of yours
+      if (b.desktop) { const apps = desktopFiles(); const a = apps.find(x => x.id === b.desktop); if (!a) return { ok: false, error: 'Not found' }; let { cmd, cwd } = execLine(a.file);
+        if (b.file) { const real = resolve(b.file); if (!fs.existsSync(real)) return { ok: false, error: 'File not found' }; cmd += " '" + real.replace(/'/g, "'\\''") + "'"; }
+        return { ok: true, pid: asUser('sh', ['-c', cmd], { cwd: cwd && fs.existsSync(cwd) ? cwd : HOME }) }; }
       if (!has('wine')) return { ok: false, error: 'Windows program support is not installed yet', needs: 'wine' };
       if (b.tool) { const t = { config: ['winecfg'], explorer: ['wine', 'explorer'], uninstall: ['wine', 'uninstaller'], notepad: ['wine', 'notepad'] }[b.tool]; if (!t) return { ok: false }; return { ok: true, pid: asUser(t[0], t.slice(1)) }; }
-      if (b.desktop) { const apps = desktopFiles(); const a = apps.find(x => x.id === b.desktop); if (!a) return { ok: false, error: 'Not found' }; const { cmd, cwd } = execLine(a.file); return { ok: true, pid: asUser('sh', ['-c', cmd], { cwd: cwd && fs.existsSync(cwd) ? cwd : HOME }) }; }
       if (b.path) {
         const real = resolve(b.path); if (!fs.existsSync(real)) return { ok: false, error: 'File not found' };
         const ext = path.extname(real).toLowerCase();

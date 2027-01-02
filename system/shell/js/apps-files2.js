@@ -245,7 +245,7 @@
       const color = h('input', { type: 'color', value: '#e0344d', title: 'Text colour', style: { width: '30px', height: '28px', border: 0, background: 'none' }, oninput: e => exec('foreColor', e.target.value) });
       const mark = h('input', { type: 'color', value: '#fff176', title: 'Highlight', style: { width: '30px', height: '28px', border: 0, background: 'none' }, oninput: e => exec('hiliteColor', e.target.value) });
       const bar = h('div', { class: 'toolbar', style: { flexWrap: 'wrap', gap: '4px' } },
-        b(I.U.save + 'Save', 'Save (Ctrl+S)', () => save()), b(I.U.more, 'More', e => menu(e.clientX, e.clientY + 10, [{ label: 'Open…', icon: I.U.open, run: openDoc }, { label: 'Save as…', icon: I.U.save, run: () => save(true) }, '-', { label: 'Export as web page (.html)', icon: I.F.html(), run: () => exportAs('html') }, { label: 'Export as plain text (.txt)', icon: I.F.txt(), run: () => exportAs('txt') }, { label: 'Print or save as PDF', icon: I.F.pdf(), run: printDoc }])),
+        b(I.U.save + 'Save', 'Save (Ctrl+S)', () => save()), b(I.U.more, 'More', e => menu(e.clientX, e.clientY + 10, [{ label: 'Open…', icon: I.U.open, run: openDoc }, { label: 'Save as…', icon: I.U.save, run: () => save(true) }, '-', { label: 'Save as Word (.docx)…', icon: I.U.save, run: () => save('docx') }, { label: 'Export as web page (.html)', icon: I.F.html(), run: () => exportAs('html') }, { label: 'Export as plain text (.txt)', icon: I.F.txt(), run: () => exportAs('txt') }, { label: 'Print or save as PDF', icon: I.F.pdf(), run: printDoc }])),
         h('div', { class: 'sep' }), b(I.U.undo, 'Undo', () => exec('undo')), h('div', { class: 'sep' }), style, font, size,
         b('<b>B</b>', 'Bold (Ctrl+B)', () => exec('bold')), b('<i>I</i>', 'Italic (Ctrl+I)', () => exec('italic')), b('<u>U</u>', 'Underline (Ctrl+U)', () => exec('underline')), b('<s>S</s>', 'Strikethrough', () => exec('strikeThrough')), color, mark,
         h('div', { class: 'sep' }), b('• List', 'Bullet list', () => exec('insertUnorderedList')), b('1. List', 'Numbered list', () => exec('insertOrderedList')),
@@ -263,12 +263,17 @@
       page.addEventListener('input', () => upd());
       page.addEventListener('keydown', e => { if (e.ctrlKey && e.key === 's') { e.preventDefault(); save(e.shiftKey); } });
       const clean = html => html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+="[^"]*"/gi, '');
-      async function load(p) { try { const t = await API.readText(p); page.innerHTML = clean(t.replace(/^<!--tridoc[^>]*-->\s*/, '')); path = p; dirty = false; upd(true); } catch (e) { Notify.push({ title: 'Can\'t open', body: e.message }); } }
+      let fromWord = false;
+      async function load(p) { try { if (/\.docx$/i.test(p)) { page.innerHTML = clean(await TriOfficeIO.docxToHtml(p)); fromWord = true; } else { const t = await API.readText(p); page.innerHTML = clean(t.replace(/^<!--tridoc[^>]*-->\s*/, '')); fromWord = false; } path = p; dirty = false; upd(true); } catch (e) { Notify.push({ title: 'Can\'t open', body: e.message }); } }
       async function save(as) {
-        if (!path || as) { const n = await promptBox('Save document', path ? baseName(path) : 'Document.tridoc', win.body, `Saves to Documents (or the same folder):`); if (!n) return; path = joinPath(path ? parentPath(path) : `/Users/${me()}/Documents`, /\.tridoc$/i.test(n) ? n : n + '.tridoc'); }
-        await API.write(path, '<!--tridoc 1-->\n' + page.innerHTML); dirty = false; upd(true); Bus.emit('fs:changed', parentPath(path)); Settings.addRecent(path);
+        if (!path || as) { const n = await promptBox('Save document', path ? baseName(path) : (as === 'docx' ? 'Document.docx' : 'Document.tridoc'), win.body, `End the name with .docx for a Word file that opens anywhere, or .tridoc for TriWrite:`); if (!n) return; path = joinPath(path ? parentPath(path) : `/Users/${me()}/Documents`, /\.(tridoc|docx)$/i.test(n) ? n : n + (as === 'docx' ? '.docx' : '.tridoc')); }
+        if (/\.docx$/i.test(path)) {   // 3.0: a real Word file
+          if (fromWord && !as) { const kept = await TriOfficeIO.keepOriginal(path); if (kept) Notify.push({ app: 'TriWrite', title: 'Kept the original Word file', body: baseName(kept) + ' — in case it used Word features TriWrite doesn\'t know (comments, tracked changes, page layout).', silent: true, timeout: 7000 }); }
+          try { await API.write(path, await TriOfficeIO.htmlToDocx(page, baseName(path).replace(/\.docx$/i, ''))); } catch (e) { return Notify.push({ app: 'TriWrite', title: 'Could not save as Word', body: e.message }); }
+        } else await API.write(path, '<!--tridoc 1-->\n' + page.innerHTML);
+        dirty = false; upd(true); Bus.emit('fs:changed', parentPath(path)); Settings.addRecent(path);
       }
-      async function openDoc() { const p = await filePicker({ host: win.body, start: `/Users/${me()}/Documents`, filter: ['tridoc'] }); if (p) load(p); }
+      async function openDoc() { const p = await filePicker({ host: win.body, start: `/Users/${me()}/Documents`, filter: ['tridoc', 'docx'] }); if (p) load(p); }
       const fullHTML = () => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(path ? baseName(path) : 'Document')}</title><style>body{font-family:Inter,Segoe UI,sans-serif;max-width:780px;margin:40px auto;line-height:1.6;color:#222}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:6px 10px}blockquote{border-left:4px solid #ff8a3d;margin:0;padding:4px 14px;color:#555}pre{background:#f3f5fb;padding:10px;border-radius:6px}</style></head><body>${page.innerHTML}</body></html>`;
       async function exportAs(kind) {
         const base = (path ? baseName(path) : 'Document').replace(/\.tridoc$/i, '');
@@ -276,7 +281,8 @@
         await API.write(out, kind === 'html' ? fullHTML() : page.innerText); Bus.emit('fs:changed', parentPath(out));
         Notify.push({ app: 'TriWrite', title: 'Exported', body: baseName(out) + ' is next to your document.', silent: true });
       }
-      function printDoc() { const f = h('iframe', { style: { position: 'fixed', width: 0, height: 0, border: 0 } }); document.body.append(f); f.contentDocument.write(fullHTML()); f.contentDocument.close(); setTimeout(() => { f.contentWindow.print(); setTimeout(() => f.remove(), 1000); }, 300); }
+      function printDoc() { if (window.TriPrint && TriPrint.preview) return TriPrint.preview(page.innerHTML, path ? baseName(path) : 'Document'); printDocOld(); }
+      function printDocOld() { const f = h('iframe', { style: { position: 'fixed', width: 0, height: 0, border: 0 } }); document.body.append(f); f.contentDocument.write(fullHTML()); f.contentDocument.close(); setTimeout(() => { f.contentWindow.print(); setTimeout(() => f.remove(), 1000); }, 300); }
       win.onclose = () => !dirty || confirm('Close without saving your document?');
       if (args.path) load(args.path); else { page.innerHTML = '<h1>Untitled document</h1><p><br></p>'; upd(true); }
       setTimeout(() => page.focus(), 100);
@@ -325,10 +331,15 @@
       const fx = h('input', { class: 'input', style: { flex: 1, fontFamily: 'Consolas, monospace' }, placeholder: 'Type a value or a formula like =SUM(B2:B10)' });
       const ref = h('div', { class: 'input', style: { width: '64px', textAlign: 'center', display: 'grid', placeItems: 'center' } });
       const table = h('table', { class: 'tg' }); const scroller = h('div', { style: { flex: 1, overflow: 'auto', background: 'var(--win-content)' } }, table);
+      // 3.0: Excel workbooks stay workbooks — every sheet is kept, and you can switch sheets here
+      let book = null, sheet = null, fromExcel = false;
+      const sheetSel = h('select', { class: 'select', style: { display: 'none', maxWidth: '160px' }, title: 'Sheet', onchange: async () => { await stash(); sheet = sheetSel.value; data = TriOfficeIO.sheetRows(await TriOfficeIO.lib.xlsx(), book.Sheets[sheet]); cur = { r: 0, c: 0 }; draw(); } });
+      async function stash() { if (book && sheet) { const X = await TriOfficeIO.lib.xlsx(); book.Sheets[sheet] = TriOfficeIO.rowsToSheet(X, data, book.Sheets[sheet]); } }
+      const showSheets = () => { sheetSel.innerHTML = ''; if (!book || book.SheetNames.length < 2) { sheetSel.style.display = 'none'; return; } sheetSel.style.display = ''; book.SheetNames.forEach(n => sheetSel.append(h('option', { value: n, text: '📄 ' + n, selected: n === sheet }))); };
       const status = h('div', { class: 'status-bar' });
       win.body.append(h('div', { class: 'toolbar', style: { gap: '6px' } },
-        h('button', { class: 'tbb', html: I.U.save + 'Save', onclick: () => save() }), h('button', { class: 'tbb', html: I.U.more, onclick: e => menu(e.clientX, e.clientY + 10, [{ label: 'Open…', icon: I.U.open, run: openFile }, { label: 'Save as…', icon: I.U.save, run: () => save(true) }, '-', { label: 'Insert row above', icon: I.U.plus, run: () => { data.splice(cur.r, 0, []); dirty = true; draw(); } }, { label: 'Delete row', icon: I.U.trash, run: () => { data.splice(cur.r, 1); dirty = true; draw(); } }, { label: 'Sort rows by this column (A→Z)', icon: I.U.sort, run: () => sortBy(false) }, { label: 'Sort rows by this column (Z→A)', icon: I.U.sort, run: () => sortBy(true) }]) }),
-        h('div', { class: 'sep' }), ref, fx), scroller, status);
+        h('button', { class: 'tbb', html: I.U.save + 'Save', onclick: () => save() }), h('button', { class: 'tbb', html: I.U.more, onclick: e => menu(e.clientX, e.clientY + 10, [{ label: 'Open…', icon: I.U.open, run: openFile }, { label: 'Save as…', icon: I.U.save, run: () => save(true) }, { label: 'Save as Excel (.xlsx)…', icon: I.U.save, run: () => save('xlsx') }, '-', { label: 'Insert row above', icon: I.U.plus, run: () => { data.splice(cur.r, 0, []); dirty = true; draw(); } }, { label: 'Delete row', icon: I.U.trash, run: () => { data.splice(cur.r, 1); dirty = true; draw(); } }, { label: 'Sort rows by this column (A→Z)', icon: I.U.sort, run: () => sortBy(false) }, { label: 'Sort rows by this column (Z→A)', icon: I.U.sort, run: () => sortBy(true) }]) }),
+        h('div', { class: 'sep' }), sheetSel, ref, fx), scroller, status);
       function sortBy(desc) { const head = data.slice(0, 1), body = data.slice(1).filter(r => r.some(x => x)); body.sort((a, b) => { const x = a[cur.c] || '', y = b[cur.c] || ''; const nx = Number(x), ny = Number(y); const r = !isNaN(nx) && !isNaN(ny) && x !== '' && y !== '' ? nx - ny : x.localeCompare(y); return desc ? -r : r; }); data = [...head, ...body]; dirty = true; draw(); }
       function show(r, c) { const v = val(r, c); return typeof v === 'number' ? v.toLocaleString(undefined, { maximumFractionDigits: 6 }) : v; }
       function draw() {
@@ -375,14 +386,22 @@
         if (e.key === 'F2') { e.preventDefault(); edit(); return; }
         if (e.key.length === 1 && !e.ctrlKey && !e.altKey) { e.preventDefault(); edit(e.key); }
       });
-      async function load(p) { try { const t = await API.readText(p); const r = parseCSV(t, ext(p) === 'tsv' ? '\t' : null); data = r.rows; sep = r.sep; path = p; dirty = false; draw(); } catch (e) { Notify.push({ title: 'Can\'t open', body: e.message }); } }
+      async function load(p) { try {
+          if (/\.(xlsx|xls|ods)$/i.test(p)) { const X = await TriOfficeIO.lib.xlsx(); book = await TriOfficeIO.readBook(p); sheet = book.SheetNames[0]; data = TriOfficeIO.sheetRows(X, book.Sheets[sheet]); fromExcel = true; }
+          else { const t = await API.readText(p); const r = parseCSV(t, ext(p) === 'tsv' ? '\t' : null); data = r.rows; sep = r.sep; book = null; sheet = null; fromExcel = false; }
+          path = p; dirty = false; showSheets(); draw(); } catch (e) { Notify.push({ title: 'Can\'t open', body: e.message }); } }
       async function save(as) {
-        if (!path || as) { const n = await promptBox('Save spreadsheet', path ? baseName(path) : 'Spreadsheet.csv', win.body); if (!n) return; path = joinPath(path ? parentPath(path) : `/Users/${me()}/Documents`, /\.(csv|tsv)$/i.test(n) ? n : n + '.csv'); }
+        if (!path || as) { const n = await promptBox('Save spreadsheet', path ? baseName(path) : (as === 'xlsx' ? 'Spreadsheet.xlsx' : 'Spreadsheet.csv'), win.body, 'End the name with .xlsx for an Excel workbook, or .csv for a simple table:'); if (!n) return; path = joinPath(path ? parentPath(path) : `/Users/${me()}/Documents`, /\.(csv|tsv|xlsx|ods)$/i.test(n) ? n : n + (as === 'xlsx' ? '.xlsx' : '.csv')); }
         while (data.length && !data[data.length - 1].some(x => x)) data.pop();
-        await API.write(path, toCSV(data.map(r => { const x = [...r]; while (x.length && !x[x.length - 1]) x.pop(); return x; }), sep)); dirty = false; title(); pick(cur.r, cur.c, true); Bus.emit('fs:changed', parentPath(path)); Settings.addRecent(path);
-        Notify.push({ app: 'TriGrid', title: 'Saved', body: baseName(path) + ' — Excel can open it too.', silent: true, timeout: 2500 });
+        if (/\.(xlsx|xls|ods)$/i.test(path)) {
+          const X = await TriOfficeIO.lib.xlsx(); if (!book) { book = X.utils.book_new(); sheet = 'Sheet1'; book.SheetNames.push(sheet); book.Sheets[sheet] = {}; }
+          await stash(); if (fromExcel && !as) { const kept = await TriOfficeIO.keepOriginal(path); if (kept) Notify.push({ app: 'TriGrid', title: 'Kept the original Excel file', body: baseName(kept) + ' — in case it had charts or Excel-only features TriGrid doesn\'t show.', silent: true, timeout: 7000 }); }
+          try { await TriOfficeIO.writeBook(path, book); } catch (e) { return Notify.push({ app: 'TriGrid', title: 'Could not save the workbook', body: e.message }); }
+        } else await API.write(path, toCSV(data.map(r => { const x = [...r]; while (x.length && !x[x.length - 1]) x.pop(); return x; }), sep));
+        dirty = false; title(); pick(cur.r, cur.c, true); Bus.emit('fs:changed', parentPath(path)); Settings.addRecent(path); showSheets();
+        Notify.push({ app: 'TriGrid', title: 'Saved', body: baseName(path) + (/\.csv$/i.test(path) ? ' — Excel can open it too.' : ''), silent: true, timeout: 2500 });
       }
-      async function openFile() { const p = await filePicker({ host: win.body, start: `/Users/${me()}/Documents`, filter: ['csv', 'tsv'] }); if (p) load(p); }
+      async function openFile() { const p = await filePicker({ host: win.body, start: `/Users/${me()}/Documents`, filter: ['csv', 'tsv', 'xlsx', 'xls', 'ods'] }); if (p) load(p); }
       win.onclose = () => !dirty || confirm('Close without saving your spreadsheet?');
       if (args.path) load(args.path); else { data = [['Item', 'Amount'], ['', '']]; draw(); }
       setTimeout(() => scroller.focus(), 100);

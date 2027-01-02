@@ -343,7 +343,7 @@
       const list = await API.readJSON('/Apps/apps.json', []);
       for (const app of list) {
         this.register('x:' + app.file, { name: app.name, installed: true, file: app.file, width: app.width || 1100, height: app.height || 720, icon: app.iconData ? `<img src="${app.iconData}" alt="">` : Icons.A.htmlapp(),
-          launch: win => { win.body.classList.remove('content-bg'); const f = h('iframe', { src: API.appUrl(app.file), allow: 'camera; microphone; clipboard-read; clipboard-write; fullscreen; geolocation; autoplay', allowfullscreen: true }); win.body.append(f); } });
+          launch: async win => { win.body.classList.remove('content-bg'); const allow = window.TriAppPerms ? await TriAppPerms.allowFor(app, win) : 'camera; microphone; clipboard-read; clipboard-write; fullscreen; geolocation; autoplay'; const f = h('iframe', { src: API.appUrl(app.file), allow, allowfullscreen: true }); win.body.append(f); } });
       }
       Bus.emit('apps');
     }
