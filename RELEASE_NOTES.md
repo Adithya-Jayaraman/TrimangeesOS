@@ -1,5 +1,11 @@
 # TrimangeesOS Max — release notes
 
+## 3.0.3 — sound, PC programs, lock screen
+- **Settings → System → Sound** (PC edition): choose what plays the sound (speakers, headphones, HDMI, Bluetooth) and which microphone is used, with a volume slider for each; **volume for each app** (TrimangeesOS, Chrome, VLC …) with Mute; and **"Switch to Bluetooth headphones when they connect"** (on by itself).
+- **PC programs in "Open with"**: every installed PC program appears for the file types it says it opens — for example GIMP for pictures, VLC for videos and music, KiCad for its projects.
+- **Lock screen**: softer shading so the clock and hints are easy to read on any wallpaper, a clear "Click or press any key to sign in" pill, and the weather and storm outlook under the date (when the forecast has loaded).
+- Lid, sleep and screen-off choices are in Settings → System → Power & battery (they were already there).
+
 ## 3.0.2 — Trimangees Sky
 - **Trimangees Sky** (pinned to Start): one home for the sky — the temperature and cloud now, the 24-hour **storm outlook** with its best window, **rain in the next 2 hours**, your latest **sightings**, **clouds to look for**, and every sky app one click away (Weather, Cloud Atlas, Sky ID, StormWatch, The Cloud Book, Night Sky, Sky Journal, Sky Events, Cloud Quiz, CBLab).
 - **Storm Chase mode** (the ⚡ button): a full-screen dark map with the moving **radar**, **where you are** (from your city, or GPS / Wi-Fi when the PC allows it), the storm score and window, a clock, and **one-tap sighting logs** (anvil, shelf cloud, mammatus, congestus, hail, lightning, virga, rainbow). Esc leaves.

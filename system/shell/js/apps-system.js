@@ -20,7 +20,7 @@
       nav.append(h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 8px 16px' } }, h('div', { class: 'avatar', style: { '--c': Shell.user.color, width: '56px', height: '56px', fontSize: '22px' }, text: me()[0] }), h('div', {}, h('b', { text: me() }), h('div', { class: 'small muted', text: 'Local account · TRIMANGEES' }))));
       // 3.0: Settings in groups (like Windows 11). The left side lists the groups; a group opens a page of its settings pages.
       const GROUPS = [
-        ['g-system', 'System', I.U.display, 'Display, power, battery, speed and notifications', ['system', 'display', 'power', 'batteryhealth', 'speed', 'schedules', 'about']],
+        ['g-system', 'System', I.U.display, 'Display, power, battery, speed and notifications', ['system', 'display', 'sound', 'power', 'batteryhealth', 'speed', 'schedules', 'about']],
         ['g-personal', 'Personalisation', I.U.palette, 'Background, themes, colours, lock screen and taskbar', ['personal', 'themes', 'looks20', 'look', 'soft', 'lockscreen', 'lockwidgets', 'taskbarapps']],
         ['g-apps', 'Apps', I.U.apps, 'Installed apps, default apps, Chrome and Windows programs', ['apps', 'appmanage', 'assistant', 'defaultapps', 'native', 'moreopts']],
         ['g-accounts', 'Accounts & family', I.U.user, 'Your account, sign-in, other people, family and focus', ['accounts', 'family']],
