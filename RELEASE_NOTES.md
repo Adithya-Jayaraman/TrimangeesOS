@@ -1,5 +1,14 @@
 # TrimangeesOS Max — release notes
 
+## 2.9.8 — fixes
+- **TriHub Home was blank** since 2.9.5. The new storm data replaced an older helper that TriHub (and the first storm alerts) used, instead of adding to it. Fixed: both now live side by side.
+- **Storm alerts** no longer come twice for the same storm or rain: the older and newer alerts share one log. The new alerts have their own setting and obey the main storm-alert switch.
+- **Files with tabs:** the minimise, maximise and close buttons are at the right edge again (they had moved next to the tabs).
+- Window buttons no longer keep keyboard focus after a click, so no stray outline is left on them.
+- The **TriHub bubble** steps aside while a window is maximised or full screen on that desktop (TriHub is still on the taskbar), so it no longer covers things like the search box.
+- Updates now understand four-part versions (for quick fixes like 2.9.9.1).
+- New checks before every update, to catch this kind of problem before release: a scan for parts of the OS that replace another part's helpers, apps or settings by accident (the build stops if it finds one), and a test that opens all 68 apps, every TriHub / Weather / TriGuard page and all 29 Settings pages looking for errors or blank screens. They lower the risk; they cannot rule out every bug.
+
 ## 2.9.7 — Key-Max Security
 - **Key-Max folders** open only while your key drive (any USB drive) is plugged in. Pull the key out and they lock within seconds.
 - Real encryption: the files — and their names — are stored AES-256 encrypted on the stick. The secret that opens them lives only on the key drive (and in your head, if you add a password: key AND password). Reading the stick on another computer shows nothing useful.

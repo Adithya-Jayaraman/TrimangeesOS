@@ -321,7 +321,7 @@
   setInterval(async () => {
     if (!signedIn() || API.demo || updChecked === me()) return; updChecked = me();
     const st = Shell.status || {}; const cur = st.version || '0';
-    const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+    const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length, 3); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
     // What's new — once per version per account
     if (Settings.get('seenVersion') !== cur) { const first = !Settings.get('seenVersion'); Settings.set('seenVersion', cur); if (!first || cur === '1.4.0') setTimeout(() => whatsNew(cur), 2500); }
     try {

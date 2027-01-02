@@ -282,7 +282,7 @@
   window.TriFilesTabs = {
     mount(win, args, paneFn) {
       win.body.classList.add('files-tabbed');
-      const strip = h('div', { class: 'ftabs' }); win.extra.append(strip); win.titleEl.style.display = 'none';
+      const strip = h('div', { class: 'ftabs' }); win.extra.append(strip); win.titleEl.style.display = 'none'; win.extra.style.flex = '1'; win.extra.style.minWidth = '0';
       const area = h('div', { class: 'ftab-area' }); win.body.append(area);
       const tabs = []; let cur = null; const closed = [];
       const save = Tri.debounce(() => { if (!win.el.isConnected || win._noSave) return; Settings.set('filesTabs', { tabs: tabs.map(t => t.panes.map(p => p.pane && p.pane.cwd).filter(Boolean)), i: tabs.indexOf(cur) }); }, 600);

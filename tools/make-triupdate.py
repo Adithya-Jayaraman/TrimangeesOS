@@ -10,6 +10,11 @@ apps and settings are never touched.
 """
 import json, sys, tarfile, io, os, datetime, pathlib
 
+# refuse to build if parts of the OS can silently break each other (see tools/check-clashes.py)
+import subprocess as _sp, os as _os, sys as _sys
+if _sp.call([_sys.executable, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'check-clashes.py')]) != 0 and '--force' not in _sys.argv:
+    _sys.exit('Not building: fix the clashes above first.')
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SYSTEM = ROOT / "system"
 

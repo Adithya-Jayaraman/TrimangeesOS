@@ -86,7 +86,8 @@
   const uv = (spd, dir) => [-spd * Math.sin(dir * Math.PI / 180), -spd * Math.cos(dir * Math.PI / 180)];
   const LEVELS = [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200];
 
-  const TriStorm = window.TriStorm = {
+  // added to the older TriStorm (check, upcoming, reset — used by TriHub and the first storm alerts), never replacing it
+  const TriStorm = window.TriStorm = Object.assign(window.TriStorm || {}, {
     data: null, at: 0, loading: null,
     url() {
       const c = city();
@@ -152,7 +153,7 @@
       const first = vals.find(v => v.mm >= 0.2);
       return { vals, first, raining: vals[0] && vals[0].mm >= 0.2 };
     }
-  };
+  });
 
   // ============================================================ drawing helpers
   function gauge(score, color) {
@@ -243,11 +244,11 @@
             st('Cloud layers', `${x.low ?? '–'}·${x.mid ?? '–'}·${x.high ?? '–'}%`, 'Low · middle · high cloud cover'),
             st('Visibility', x.vis != null ? (x.vis >= 10000 ? '10+ km' : (x.vis / 1000).toFixed(1) + ' km') : '–', ''),
             st('Rain chance', x.pp + '%', x.precip ? x.precip + ' mm in that hour' : '')));
-          const al = Settings.get('stormAlerts') || { storm: true, rain: true };
+          const al = (Settings.get('stormAlerts2') || { storm: true, rain: true });
           const tog = (on, fn) => { const t = h('button', { class: 'toggle' + (on ? ' on' : '') }); t.onclick = () => { t.classList.toggle('on'); fn(t.classList.contains('on')); }; return t; };
           box.append(h('div', { class: 'tw-h', text: 'Alerts' }), h('div', { class: 'tw-card', style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
-            h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } }, h('div', { style: { flex: 1 } }, h('div', { text: 'Tell me when a storm window is coming' }), h('div', { class: 'tw-muted', text: 'Up to 3 hours before, when the storm score reaches 60.' })), tog(al.storm !== false, v => Settings.set('stormAlerts', { ...al, storm: v }))),
-            h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } }, h('div', { style: { flex: 1 } }, h('div', { text: 'Tell me when rain is about to start' }), h('div', { class: 'tw-muted', text: 'From the 15-minute forecast, up to 45 minutes ahead.' })), tog(al.rain !== false, v => Settings.set('stormAlerts', { ...al, rain: v })))));
+            h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } }, h('div', { style: { flex: 1 } }, h('div', { text: 'Tell me when a storm window is coming' }), h('div', { class: 'tw-muted', text: 'Up to 3 hours before, when the storm score reaches 60.' })), tog(al.storm !== false, v => Settings.set('stormAlerts2', { ...al, storm: v }))),
+            h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } }, h('div', { style: { flex: 1 } }, h('div', { text: 'Tell me when rain is about to start' }), h('div', { class: 'tw-muted', text: 'From the 15-minute forecast, up to 45 minutes ahead.' })), tog(al.rain !== false, v => Settings.set('stormAlerts2', { ...al, rain: v })))));
           box.append(h('div', { class: 'tw-muted', style: { marginTop: '14px' }, text: 'These are worked out from forecast models (Open-Meteo) as a guide for storm spotting — they are not official warnings. For warnings in India, follow IMD (mausam.imd.gov.in).' }));
         };
         draw();
@@ -310,18 +311,19 @@
   // ============================================================ alerts (storm window and rain starting)
   const sent = {};
   async function checkAlerts() {
-    if (!me() || !navigator.onLine) return;
-    const al = Settings.get('stormAlerts') || { storm: true, rain: true };
+    if (!me() || !navigator.onLine || Settings.get('stormAlerts') === false) return;   // the master switch for all storm alerts
+    const log = Settings.get('stormAlertLog') || {}; const recent = k => log[k] && Date.now() - log[k] < 3 * 3600e3;   // shared with the older alerts: one alert per storm
+    const al = (Settings.get('stormAlerts2') || { storm: true, rain: true });
     if (al.storm === false && al.rain === false) return;
     const d = await TriStorm.load(); if (!d || d.offline) return;
     if (al.storm !== false) {
       const w = TriStorm.window(d, TriStorm.nowIndex(d), 4, 60);
-      if (w && !sent['s' + w.start]) { sent['s' + w.start] = 1;
+      if (w && !sent['s' + w.start] && !recent('thunder') && !recent('storm')) { sent['s' + w.start] = 1; Settings.set('stormAlertLog', { ...(Settings.get('stormAlertLog') || {}), storm: Date.now(), thunder: Date.now() });
         Notify.push({ app: 'Trimangees Weather', icon: I.A.weather(), title: `⛈ ${w.peak.level} around ${hhmm(w.peak.time)}`, body: `Storm score ${w.peak.score} · CAPE ${Math.round(w.peak.cape)} J/kg${w.peak.hail ? ' · ' + w.peak.hail : ''}${w.peak.gust >= 50 ? ' · gusts ' + Math.round(w.peak.gust) + ' km/h' : ''}.`, timeout: 20000, actions: [{ label: 'Open Storm', primary: true, run: () => Apps.open('weather', { tab: 'storm' }) }] }); }
     }
     if (al.rain !== false) {
       const r = TriStorm.rainSoon(d);
-      if (r && !r.raining && r.first && r.first.t - Date.now() < 45 * 60e3 && !sent['r' + new Date(r.first.t).getHours()]) { sent['r' + new Date(r.first.t).getHours()] = 1;
+      if (r && !r.raining && r.first && r.first.t - Date.now() < 45 * 60e3 && !sent['r' + new Date(r.first.t).getHours()] && !recent('rain')) { sent['r' + new Date(r.first.t).getHours()] = 1; Settings.set('stormAlertLog', { ...(Settings.get('stormAlertLog') || {}), rain: Date.now() });
         Notify.push({ app: 'Trimangees Weather', icon: I.A.weather(), title: '🌧 Rain around ' + hhmm(r.first.t), body: `About ${r.vals.filter(v => v.t >= r.first.t).slice(0, 4).reduce((a, v) => a + v.mm, 0).toFixed(1)} mm in the hour after it starts.`, timeout: 15000, actions: [{ label: 'See the next 2 hours', primary: true, run: () => Apps.open('weather', { tab: 'rain' }) }] }); }
     }
   }

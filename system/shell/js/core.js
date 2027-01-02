@@ -196,7 +196,7 @@
       const off = (WM.wins.length % 8) * 26;
       const win = { id, app: opts.app, title: opts.title || '', icon: opts.icon, desk: WM.desk, state: 'normal', onclose: opts.onclose, x: opts.x ?? Math.max(10, (A.w - w) / 2 - 80 + off), y: opts.y ?? Math.max(10, (A.h - hh) / 2 - 40 + off), w, h: hh };
       const el = h('div', { class: 'window', id, style: { left: win.x + 'px', top: win.y + 'px', width: w + 'px', height: hh + 'px', zIndex: ++WM.z } });
-      const ctl = h('div', { class: 'wctl' },
+      const ctl = h('div', { class: 'wctl', onmousedown: e => { if (e.target.closest('button')) e.preventDefault(); } },
         h('button', { title: 'Minimize', html: Icons.U.min, onclick: e => { e.stopPropagation(); WM.minimize(win); } }),
         opts.resizable === false ? null : win.maxBtn = h('button', { title: 'Maximize', html: Icons.U.max, onclick: e => { e.stopPropagation(); WM.toggleMax(win); } }),
         h('button', { class: 'close', title: 'Close', html: Icons.U.close, onclick: e => { e.stopPropagation(); WM.close(win); } }));

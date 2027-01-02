@@ -229,7 +229,8 @@
     function hide() { hidden = true; if (el) el.style.display = 'none'; }
     async function count() { if (!el || !E()) return; try { const q = await E().todaysQuests(); const left = q.filter(x => !x.done).length; const n = el.querySelector('.hb-n'); n.textContent = left || ''; n.style.display = left ? '' : 'none'; n.title = left + ' Sky Quests left today'; } catch {} }
     function sync() {
-      const want = Settings.user && Settings.get('hubBubble') !== false && !document.getElementById('lock') && document.getElementById('taskbar') && !Tri.WM.wins.some(w => w.app === 'trihub');
+      const maxed = Tri.WM.wins.some(w => w.desk === Tri.WM.desk && w.state === 'max' && !w.el.classList.contains('asleep'));
+      const want = Settings.user && Settings.get('hubBubble') !== false && !maxed && !document.querySelector('.window.fullscreen') && !document.getElementById('lock') && document.getElementById('taskbar') && !Tri.WM.wins.some(w => w.app === 'trihub');
       want ? show() : hide();
       if (el) el.classList.toggle('dim', Tri.WM.wins.some(w => w.desk === Tri.WM.desk && w.state === 'max'));
       if (!Settings.user && el) { el.remove(); el = null; hidden = true; }
