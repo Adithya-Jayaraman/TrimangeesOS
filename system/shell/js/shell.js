@@ -42,7 +42,7 @@
     const lastWall = localStorage.getItem('tri-last-wall') || 'builtin:alpenglow';
     const lbg = h('div', { class: 'bg' }); const lcss = wallCSS(lastWall); if (lcss.startsWith('url')) { lbg.style.backgroundImage = lcss; lbg.style.backgroundSize = 'cover'; lbg.style.backgroundPosition = 'center'; } else lbg.style.background = lcss; lock.append(lbg);
     const clock = h('div', { class: 'clock' }, h('div', { class: 't' }), h('div', { class: 'd' }));
-    const tick = () => { const d = new Date(); clock.firstChild.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); clock.lastChild.textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }); };
+    const tick = () => { const d = new Date(); clock.firstChild.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); clock.querySelector('.d').textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }); };
     tick(); lockTimer = setInterval(tick, 1000);
     lock.append(clock, h('div', { class: 'hint', text: 'Click or press any key to sign in' }), h('div', { class: 'lock-status', html: I.U.wifi + I.U.battery }));
     const box = h('div', { class: 'signin-box' }); lock.append(box);

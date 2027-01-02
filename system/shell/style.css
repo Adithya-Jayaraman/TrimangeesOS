@@ -967,3 +967,7 @@ body.iso-lite .hub-map-svg line.spoke, body.iso-lite .hub-map-svg path.arc { ani
 #lock .signin-box { background: radial-gradient(ellipse at center, rgba(0,0,0,.18), transparent 60%); }
 /* 3.3 quick settings sound output */
 .q-outs:empty{display:none}.q-outs{padding:0 14px 8px}.q-out{width:100%;padding:6px 8px;border-radius:8px;background:var(--card,rgba(255,255,255,.06));color:inherit;border:1px solid var(--line,rgba(127,127,127,.25))}
+/* 3.3.1 cloud of the day */
+.cotd{display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);cursor:pointer;margin:0 0 14px}
+.cotd:hover{background:rgba(255,255,255,.11)}.cotd .ph{width:150px;height:96px;border-radius:10px;overflow:hidden;flex:none}.cotd .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}.cotd b{font-size:18px;display:block;margin:2px 0}
+.cotd.lock{display:inline-flex;margin:14px auto 0;padding:8px 12px 8px 8px;background:rgba(0,0,0,.28);backdrop-filter:blur(8px);cursor:default;text-align:left}.cotd.lock .ph{width:64px;height:42px;border-radius:8px}.cotd.lock b{font-size:14px}

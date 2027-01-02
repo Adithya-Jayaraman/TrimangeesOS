@@ -1,5 +1,9 @@
 # TrimangeesOS Max — release notes
 
+## 3.3.1 — small features
+- **Cloud of the day**: every day a different cloud from Cloud Atlas (with its photo) is at the top of Trimangees Sky and under the clock on the lock screen. Click it in Trimangees Sky to open that cloud in Cloud Atlas.
+- **Fix: lock-screen storm chip** — the storm outlook chip added in 3.0.3 never actually showed up on the lock screen. It does now.
+
 ## 3.3.0 — small features
 - **Word colours kept**: coloured words in a .docx now keep their colour (and size) when TriWrite opens the file, so saving it again doesn't turn them black.
 - **Ask TriAssistant from Start**: type anything in Start search and there's an "Ask TriAssistant" row, which opens TriAssistant with what you typed (sums, units, settings, Gemini).

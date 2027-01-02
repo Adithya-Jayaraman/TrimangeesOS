@@ -46,7 +46,7 @@
     try { const d = window.TriStorm && TriStorm.data; if (d) { const x = TriStorm.hour(TriStorm.nowIndex(d), d); if (x && x.score >= 25) box.append(Tri.h('span', { text: '⚡ ' + x.level })); } } catch {}
     if (box.childNodes.length) clock.append(box);
   };
-  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.id === 'lock') setTimeout(() => chips(n), 50); }).observe(document.body, { childList: true });
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.id === 'lock') setTimeout(() => chips(n), 50); }).observe(document.body, { childList: true, subtree: true });
 })();
 
 // ---- 3.0.4: TriMeet is gone (calls happen in Google Meet, in Chrome): take it off the taskbar and Start
