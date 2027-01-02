@@ -1,5 +1,8 @@
 # TrimangeesOS Max — release notes
 
+## 2.5.1 — no more black boxes
+- Dropdown lists (like display resolution), date and time pickers, colour pickers and hover tooltips could show up as black boxes on the PC and VirtualBox editions. TrimangeesOS now draws all of them itself, in its own style, so they always look right. Keyboard works too: Alt+Down or Space opens, arrows move, Enter picks, Esc closes.
+
 ## 2.5.0 — Windows-style file picker, adapts to any storage
 - Chrome, Windows programs and every other app now use the TrimangeesOS file picker when you upload, open or save a file — Quick access, your own Desktop/Documents/Downloads/Pictures/Music/Videos, back/forward/up, search, sortable columns, new folder and file types, like Windows. Works after this update plus one restart.
 - Windows programs' Desktop, Documents, Downloads, Pictures, Music and Videos folders point to your TrimangeesOS folders.
