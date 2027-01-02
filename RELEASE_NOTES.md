@@ -1,5 +1,17 @@
 # TrimangeesOS Max — release notes
 
+## 2.9.2 — TriGuard antivirus
+- **TriGuard**, a new antivirus app for the PC and VirtualBox editions, built on the free ClamAV scanner. Open it and press **Set up TriGuard** (needs the internet once).
+- **Lite mode by default:** about 60 MB of virus definitions (fingerprints of known viruses) with the newest and most common threats. Full mode (about 230 MB, every known threat) is one click away in TriGuard → Settings.
+- Quick, full, custom (any folder) and USB-drive scans, with a progress bar and a Stop button.
+- Automatic protection: new downloads are checked within seconds, USB drives get a "scan it?" prompt when plugged in, and Windows .exe / .msi programs are checked before they run.
+- Quarantine: threats are scrambled and locked away. Restore, "Restore and allow", or delete them.
+- History of every scan and update. Definitions update every day by themselves when the internet is on (or weekly, or only when you press Update).
+- Right-click any file or folder in Files → **Scan with TriGuard**.
+- New **Settings → Security** page: virus protection, firewall, camera and mic, TriVault, updates, passwords and recovery in one place.
+- The file picker can now choose folders.
+- TriGuard only ever looks at your TrimangeesOS files and at USB drives, never the PC's own drives (C:, D:).
+
 ## 2.9.1 — personal and team projects taken out
 - Removed the apps for personal and team projects, which aren't part of Trimangees as a whole: the RoboHolics dashboard, Parts Inventory, Flight Logs, TriPiCar and Colour Lock Lab.
 - ChatTrimangees no longer creates a team room on a new chat server, and its examples no longer name team projects.

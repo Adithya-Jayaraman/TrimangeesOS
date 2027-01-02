@@ -578,6 +578,7 @@ exports.start = function start(opts) {
   let triPicker = { onLogin() {} }; try { triPicker = require('./picker.js')({ dataRoot }); } catch (e) { console.error('[picker]', e.message); }
   try { Object.assign(routes, require('./v25.js')({ json, dataRoot })); } catch (e) { console.error('[v25]', e.message); }
   try { Object.assign(routes, require('./v29.js')({ json, dataRoot, resolve, routes, deps: { copyRecursive, updRoot, restartSoon, sys } })); } catch (e) { console.error('[v29]', e.message); }
+  try { Object.assign(routes, require('./v292.js')({ json, dataRoot, resolve, routes })); } catch (e) { console.error('[v292]', e.message); }
   let linuxTerm = null; try { linuxTerm = require('./term.js')({ json, resolve }); Object.assign(routes, linuxTerm.routes); } catch (e) { console.error('[term]', e.message); }
 
   const server = http.createServer(async (req, res) => {

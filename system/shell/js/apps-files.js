@@ -186,6 +186,7 @@
           window.TriFiles ? { label: 'Tags', icon: I.U.flag, sub: TriFiles.tagItems(sel.has(p) ? [...sel] : [p], () => render()) } : null,
           !it.dir && window.TriFiles ? { label: 'Version history', icon: I.U.clockU || I.U.restart, run: () => TriFiles.versions(p, win.body, changed) } : null,
           !it.dir && window.TriPrint ? { label: 'Print', icon: I.U.doc, key: 'Ctrl+P', run: () => TriPrint.file(p) } : null,
+          window.TriGuard ? { label: 'Scan with TriGuard', icon: I.U.shield, run: () => TriGuard.scanPaths(sel.has(p) ? [...sel] : [p]) } : null,
           '-', { label: 'Properties', icon: I.U.info, run: () => props(it, p) }]);
       }
       async function props(it, p) {

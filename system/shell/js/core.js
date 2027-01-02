@@ -160,25 +160,25 @@
       const nameIn = h('input', { class: 'input', style: { flex: '1' }, value: name });
       const places = ['Desktop', 'Documents', 'Downloads', 'Pictures', 'Music', 'Videos'].map(f => h('div', { class: 'navi', html: Icons.U[{ Desktop: 'desktop', Documents: 'doc', Downloads: 'dl', Pictures: 'pics', Music: 'music', Videos: 'videos' }[f]] + f, onclick: () => go(`/Users/${Settings.user}/${f}`) }));
       async function go(p) {
-        cwd = p; pathEl.textContent = 'TRIMANGEES' + p; list.innerHTML = '';
+        cwd = p; picked = null; pathEl.textContent = 'TRIMANGEES' + p; list.innerHTML = '';
         let items = []; try { items = await API.list(p); } catch {}
         items = items.filter(i => !i.name.startsWith('.')).sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name));
         if (p !== '/') list.append(h('div', { class: 'sitem', html: Icons.U.up + '<b>..</b>', ondblclick: () => go(parentPath(p)), onclick: () => go(parentPath(p)) }));
         for (const it of items) {
-          if (!it.dir && filter && !filter.includes(ext(it.name))) continue;
+          if (!it.dir && ((filter && !filter.includes(ext(it.name))) || mode === 'folder')) continue;
           const row = h('div', { class: 'sitem', html: Icons.fileIcon(it.name, it.dir) + `<div><b>${esc(it.name)}</b><small>${it.dir ? 'Folder' : fmtSize(it.size)}</small></div>` });
-          row.onclick = () => { $$('.sitem', list).forEach(x => x.classList.remove('kb')); row.classList.add('kb'); if (!it.dir) { nameIn.value = it.name; picked = joinPath(p, it.name); } };
+          row.onclick = () => { $$('.sitem', list).forEach(x => x.classList.remove('kb')); row.classList.add('kb'); if (!it.dir) { nameIn.value = it.name; picked = joinPath(p, it.name); } else if (mode === 'folder') picked = joinPath(p, it.name); };
           row.ondblclick = () => it.dir ? go(joinPath(p, it.name)) : finish();
           list.append(row);
         }
       }
       go = serial(go);
-      const finish = () => { const n = nameIn.value.trim(); if (!n) return; back.remove(); res(joinPath(cwd, n)); };
+      const finish = () => { if (mode === 'folder') { back.remove(); return res(picked || cwd); } const n = nameIn.value.trim(); if (!n) return; back.remove(); res(joinPath(cwd, n)); };
       const d = h('div', { class: 'dialog', style: { width: 'min(720px,94%)' } },
-        h('div', { class: 'dbody' }, h('h3', { text: title || (mode === 'save' ? 'Save as' : 'Open') }),
+        h('div', { class: 'dbody' }, h('h3', { text: title || (mode === 'save' ? 'Save as' : mode === 'folder' ? 'Choose a folder' : 'Open') }),
           h('div', { style: { display: 'flex', gap: '12px' } }, h('div', { style: { width: '170px' } }, places), h('div', { style: { flex: '1', minWidth: '0' } }, pathEl, list))),
-        h('div', { class: 'dfoot', style: { alignItems: 'center' } }, h('span', { class: 'small', text: 'File name' }), nameIn,
-          h('button', { class: 'btn primary', style: { flex: 'none' }, text: mode === 'save' ? 'Save' : 'Open', onclick: finish }),
+        h('div', { class: 'dfoot', style: { alignItems: 'center' } }, mode === 'folder' ? h('span', { class: 'small muted', style: { flex: '1' }, text: 'Open a folder, or click one, then press Choose' }) : [h('span', { class: 'small', text: 'File name' }), nameIn],
+          h('button', { class: 'btn primary', style: { flex: 'none' }, text: mode === 'save' ? 'Save' : mode === 'folder' ? 'Choose' : 'Open', onclick: finish }),
           h('button', { class: 'btn', style: { flex: 'none' }, text: 'Cancel', onclick: () => { back.remove(); res(null); } })));
       nameIn.addEventListener('keydown', e => e.key === 'Enter' && finish());
       back.append(d); (host || document.body).append(back); go(cwd);

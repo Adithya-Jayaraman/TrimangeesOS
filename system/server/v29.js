@@ -37,6 +37,8 @@ module.exports = function ({ json, dataRoot, resolve, routes, deps }) {
     p.on('error', e => { say(e.message); res(127); });
   });
 
+  global.__triV29 = { job, jobs, stream, run, has, ISO };   // shared with later parts (TriGuard)
+
   // ------------------------------------------------------------------ PC extras (installed once, in the background)
   const EXTRAS = 'bluez cups cups-client cups-filters cups-ipp-utils avahi-daemon ipp-usb v4l-utils xinput libinput-tools ufw rsync zip dosfstools lm-sensors smartmontools xprintidle';
   const extrasState = () => ({ bluetooth: has('bluetoothctl'), printers: has('lpstat'), gestures: has('libinput'), firewall: has('ufw'), installer: has('mkfs.vfat') && has('rsync'), camera: has('v4l2-ctl'), sensors: has('sensors') });
