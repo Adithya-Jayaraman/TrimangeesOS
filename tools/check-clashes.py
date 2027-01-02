@@ -32,7 +32,7 @@ for f in files:
         for m in re.finditer(r"^\s*\[\s*'([\w-]+)',\s*'[^']+',\s*I\.U\.", s, re.M): pages[m.group(1)].append(name)
 for b in BUILTIN: pages[b].append('apps-system.js')
 # deliberate replacements, checked by hand (every caller uses the newer one)
-KNOWN = {'set:TriShare': '1.10 share sheet replaces 1.5 (callers pass one object)', 'app:terminal': 'real Linux terminal replaces the old one (old one is TriShell)', 'app:snip': '2.6.5 Snipping Tool replaces the 1.x Snip'}
+KNOWN = {'set:TriShare': '1.10 share sheet replaces 1.5 (callers pass one object)'}
 problems = []
 for k, fs in sets.items():
     if len(set(fs)) > 1 and 'set:' + k not in KNOWN: problems.append(f'window.{k} is set in {", ".join(sorted(set(fs)))} — the later one replaces the earlier one. Use Object.assign(window.{k} || {{}}, ...) or a new name.')

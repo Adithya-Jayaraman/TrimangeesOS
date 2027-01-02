@@ -301,27 +301,5 @@
     }
   });
 
-  // ============================ SNIP (screenshot of the desktop) ============================
-  Apps.register('snip', {
-    name: 'Snip', keywords: 'screenshot snip capture screen', icon: () => I.A.snip(), width: 520, height: 300,
-    launch(win) {
-      const m = h('div', { style: { flex: 1, padding: '24px', display: 'flex', flexDirection: 'column', gap: '14px' } },
-        h('div', { style: { fontSize: '18px', fontWeight: 600 }, text: 'Snip the screen' }),
-        h('div', { class: 'muted', text: isElectron ? 'Captures the whole TrimangeesOS Max screen and saves it to Pictures › Screenshots on your pendrive.' : 'Screen capture works inside the VirtualBox VM. In the web preview, use your computer\'s own screenshot key.' }),
-        h('button', { class: 'btn primary', style: { alignSelf: 'flex-start' }, html: I.U.snapL + 'New snip (whole screen)', disabled: !isElectron, onclick: async () => {
-          win.el.style.visibility = 'hidden'; await new Promise(r => setTimeout(r, 300));
-          try {
-            const r = await fetch('http://127.0.0.1:7778/snip', { method: 'POST' });
-            if (!r.ok) throw new Error('Capture failed');
-            const blob = await r.blob(); const d = new Date();
-            const name = `Screenshot ${d.toISOString().slice(0, 10)} ${d.toTimeString().slice(0, 8).replace(/:/g, '.')}.png`;
-            const dir = `/Users/${me()}/Pictures/Screenshots`; if (!(await API.exists(dir))) await API.mkdir(dir);
-            await API.write(dir + '/' + name, blob); Bus.emit('fs:changed', dir); Tri.sound('notify');
-            Notify.push({ app: 'Snip', icon: I.A.snip(), title: 'Screenshot saved', body: 'Pictures › Screenshots', actions: [{ label: 'Open', primary: true, run: () => Apps.open('photos', { path: dir + '/' + name }) }] });
-          } catch (e) { Notify.push({ title: 'Snip', body: e.message }); }
-          win.el.style.visibility = '';
-        } }));
-      win.body.append(m);
-    }
-  });
+  // (the 1.x Snip was replaced by the Snipping Tool in apps-v265.js — removed in 3.2.9)
 })();

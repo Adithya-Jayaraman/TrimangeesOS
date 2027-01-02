@@ -129,6 +129,8 @@
   }
   function close() { if (back) back.remove(); back = null; }
   window.TriAssistant = { open, close };
+  // a window opening or coming to the front (from the taskbar, a notice or a command) closes the box, so it never sits on top by mistake
+  Bus.on('wins', () => { if (back && !back.contains(document.activeElement)) close(); });
   addEventListener('keydown', e => { if (!me() || document.getElementById('lock')) return; if (e.altKey && !e.ctrlKey && (e.code === 'Space' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); back ? close() : open(); } }, true);
   Apps.register('assistant', { name: 'TriAssistant', keywords: 'assistant ask gemini ai search help do', icon: () => (window.TriTileIcon || ((a, b, g) => g))('#6366f1', '#1e1b4b', '✨'), width: 400, height: 300, launch(win) { WM.close(win); open(); } });
 

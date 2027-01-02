@@ -224,46 +224,7 @@
     }
   });
 
-  // ============================ TRITERMINAL ============================
-  Apps.register('terminal', {
-    name: 'TriTerminal', keywords: 'terminal console command bash shell cmd', icon: () => I.A.terminal(), width: 860, height: 520, contentBg: false,
-    launch(win, args) {
-      win.body.style.background = '#0c0f17';
-      let cwd = args.cwd ? null : null; const hist = []; let hi = 0;
-      const out = h('div', { style: { flex: 1, overflowY: 'auto', padding: '12px 16px', font: '13px/1.5 "Cascadia Code","JetBrains Mono",Consolas,monospace', color: '#d7dcea', whiteSpace: 'pre-wrap', wordBreak: 'break-all', userSelect: 'text' } });
-      const promptEl = h('span', { style: { color: '#5cf2a8' } });
-      const inp = h('input', { spellcheck: false, style: { flex: 1, background: 'transparent', border: 0, outline: 'none', color: '#fff', font: 'inherit' } });
-      const line = h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, promptEl, inp);
-      out.append(line); win.body.append(out);
-      const rootLabel = Shell.status.drive.root || '';
-      const realStart = API.demo ? (args.cwd || '/') : (args.cwd ? (rootLabel + args.cwd) : rootLabel);
-      cwd = realStart;
-      const short = p => { if (API.demo) return p; return p.startsWith(rootLabel) ? 'TRIMANGEES' + (p.slice(rootLabel.length) || '/') : p; };
-      const setPrompt = () => promptEl.innerHTML = `<span style="color:#ff9b5c">tri@trimangees</span>:<span style="color:#6ab8ff">${esc(short(cwd))}</span>$`;
-      const print = (t, color) => { const s = h('span', { text: t }); if (color) s.style.color = color; out.insertBefore(s, line); out.scrollTop = out.scrollHeight; };
-      print(`TrimangeesOS Max TriTerminal — ${API.demo ? 'demo mode (type help)' : 'bash on Linux. Your pendrive is the starting folder.'}\nTip: "cls" or "clear" clears the screen. Programs that need a full-screen terminal (nano, top) aren't supported here.\n\n`, '#8a93ab');
-      setPrompt();
-      async function runCmd(c) {
-        print(promptEl.textContent + ' ' + c + '\n', '#fff');
-        if (!c.trim()) return;
-        hist.push(c); hi = hist.length;
-        if (c.trim() === 'clear' || c.trim() === 'cls') { while (out.firstChild !== line) out.firstChild.remove(); return; }
-        if (c.trim() === 'exit') return WM.close(win);
-        inp.disabled = true; line.style.opacity = .5;
-        try { const r = await API.term(c, cwd); if (r.out) print(r.out.replace(/\x1b\[[0-9;]*m/g, ''), r.code ? '#ff8a8a' : null); cwd = r.cwd || cwd; }
-        catch (e) { print(e.message + '\n', '#ff8a8a'); }
-        inp.disabled = false; line.style.opacity = 1; setPrompt(); inp.focus(); Bus.emit('fs:changed');
-      }
-      inp.addEventListener('keydown', e => {
-        if (e.key === 'Enter') { const c = inp.value; inp.value = ''; runCmd(c); }
-        if (e.key === 'ArrowUp') { e.preventDefault(); if (hi > 0) inp.value = hist[--hi]; }
-        if (e.key === 'ArrowDown') { e.preventDefault(); if (hi < hist.length - 1) inp.value = hist[++hi]; else { hi = hist.length; inp.value = ''; } }
-        if (e.ctrlKey && e.key === 'l') { e.preventDefault(); runCmd('clear'); }
-      });
-      out.addEventListener('mouseup', () => { if (!getSelection().toString()) inp.focus(); });
-      setTimeout(() => inp.focus(), 100);
-    }
-  });
+  // (the 1.x TriTerminal was replaced by the real Linux terminal in apps-terminal.js — removed in 3.2.9)
 
   // ============================ TASK MANAGER ============================
   Apps.register('taskmgr', {

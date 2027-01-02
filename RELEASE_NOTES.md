@@ -1,5 +1,12 @@
 # TrimangeesOS Max — release notes
 
+## 3.2.9 — the big sweep
+A check of the whole OS, like the one before 3.0, plus clean-up:
+- **Every app and Settings page** opened in dark and light, normal and maximised, checked for things sticking out of windows, cut-off buttons and stray scrollbars, and looked over in screenshots — nothing wrong found apart from the fix below.
+- **TriAssistant** now closes by itself when a window opens or comes to the front, so it can't stay on top of other apps by mistake.
+- **Old code removed**: the 1.x TriTerminal and 1.x Snip, which had been replaced long ago by the real Linux terminal and the Snipping Tool (they were still loaded, just never used). The pre-release check no longer needs to allow for them.
+- Tested again: all 78 apps and 36 Settings pages open without errors, and the clash check finds nothing.
+
 ## 3.2.0 — charts and clearer Settings
 - **TriGrid charts**: click a cell in a column of numbers → ⋯ → **Chart this column…** → bars, line or pie, with the names from column A (total rows are left out). **Save as picture** puts a PNG next to the spreadsheet.
 - **Settings group pages** now say what each page is for ("Speakers, headphones, microphone and app volume", "Check and repair system files" …).
