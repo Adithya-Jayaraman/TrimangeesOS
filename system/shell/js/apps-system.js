@@ -70,7 +70,14 @@
       win.onargs = a => a.page && show(a.page);
       function groupPage(g) {
         title(g[1]); main.append(h('div', { class: 'muted', style: { margin: '-6px 0 16px' }, text: g[3] }));
-        for (const id of g[4]) { const p = byId[id]; main.append(row(p[2], p[1], '', h('span', { class: 'muted', html: I.U.chevR || '›' }), () => show(id))); }
+        const DESC = { system: 'Device, screen, sound and notifications at a glance', display: 'Resolution, scaling and the mouse pointer', sound: 'Speakers, headphones, microphone and app volume', power: 'Battery saver, lid, sleep and screen off', batteryhealth: 'How worn the battery is', speed: 'Efficiency mode and animations', schedules: 'Night light and Do Not Disturb times', about: 'Version and this PC',
+          personal: 'Wallpaper, dark or light, transparency', themes: 'Colour, icon, sound and font packs', looks20: 'Accent colour and live wallpapers', look: 'Night light and the screen saver', soft: 'A gentle look for late nights', lockscreen: 'What the lock screen shows', lockwidgets: 'Cards on the lock screen', taskbarapps: 'Which apps sit on the taskbar',
+          apps: 'Installed apps and uninstalling', appmanage: 'Updates and camera / microphone / location', assistant: 'Alt+Space and your Gemini key', defaultapps: 'Which app opens which file', native: 'Chrome and Windows programs', moreopts: 'Switches for smaller features',
+          accounts: 'PIN, lock, sign out and other people', family: 'Focus sessions and family rules', time: 'Clock format and your city', network: 'Connection details', wifi: 'Wi-Fi networks', devices: 'Bluetooth, printers, camera, keyboard, touchpad', cloud: 'Sync your Cloud folder between PCs',
+          storage: 'Space on the pendrive and your folders', storagesense: 'Free up space', recycle: 'When the Recycle Bin empties itself', autobackup: 'Automatic backups to a USB drive', security: 'TriGuard and everything that keeps you safe', privacy: 'Camera, microphone and firewall',
+          access: 'Bigger text, contrast, read aloud', seekeys: 'Magnifiers and the on-screen keyboard', stormalerts: 'Thunder, rain and gust alerts', skyhealth: 'Air quality, UV and golden hour', ecosystem: 'TriHub, points and badges',
+          update: 'Check for and install updates', history: 'What changed in each version', backup: 'Restore points made before updates', recovery: 'Safe start and recovery options', repair: 'Check and repair system files' };
+        for (const id of g[4]) { const p = byId[id]; main.append(row(p[2], p[1], DESC[id] || '', h('span', { class: 'muted', html: I.U.chevR || '›' }), () => show(id))); }
       }
       function show(id, highlight) {
         page = id; const g = groupOf(id);

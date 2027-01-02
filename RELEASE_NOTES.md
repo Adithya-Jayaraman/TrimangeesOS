@@ -1,5 +1,9 @@
 # TrimangeesOS Max — release notes
 
+## 3.2.0 — charts and clearer Settings
+- **TriGrid charts**: click a cell in a column of numbers → ⋯ → **Chart this column…** → bars, line or pie, with the names from column A (total rows are left out). **Save as picture** puts a PNG next to the spreadsheet.
+- **Settings group pages** now say what each page is for ("Speakers, headphones, microphone and app volume", "Check and repair system files" …).
+
 ## 3.1.0 — clouds everywhere
 - **Cloud Atlas → Photo quiz**: 10 photos from your cloud chart; pick which cloud it is, see what it is after each answer, and beat your best score.
 - **Trimangeepedia → Clouds** now has all 39 clouds from the Cloud Atlas with their photos, and its Clouds quiz asks "Which cloud is this?" with a photo. (Update it from the notice, or Settings → Apps → App updates & permissions.)
