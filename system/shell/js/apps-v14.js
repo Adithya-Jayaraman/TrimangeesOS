@@ -151,7 +151,7 @@
     else if (e.ctrlKey && e.altKey && (e.key === 'M' || e.key === 'm')) { e.preventDefault(); magnifier(); }
     else if (e.ctrlKey && (e.key === '=' || e.key === '+') && e.altKey) { e.preventDefault(); Settings.set('uiScale', Math.min(175, S('uiScale') + 10)); }
     else if (e.ctrlKey && e.key === '-' && e.altKey) { e.preventDefault(); Settings.set('uiScale', Math.max(80, S('uiScale') - 10)); }
-    else if (e.ctrlKey && e.key === '/') { e.preventDefault(); shortcuts(); }
+    else if (e.ctrlKey && e.key === '/' && !(e.target && (e.target.isContentEditable || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)))) { e.preventDefault(); shortcuts(); }   // in a text box, Ctrl+/ belongs to the app (e.g. comment a line)
   }, true);
   function shortcuts() {
     const K = [['Ctrl+Shift+Space', 'Open Start'], ['Ctrl+Shift+V', 'Clipboard history'], ['Ctrl+Shift+R', 'Read the selected text aloud'], ['Ctrl+Alt+M', 'Magnifier on/off'], ['Ctrl+Alt+ + / −', 'Make everything bigger / smaller'], ['F11', 'Full screen on/off (Windows app)'], ['Alt+Tab', 'Switch windows'], ['Ctrl+N (Files)', 'Create a new file'], ['Alt+P (Files)', 'Preview pane'], ['Ctrl+S', 'Save (in most apps)'], ['Ctrl+/', 'This list']];

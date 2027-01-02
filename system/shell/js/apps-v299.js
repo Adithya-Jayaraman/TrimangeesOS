@@ -450,6 +450,19 @@
   }]);
   addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && Settings.get('oskAuto') && editable(e.target) && !osk) setTimeout(() => toggleOsk(true), 50); }, true);
 
+  // ==================================================================== 8b. More options: switches for things that had no off switch
+  (window.TriSettingsPages = window.TriSettingsPages || []).push(['moreopts', 'More options', I.U.settings || I.U.info || '', async ({ main, title, sub, row, toggle }) => {
+    title('More options');
+    const T = (key, name, desc) => main.append(row('', name, desc, toggle(Settings.get(key) !== false, v => Settings.set(key, v))));
+    sub('Windows'); T('snapAssist', 'Snap assist', 'After you snap a window to one side, suggest other windows for the rest of the screen');
+    sub('Files'); T('filesRestoreTabs', 'Reopen my Files tabs', 'Files opens with the tabs you had last time');
+    sub('Updates'); T('ghAuto', 'Look for new versions once a day', 'Only tells you when one is on GitHub — it never installs by itself. TriUpdate → Check now always works.');
+    T('extrasAuto', 'Set up PC extras by themselves', 'PC and VirtualBox editions: install the missing system parts (printers, Bluetooth …) in the background');
+    sub('Stories and TriHub'); T('storyAutoRead', 'Keep reading aloud to the next page', 'In stories, reading aloud carries on page after page');
+    T('storyGloss', 'Explain hard words in stories', 'Underlines science words and shows what they mean');
+    T('ecoRecap', 'Evening recap', 'A short TriHub summary of your day after 7 pm');
+  }]);
+
   // ==================================================================== 9. game mode + Game Bar (Ctrl+Alt+G)
   let game = null, bar = null, fps = 0;
   (function fpsLoop() { let n = 0, t0 = performance.now(); const f = t => { n++; if (t - t0 >= 1000) { fps = Math.round(n * 1000 / (t - t0)); n = 0; t0 = t; } requestAnimationFrame(f); }; requestAnimationFrame(f); })();
@@ -497,7 +510,6 @@
     else if (e.ctrlKey && e.altKey && k === 'l') { e.preventDefault(); e.stopPropagation(); toggleLens(); }
     else if (e.ctrlKey && e.altKey && k === 'k') { e.preventDefault(); e.stopPropagation(); toggleOsk(); }
     else if (e.key === 'Escape' && bar) { e.preventDefault(); gameBar(false); }
-    else if (e.ctrlKey && e.shiftKey && e.key === 'Escape') { e.preventDefault(); Apps.open('taskmgr'); }
   }, true);
   // Files' right-click menu asks this for extra entries (see apps-files.js)
   window.TriFilesExtra = (window.TriFilesExtra || []).concat([(p, it, sel) => {

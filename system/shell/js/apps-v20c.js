@@ -124,9 +124,18 @@
     ['1.3.0', 'Explorer and mail', ['Boot animation, TriMail, TrimangeesStore, a better File Explorer']],
     ['1.0.0', 'Hello, world', ['The first TrimangeesOS Max: desktop, windows, taskbar, Start, and the built-in apps']]
   ];
-  (window.TriSettingsPages = window.TriSettingsPages || []).push(['history', 'Update history', I.U.update || I.U.sparkle, ({ main, title }) => {
+  (window.TriSettingsPages = window.TriSettingsPages || []).push(['history', 'Update history', I.U.update || I.U.sparkle, async ({ main, title }) => {
     title('Update history');
-    main.append(h('div', { class: 'muted', style: { marginBottom: '14px' }, text: 'Everything that changed in each TriUpdate. You are on ' + (window.TRI_VERSION || HIST[0][0]) + '.' }));
-    HIST.forEach(([v, name, items], i) => main.append(h('div', { class: 'uh-item' + (i === 0 ? ' cur' : '') }, h('div', { class: 'uh-v' }, h('b', { text: v }), h('small', { text: name })), h('ul', {}, items.map(t => h('li', { text: t }))))));
+    // 2.9.9.1: the release notes ship with every update, so this page is never out of date again
+    const st = await fetch('/api/status', { cache: 'no-store' }).then(r => r.json()).catch(() => ({}));
+    const md = await fetch('/release-notes.md', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '');
+    main.append(h('div', { class: 'muted', style: { marginBottom: '14px' }, text: 'Everything that changed in each TriUpdate. You are on ' + (st.version || window.TRI_VERSION || '?') + '.' }));
+    const esc2 = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    const secs = []; let cur = null;
+    for (const line of md.split('\n')) { const m = /^##\s+([\d.]+)\s*(?:[—-]\s*(.*))?$/.exec(line); if (m) { cur = { v: m[1], name: m[2] || '', items: [] }; secs.push(cur); continue; }
+      if (!cur) continue; const li = /^\s*[-*]\s+(.*)$/.exec(line); if (li) cur.items.push(li[1]); else if (line.trim() && !/^#/.test(line)) cur.items.push(line.trim()); }
+    secs.forEach((x, i) => main.append(h('div', { class: 'uh-item' + (x.v === st.version || (!st.version && i === 0) ? ' cur' : '') }, h('div', { class: 'uh-v' }, h('b', { text: x.v }), h('small', { text: x.name })), h('ul', {}, x.items.map(t => h('li', { html: esc2(t) }))))));
+    if (secs.length) main.append(h('div', { class: 'subt', style: { margin: '20px 0 8px' }, text: 'Earlier versions' }));
+    HIST.forEach(([v, name, items]) => main.append(h('div', { class: 'uh-item' }, h('div', { class: 'uh-v' }, h('b', { text: v }), h('small', { text: name })), h('ul', {}, items.map(t => h('li', { text: t }))))));
   }]);
 })();

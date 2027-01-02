@@ -401,7 +401,7 @@ exports.start = function start(opts) {
       const root = dataRoot(); if (!root) return [];
       const dirs = [path.join(root, 'Updates'), ...ACCOUNTS.map(a => path.join(root, 'Users', a.name, 'Downloads')), ...ACCOUNTS.map(a => path.join(root, 'Users', a.name, 'Desktop'))];
       const out = [];
-      for (const d of dirs) { let ents = []; try { ents = await fsp.readdir(d); } catch {} for (const n of ents) if (/\.triupdate$/i.test(n)) { const m = /(\d+\.\d+\.\d+)/.exec(n); out.push({ name: n, version: m ? m[1] : null, path: '/' + path.relative(root, path.join(d, n)).split(path.sep).join('/') }); } }
+      for (const d of dirs) { let ents = []; try { ents = await fsp.readdir(d); } catch {} for (const n of ents) if (/\.triupdate$/i.test(n)) { const m = /(\d+(?:\.\d+){2,3})/.exec(n); out.push({ name: n, version: m ? m[1] : null, path: '/' + path.relative(root, path.join(d, n)).split(path.sep).join('/') }); } }
       return out;
     },
     'GET /api/fs/search': async (req, u) => {

@@ -1,5 +1,19 @@
 # TrimangeesOS Max — release notes
 
+## 2.9.9.1 — the sweep before 3.0
+A check of the whole OS before 3.0: every app and Settings page opened in dark and light, normal and maximised, looked at, and tested for things sticking out of windows, cut-off buttons and stray scrollbars; every keyboard shortcut and setting checked for clashes; speed and memory measured.
+- **Restore points were hidden.** The 2.9.6 Backup page used the same name inside Settings as Restore points, so clicking Restore points opened Backup. Both open properly now, and the pre-release check now catches two Settings pages with the same name.
+- **Update history** (Settings) was stuck at 2.0.0. It now shows the real release notes for every version, and stays up to date by itself because the notes come with each update.
+- **Ctrl+/** in a text box (for example commenting a line in TriCode) no longer also opens the shortcuts list.
+- **New Settings → More options** page: switches for things that had no off switch — Snap assist, reopening Files tabs, the daily "new version on GitHub" notice (it only tells you, never installs), setting up PC extras by themselves, reading stories aloud page after page, hard-word explanations in stories, and the evening TriHub recap.
+- **ChatTrimangees** no longer sits on "Loading…": it says to pick a chat, or that the chat server can't be reached and messages will wait.
+- **TriMaps** says "The map needs the internet" instead of showing an empty grey map when offline.
+- The unfinished **RoboDash** placeholder ("IN PROGRESS") is removed.
+- The Task Manager shortcut was set up twice; now once.
+- Measured: the desktop is ready about 0.6 s after the page loads, the background timers use about 0.1% of one core when idle, and opening and closing every app twice left no growing memory or leftover windows.
+
+Still not checked here (please try on the Nitro 5): real USB sticks, scanner, battery, gamepad, Wi-Fi, Bluetooth, printers and sleep.
+
 ## 2.9.9 — your apps, system tools, final 2.x polish
 **Your apps, in the Store (not pre-installed).** TrimangeesStore → Trimangees collection now has an **Install** button for eight of them. They come inside the update, so installing needs no internet, and each saves its own data in your account:
 - **TriNote** — notebooks › sections › pages; click anywhere to type, draw and highlight, paste pictures, to-do boxes, lined/grid paper, search.

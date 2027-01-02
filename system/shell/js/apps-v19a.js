@@ -141,16 +141,7 @@
     win.body.append(p);
   }
 
-  // ---------------- #9 RoboDash (in progress) ----------------
-  Apps.register('robodash', {
-    name: 'RoboDash', keywords: 'robot robodash weather station esp32 raspberry pi sensors dashboard', width: 760, height: 520,
-    icon: () => `<svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="7" fill="#2b3350"/><rect x="11" y="16" width="26" height="14" rx="4" fill="#5cf2a8" opacity=".9"/><circle cx="18" cy="23" r="3" fill="#2b3350"/><circle cx="30" cy="23" r="3" fill="#2b3350"/><rect x="21" y="4" width="6" height="7" rx="2" fill="#ffb36b"/><rect x="2" y="20" width="5" height="10" rx="2" fill="#7b88b8"/><rect x="41" y="20" width="5" height="10" rx="2" fill="#7b88b8"/></svg>`,
-    launch(win) {
-      win.body.append(h('div', { class: 'rd-wrap' }, h('div', { class: 'rd-gear', text: '⚙️' }), h('div', { class: 'rd-title', text: 'IN PROGRESS' }),
-        h('div', { class: 'rd-sub', text: 'RoboDash is being built. Soon it will connect to your weather station and show its live readings here.' }),
-        h('div', { class: 'rd-bar' }, h('i'))));
-    }
-  });
+  // (2.9.9.1: the unfinished RoboDash placeholder was removed)
 
   // ---------------- #17 Quick Notes ----------------
   const QN_DIR = () => `/Users/${me()}/Documents/Quick Notes`;

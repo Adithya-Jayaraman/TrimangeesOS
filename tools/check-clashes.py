@@ -22,6 +22,15 @@ for f in files:
         v = m.group(2).strip()
         kind = 'object' if v.startswith('{') else 'list' if v.startswith('[') else 'bool' if re.match(r'^(!|true|false|\w+\s*===|v\b|on\b)', v) else None
         if kind: kinds[m.group(1)].add((kind, name))
+# 4. two Settings pages with the same id (the later one hides the earlier one)
+pages = collections.defaultdict(list)
+BUILTIN = ['system', 'personal', 'apps', 'accounts', 'time', 'network', 'storage', 'update', 'about']
+for f in files:
+    s = open(f, encoding='utf8').read(); name = os.path.basename(f)
+    for m in re.finditer(r"TriSettingsPages(?:\s*=\s*window\.TriSettingsPages\s*\|\|\s*\[\])?\)?\.push\(\[\s*'([\w-]+)'", s): pages[m.group(1)].append(name)
+    if name == 'apps-v14.js' or name == 'apps-v110.js':
+        for m in re.finditer(r"^\s*\[\s*'([\w-]+)',\s*'[^']+',\s*I\.U\.", s, re.M): pages[m.group(1)].append(name)
+for b in BUILTIN: pages[b].append('apps-system.js')
 # deliberate replacements, checked by hand (every caller uses the newer one)
 KNOWN = {'set:TriShare': '1.10 share sheet replaces 1.5 (callers pass one object)', 'app:terminal': 'real Linux terminal replaces the old one (old one is TriShell)', 'app:snip': '2.6.5 Snipping Tool replaces the 1.x Snip'}
 problems = []
@@ -33,6 +42,8 @@ for k, rs in regs.items():
 for k, ks in kinds.items():
     t = {x[0] for x in ks}
     if len(t) > 1 and not (t <= {'bool'}): problems.append(f"Settings '{k}' holds different kinds of value: " + ', '.join(f'{a} in {b}' for a, b in sorted(ks)))
+for k, fs in pages.items():
+    if len(fs) > 1: problems.append(f"Settings page id '{k}' is used in {', '.join(fs)} — only one of them can be opened.")
 for p in problems: print('⚠ ' + p)
 print(f'checked {len(files)} files: {len(problems)} thing(s) to look at')
 sys.exit(1 if problems else 0)

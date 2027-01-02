@@ -24,8 +24,8 @@ def main():
     version = sys.argv[1].lstrip("v")
     notes = sys.argv[2] if len(sys.argv) > 2 else ""
     parts = version.split(".")
-    if len(parts) != 3 or not all(p.isdigit() for p in parts):
-        sys.exit("Version must look like 1.0.1")
+    if len(parts) not in (3, 4) or not all(p.isdigit() for p in parts):
+        sys.exit("Version must look like 1.0.1 (or 1.0.1.1 for a quick fix)")
 
     # keep version.json in the source in step with the package
     vfile = SYSTEM / "version.json"

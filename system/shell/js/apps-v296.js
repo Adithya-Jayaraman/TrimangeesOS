@@ -70,7 +70,7 @@
   let protDlg = null;
   Bus.on('shellev', async ev => {
     if (!ev) return;
-    if (ev.type === 'triguard-protect' && ev.unknown) { Tri.sound && Tri.sound('error'); Notify.push({ app: 'TriGuard', title: '⚠ Lots of files changed in your protected folders', body: `${ev.files} files changed in a few seconds, but TriGuard could not tell which program did it. If you did not expect this, shut down the PC and restore from your backup.`, timeout: 30000, actions: [{ label: 'Open Backup', run: () => Apps.open('settings', { page: 'backup' }) }] }); return; }
+    if (ev.type === 'triguard-protect' && ev.unknown) { Tri.sound && Tri.sound('error'); Notify.push({ app: 'TriGuard', title: '⚠ Lots of files changed in your protected folders', body: `${ev.files} files changed in a few seconds, but TriGuard could not tell which program did it. If you did not expect this, shut down the PC and restore from your backup.`, timeout: 30000, actions: [{ label: 'Open Backup', run: () => Apps.open('settings', { page: 'autobackup' }) }] }); return; }
     if (ev.type === 'triguard-protect' && !protDlg) {
       Tri.sound && Tri.sound('error');
       const progs = ev.progs || [];
@@ -81,13 +81,13 @@
       protDlg = dialog({ title: '⛔ TriGuard stopped a program', body, buttons: [{ label: 'Let it continue this time', value: 'resume' }, { label: "It's fine — allow it", value: 'allow' }, { label: 'Stop it', value: 'stop', primary: true }] });
       const a = await protDlg; protDlg = null;
       await api('/api/v296/protect', { action: a || 'stop' });
-      Notify.push({ app: 'TriGuard', title: a === 'stop' || !a ? 'The program was stopped' : a === 'allow' ? 'Allowed' : 'It can continue', body: a === 'stop' || !a ? 'Check your files in Files. Version history and Settings → Backup can bring changed files back.' : '', actions: a === 'stop' || !a ? [{ label: 'Open Backup', run: () => Apps.open('settings', { page: 'backup' }) }] : [] });
+      Notify.push({ app: 'TriGuard', title: a === 'stop' || !a ? 'The program was stopped' : a === 'allow' ? 'Allowed' : 'It can continue', body: a === 'stop' || !a ? 'Check your files in Files. Version history and Settings → Backup can bring changed files back.' : '', actions: a === 'stop' || !a ? [{ label: 'Open Backup', run: () => Apps.open('settings', { page: 'autobackup' }) }] : [] });
     }
     if (ev.type === 'triguard-backup') Notify.push({ app: 'Backup', icon: ti('#0ea5e9', '#0c4a6e', '💾'), title: ev.ok ? 'Backed up to ' + ev.drive : 'The backup did not finish', body: ev.ok ? 'Only what changed was copied.' : 'Open Settings → Backup to see why.', timeout: 8000 });
   });
 
   // ============================================================ Settings → Backup
-  (window.TriSettingsPages = window.TriSettingsPages || []).push(['backup', 'Backup', I.U.save || I.U.shield, async ({ main, title, sub, row: srow, toggle, refresh }) => {
+  (window.TriSettingsPages = window.TriSettingsPages || []).push(['autobackup', 'Backup', I.U.save || I.U.shield, async ({ main, title, sub, row: srow, toggle, refresh }) => {
     title('Backup');
     const v = await st(); if (!v.iso) { main.append(h('div', { class: 'muted', text: 'Automatic backups are part of the PC and VirtualBox editions. On Windows, copy the TRIMANGEES folder to another drive to back it up.' })); return; }
     const b = v.backup || {}; const drives = (await api('/api/v29/backup-drives').catch(() => ({}))).drives || [];
@@ -112,7 +112,7 @@
     const frag = document.createDocumentFragment();
     frag.append(tile('🌐', 'Web protection', v.web.on ? (v.web.count ? `On · ${v.web.count.toLocaleString()} sites blocked` : 'On · getting the list') : 'Off', v.web.on ? '' : 'warn', 'Open', () => Apps.open('triguard', { page: 'web' })));
     frag.append(tile('📂', 'Protected folders', v.prot.on ? 'On · ransomware protection' : 'Off', v.prot.on ? '' : 'warn', 'Open', () => Apps.open('triguard', { page: 'protect' })));
-    frag.append(tile('💾', 'Backups', v.backup.on && v.backup.label ? `Automatic · last ${ago(v.backup.last)}` : 'Not set up', v.backup.on && v.backup.label ? (Date.now() - v.backup.last > 10 * 864e5 ? 'warn' : '') : 'warn', 'Set up', () => Apps.open('settings', { page: 'backup' })));
+    frag.append(tile('💾', 'Backups', v.backup.on && v.backup.label ? `Automatic · last ${ago(v.backup.last)}` : 'Not set up', v.backup.on && v.backup.label ? (Date.now() - v.backup.last > 10 * 864e5 ? 'warn' : '') : 'warn', 'Set up', () => Apps.open('settings', { page: 'autobackup' })));
     return frag;
   });
 

@@ -236,6 +236,10 @@
         <aside class="ct-right"></aside>`;
       const $ = s => root.querySelector(s);
       const list = $('.ct-list'), main = $('.ct-main'), right = $('.ct-right');
+      // 2.9.9.1: the middle never stays on "Loading…" — it says what to do, or that the chat server can't be reached
+      const idle = () => { const e = main.querySelector('.ct-empty'); if (!e || main.querySelector('.ct-head') || !/Loading ChatTrimangees|Pick a chat|Can't reach/.test(e.textContent)) return;
+        e.innerHTML = S.gotRooms && Object.keys(S.rooms).length ? '<div><div style="font-size:40px">💬</div><b>Pick a chat on the left</b><div>or press + to start one</div></div>' : S.gotRooms ? '<div><div style="font-size:40px">💬</div><b>No chats yet</b><div>Press + next to Rooms or People to start one</div></div>' : '<div><div style="font-size:40px">📡</div><b>Can\'t reach ChatTrimangees right now</b><div>Check the internet — it keeps trying, and messages you send wait until it\'s back.</div></div>'; };
+      setTimeout(idle, 6000); setTimeout(idle, 15000);
       const stops = [];
       const room = id => S.rooms[id];
       const isAdmin = (r, uid = ME) => !!(r && ((r.admins || {})[uid] || r.createdBy === uid || uid === 'adithya'));
@@ -260,7 +264,7 @@
       function setOnline(on) { if (S.online === on) return; S.online = on; if (on) setTimeout(() => flushQueue(), 500); const b = $('.ct-off'); if (b) b.remove(); if (!on && main.querySelector('.ct-head')) main.insertAdjacentHTML('beforeend', '<div class="ct-off">No connection to ChatTrimangees — reconnecting…</div>'); }
 
       // ---------- live data ----------
-      stops.push(live('rooms', '', t => { S.rooms = t || {}; if (S.active && (!room(S.active) || !(room(S.active).members || {})[ME] || (room(S.active).banned || {})[ME])) S.active = null; if (!S.active) { const vis = visibleRooms(); const f = vis.find(r => r.id === S.want) || vis.sort((a, b) => (b.last?.ts || 0) - (a.last?.ts || 0))[0]; S.want = null; if (f) openRoom(f.id, true); } renderList(); renderHead(); if (root.classList.contains('panel')) renderRight(); notifyFromRooms(); }));
+      stops.push(live('rooms', '', t => { S.rooms = t || {}; S.gotRooms = true; if (S.active && (!room(S.active) || !(room(S.active).members || {})[ME] || (room(S.active).banned || {})[ME])) S.active = null; if (!S.active) { const vis = visibleRooms(); const f = vis.find(r => r.id === S.want) || vis.sort((a, b) => (b.last?.ts || 0) - (a.last?.ts || 0))[0]; S.want = null; if (f) openRoom(f.id, true); } renderList(); renderHead(); if (root.classList.contains('panel')) renderRight(); notifyFromRooms(); }));
       stops.push(live('presence', '', t => { S.presence = t || {}; renderList(); if (root.classList.contains('panel')) renderRight(); }));
       let stopMsgs = null, stopTyping = null;
       ensureSeed();
