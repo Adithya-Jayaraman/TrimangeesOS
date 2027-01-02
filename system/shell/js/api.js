@@ -33,6 +33,8 @@
     async write(path, data) { const r = await fetch('/api/fs/write?path=' + enc(path), { method: 'POST', body: data }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Write failed'); return true; },
     writeJSON(path, obj) { return this.write(path, JSON.stringify(obj, null, 2)); },
     mkdir(path) { return this.post('/api/fs/mkdir', { path }); },
+    // 2.9.9: make a folder only if it isn't there yet (mkdir itself always makes a new "Name (2)" next to an existing one)
+    async ensureDir(path) { if (await this.exists(path).catch(() => false)) return { ok: true, name: path.split('/').pop(), existed: true }; return this.mkdir(path); },
     rename(from, to) { return this.post('/api/fs/rename', { from, to }); },
     move(from, toDir) { return this.post('/api/fs/move', { from, toDir }); },
     copy(from, toDir) { return this.post('/api/fs/copy', { from, toDir }); },
@@ -114,6 +116,7 @@
     async write(p, data) { put(p, data instanceof Blob || typeof data === 'string' ? data : new Blob([data])); return true; },
     writeJSON(p, o) { return this.write(p, JSON.stringify(o, null, 2)); },
     async mkdir(p) { const u = uniq(p); mk(u); return { ok: true, name: base(u) }; },
+    async ensureDir(p) { if (files.has(norm(p))) return { ok: true, name: base(p), existed: true }; return this.mkdir(p); },
     async rename(a, b) { if (files.has(norm(b))) return { ok: false, error: 'An item with that name already exists.' }; moveTree(a, b); return { ok: true }; },
     async move(a, dir) { moveTree(a, uniq(dir + '/' + base(a))); return { ok: true }; },
     async copy(a, dir) { copyTree(a, uniq(dir + '/' + base(a))); return { ok: true }; },

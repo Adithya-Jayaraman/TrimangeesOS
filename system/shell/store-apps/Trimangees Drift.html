@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f97316%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237c2d12%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22url%28%23g%29%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%2233%22%20font-size%3D%2224%22%20text-anchor%3D%22middle%22%3E%F0%9F%8C%8A%3C/text%3E%3C/svg%3E"><title>Trimangees Drift</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root { --bg:#12141c; --side:#1a1d29; --line:#2d3246; --text:#e9eaf2; --muted:#979db3; --acc:#f97316; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; font: 14px/1.45 system-ui, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+#app { display: grid; grid-template-columns: 230px 1fr; height: 100%; }
+#side { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+#side h3 { margin: 0; padding: 14px; font-size: 15px; display: flex; align-items: center; gap: 8px; } #side h3 span { font-size: 20px; }
+#stories { flex: 1; overflow: auto; padding: 0 8px; } .st { padding: 8px 10px; border-radius: 8px; cursor: default; margin-bottom: 2px; } .st:hover { background: #242839; } .st.on { background: #3a2a1d; } .st small { color: var(--muted); display: block; }
+button, select { font: inherit; color: inherit; background: #262a3b; border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px; cursor: default; }
+button:hover { background: #30354a; } button.pri { background: var(--acc); border-color: var(--acc); color: #1a0b00; font-weight: 600; }
+#main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#bar { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+#bar .grow { flex: 1; }
+#edit { flex: 1; overflow: auto; padding: 24px 0 120px; }
+.card { position: relative; width: min(760px, calc(100% - 40px)); margin: 0 auto 14px; background: #1b1e2b; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 12px; }
+.card .kind { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; display: flex; gap: 6px; align-items: center; }
+.card .kind .tools { margin-left: auto; display: flex; gap: 4px; opacity: .6; } .card:hover .kind .tools { opacity: 1; } .card .kind button { padding: 1px 7px; font-size: 12px; }
+.card [contenteditable] { outline: none; min-height: 22px; } .card [contenteditable]:empty:before { content: attr(data-ph); color: #5d6380; }
+.card .h1 { font: 700 30px/1.2 Georgia, serif; } .card .h2 { font: 700 22px/1.3 Georgia, serif; } .card .quote { font: italic 20px/1.5 Georgia, serif; border-left: 4px solid var(--acc); padding-left: 14px; }
+.card .imgs { display: grid; gap: 8px; } .card .imgs img { width: 100%; border-radius: 8px; display: block; object-fit: cover; aspect-ratio: 4/3; } .card .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 22px; text-align: center; color: var(--muted); }
+.card .cap { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.adder { width: min(760px, calc(100% - 40px)); margin: 0 auto 14px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; opacity: .55; } .adder:hover { opacity: 1; }
+.adder button { padding: 3px 10px; font-size: 12.5px; }
+.empty { color: var(--muted); text-align: center; padding: 80px 20px; }
+#play { position: fixed; inset: 0; z-index: 50; overflow-y: auto; scroll-behavior: smooth; display: none; }
+#play .x { position: fixed; top: 14px; right: 16px; z-index: 60; }
+</style></head><body>
+<div id="app">
+  <div id="side"><h3><span>🌊</span> Drift</h3><div style="padding:0 12px 10px"><button class="pri" id="new" style="width:100%">＋ New story</button></div><div id="stories"></div></div>
+  <div id="main">
+    <div id="bar"><span id="name" class="grow" style="font-weight:600"></span>
+      <label>Style <select id="theme"></select></label><label>Motion <select id="motion"><option value="fade">Fade up</option><option value="slide">Slide in</option><option value="zoom">Zoom</option><option value="none">None</option></select></label>
+      <button id="btnPlay" class="pri">▶ Play</button><button id="btnExport" title="Save as one web page you can send anyone">⬇ Save as web page</button><button id="btnDel" title="Delete this story">🗑</button></div>
+    <div id="edit"></div>
+  </div>
+</div>
+<div id="play"></div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<script>
+const Store = (() => {
+  const P = (() => { try { return parent !== window && parent.API && parent.Tri ? parent : null; } catch { return null; } })();
+  const path = k => `/Users/${P.Tri.Settings.user}/.tri/apps/${k}.json`;
+  return { P, async get(k, d) { if (P) try { return await P.API.readJSON(path(k), d); } catch {} try { const v = localStorage.getItem('tri:' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    async set(k, v) { if (P) try { return await P.API.writeJSON(path(k), v); } catch {} try { localStorage.setItem('tri:' + k, JSON.stringify(v)); } catch {} } };
+})();
+const $ = s => document.querySelector(s), el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k === 'text' ? e.textContent = v : k === 'html' ? e.innerHTML = v : k.startsWith('on') ? e[k] = v : e.setAttribute(k, v); kids.flat().forEach(c => c != null && e.append(c)); return e; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// ---------- styles (like Sway's designs) ----------
+const THEMES = {
+  storm: { name: 'Storm', bg: 'linear-gradient(180deg,#0b1020,#1a2240 60%,#2b2350)', text: '#eef1ff', acc: '#f59e0b', head: 'Georgia, serif', body: 'system-ui, sans-serif', card: 'rgba(255,255,255,.06)' },
+  paper: { name: 'Paper', bg: '#f6f1e7', text: '#2b2418', acc: '#b45309', head: 'Georgia, serif', body: 'Georgia, serif', card: '#fffdf7' },
+  sunrise: { name: 'Sunrise', bg: 'linear-gradient(160deg,#ffecd2,#fcb69f)', text: '#3b1d10', acc: '#c2410c', head: "'Trebuchet MS', sans-serif", body: 'system-ui, sans-serif', card: 'rgba(255,255,255,.55)' },
+  ocean: { name: 'Ocean', bg: 'linear-gradient(180deg,#0f2027,#203a43,#2c5364)', text: '#e7fbff', acc: '#38bdf8', head: 'system-ui, sans-serif', body: 'system-ui, sans-serif', card: 'rgba(255,255,255,.07)' },
+  mono: { name: 'Clean', bg: '#ffffff', text: '#111', acc: '#111', head: "'Helvetica Neue', Arial, sans-serif", body: "'Helvetica Neue', Arial, sans-serif", card: '#f4f4f4' },
+  neon: { name: 'Neon', bg: '#07060d', text: '#f2f0ff', acc: '#e879f9', head: "'Courier New', monospace", body: 'system-ui, sans-serif', card: 'rgba(232,121,249,.08)' }
+};
+let stories = [], cur = null, saveT = null;
+const story = () => stories.find(s => s.id === cur);
+function save() { clearTimeout(saveT); saveT = setTimeout(() => Store.set('drift', stories), 400); }
+function drawSide() { $('#stories').innerHTML = ''; for (const s of [...stories].sort((a, b) => b.edited - a.edited)) { const d = el('div', { class: 'st' + (s.id === cur ? ' on' : '') }, el('div', { text: s.title || 'Untitled story' }), el('small', { text: `${s.cards.length} cards · ${new Date(s.edited).toLocaleDateString()}` })); d.onclick = () => { cur = s.id; draw(); }; $('#stories').append(d); } }
+const KINDS = { h1: 'Title', h2: 'Heading', text: 'Text', quote: 'Big quote', img: 'Picture', grid: 'Picture grid', fact: 'Big number' };
+function draw() {
+  drawSide(); const s = story(); const ed = $('#edit'); ed.innerHTML = '';
+  $('#bar').style.visibility = s ? '' : 'hidden';
+  if (!s) { ed.append(el('div', { class: 'empty', html: '🌊<br><br>Drift turns words and pictures into a story people scroll through.<br>Press <b>New story</b> to start.' })); return; }
+  $('#name').textContent = s.title || 'Untitled story'; $('#theme').value = s.theme; $('#motion').value = s.motion;
+  ed.append(adder(0));
+  s.cards.forEach((c, i) => { ed.append(cardEl(c, i), adder(i + 1)); });
+}
+function adder(at) { return el('div', { class: 'adder' }, Object.entries(KINDS).map(([k, l]) => el('button', { text: '＋ ' + l, onclick: () => addCard(k, at) }))); }
+function addCard(kind, at) { const s = story(); const c = { id: uid(), kind, text: '', imgs: [], cap: '' }; s.cards.splice(at, 0, c); touch(); draw(); setTimeout(() => { const e = document.querySelector(`[data-id="${c.id}"] [contenteditable]`); e && e.focus(); if (kind === 'img' || kind === 'grid') pickImages(c); }, 30); }
+function touch() { const s = story(); s.edited = Date.now(); const t = s.cards.find(c => c.kind === 'h1' && c.text); s.title = t ? t.text.slice(0, 80) : s.title; save(); }
+function cardEl(c, i) {
+  const s = story(); const box = el('div', { class: 'card', 'data-id': c.id });
+  const tools = el('div', { class: 'tools' }, el('button', { text: '↑', title: 'Move up', onclick: () => { if (i) { [s.cards[i - 1], s.cards[i]] = [s.cards[i], s.cards[i - 1]]; touch(); draw(); } } }), el('button', { text: '↓', title: 'Move down', onclick: () => { if (i < s.cards.length - 1) { [s.cards[i + 1], s.cards[i]] = [s.cards[i], s.cards[i + 1]]; touch(); draw(); } } }), el('button', { text: '✕', title: 'Remove', onclick: () => { s.cards.splice(i, 1); touch(); draw(); } }));
+  box.append(el('div', { class: 'kind' }, KINDS[c.kind], tools));
+  const editable = (cls, key, ph) => { const e = el('div', { class: cls, contenteditable: 'true', 'data-ph': ph }); e.textContent = c[key] || ''; e.oninput = () => { c[key] = e.innerText; touch(); if (c.kind === 'h1') $('#name').textContent = s.title; }; return e; };
+  if (c.kind === 'h1') box.append(editable('h1', 'text', 'Your story\'s title'), editable('cap', 'cap', 'A line under the title (optional)'));
+  else if (c.kind === 'h2') box.append(editable('h2', 'text', 'Heading'));
+  else if (c.kind === 'text') box.append(editable('', 'text', 'Write here…'));
+  else if (c.kind === 'quote') box.append(editable('quote', 'text', 'A quote or big idea'), editable('cap', 'cap', '— who said it (optional)'));
+  else if (c.kind === 'fact') box.append(editable('h1', 'text', 'e.g. 2 cm'), editable('cap', 'cap', 'What the number means'));
+  else { const imgs = el('div', { class: 'imgs', style: `grid-template-columns:repeat(${c.kind === 'grid' ? Math.min(3, Math.max(1, c.imgs.length)) : 1},1fr)` });
+    if (!c.imgs.length) imgs.append(el('div', { class: 'drop', text: 'Click to add ' + (c.kind === 'grid' ? 'pictures' : 'a picture'), onclick: () => pickImages(c) }));
+    c.imgs.forEach((src, j) => { const im = el('img', { src, title: 'Click to remove' }); im.onclick = () => { if (confirm('Remove this picture?')) { c.imgs.splice(j, 1); touch(); draw(); } }; imgs.append(im); });
+    box.append(imgs, c.imgs.length ? el('button', { text: '＋ More', style: 'margin-top:6px;font-size:12px', onclick: () => pickImages(c) }) : null, editable('cap', 'cap', 'Caption (optional)')); }
+  return box;
+}
+let pickFor = null;
+function pickImages(c) { pickFor = c; $('#file').multiple = c.kind === 'grid'; $('#file').click(); }
+const shrink = f => new Promise(res => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 1600 / Math.max(im.width, im.height)); const cv = document.createElement('canvas'); cv.width = im.width * s; cv.height = im.height * s; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/jpeg', .84)); }; im.src = r.result; }; r.readAsDataURL(f); });
+$('#file').onchange = async e => { if (!pickFor) return; for (const f of e.target.files) { const d = await shrink(f); if (pickFor.kind === 'img') pickFor.imgs = [d]; else pickFor.imgs.push(d); } e.target.value = ''; touch(); draw(); };
+// ---------- playing and exporting: one scrolling page with motion ----------
+function storyHTML(s, standalone) {
+  const T = THEMES[s.theme] || THEMES.storm; const m = s.motion;
+  const block = c => { const cap = c.cap ? `<p class="cap">${esc(c.cap)}</p>` : '';
+    if (c.kind === 'h1') return `<header class="sec hero"><h1>${esc(c.text)}</h1>${cap}</header>`;
+    if (c.kind === 'h2') return `<h2 class="sec">${esc(c.text)}</h2>`;
+    if (c.kind === 'text') return `<div class="sec txt">${esc(c.text).replace(/\n/g, '<br>')}</div>`;
+    if (c.kind === 'quote') return `<blockquote class="sec">${esc(c.text)}${cap}</blockquote>`;
+    if (c.kind === 'fact') return `<div class="sec fact"><b>${esc(c.text)}</b>${cap}</div>`;
+    if (!c.imgs.length) return '';
+    return `<figure class="sec ${c.kind === 'grid' ? 'grid' : ''}" style="--n:${Math.min(3, c.imgs.length)}">${c.imgs.map(i => `<img src="${i}">`).join('')}${c.cap ? `<figcaption>${esc(c.cap)}</figcaption>` : ''}</figure>`; };
+  const css = `body{margin:0;background:${T.bg};background-attachment:fixed;color:${T.text};font:19px/1.7 ${T.body}}main{max-width:760px;margin:0 auto;padding:0 24px 30vh}
+  .hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center}h1{font:700 clamp(38px,7vw,72px)/1.05 ${T.head};margin:0}h2{font:700 34px/1.2 ${T.head};margin:80px 0 10px;color:${T.acc}}
+  .cap{opacity:.75;font-size:16px}.txt{margin:18px 0}blockquote{margin:60px 0;font:italic 30px/1.4 ${T.head};border-left:5px solid ${T.acc};padding:10px 0 10px 24px}
+  .fact{margin:70px 0;text-align:center}.fact b{display:block;font:800 clamp(54px,10vw,110px)/1 ${T.head};color:${T.acc}}figure{margin:46px -40px}figure img{width:100%;border-radius:14px;display:block}
+  figure.grid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px}figure.grid img{aspect-ratio:1;object-fit:cover}figcaption{font-size:15px;opacity:.75;margin-top:8px;padding:0 40px}
+  .sec{transition:opacity .9s ease,transform .9s ease}${m === 'none' ? '' : `.sec.wait{opacity:0;transform:${m === 'fade' ? 'translateY(40px)' : m === 'slide' ? 'translateX(-60px)' : 'scale(.92)'}}`}
+  .made{opacity:.5;font-size:13px;text-align:center;margin-top:60px}`;
+  const js = `const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('wait');io.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.sec').forEach(s=>{s.classList.add('wait');io.observe(s)});`;
+  const body = `<main>${s.cards.map(block).join('\n')}<p class="made">Made with Trimangees Drift</p></main>`;
+  return standalone ? `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(s.title || 'Story')}</title><style>${css}</style></head><body>${body}<script>${js}<\/script></body></html>` : { css, body, js };
+}
+$('#btnPlay').onclick = () => { const s = story(); if (!s) return; const p = $('#play'); const { css, body, js } = storyHTML(s, false);
+  const fr = el('iframe', { style: 'border:0;width:100%;height:100%;position:fixed;inset:0' }); p.innerHTML = ''; p.append(fr, el('button', { class: 'x pri', text: '✕ Close', onclick: () => p.style.display = 'none' })); p.style.display = 'block';
+  fr.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}<script>${js}<\/script></body></html>`; };
+addEventListener('keydown', e => { if (e.key === 'Escape') $('#play').style.display = 'none'; });
+$('#btnExport').onclick = async () => { const s = story(); if (!s) return; const html = storyHTML(s, true); const name = (s.title || 'Story').replace(/[\\/:*?"<>|]/g, '').slice(0, 60) + '.html';
+  if (Store.P) { const p = `/Users/${Store.P.Tri.Settings.user}/Documents/${name}`; await Store.P.API.write(p, html); alert('Saved to Documents › ' + name + '\nOpen it in any browser, or send it to someone.'); }
+  else { const a = el('a', { href: URL.createObjectURL(new Blob([html], { type: 'text/html' })), download: name }); a.click(); } };
+$('#btnDel').onclick = () => { const s = story(); if (s && confirm('Delete "' + (s.title || 'this story') + '"?')) { stories = stories.filter(x => x !== s); cur = stories[0] && stories[0].id; save(); draw(); } };
+$('#theme').innerHTML = Object.entries(THEMES).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join('');
+$('#theme').onchange = e => { story().theme = e.target.value; touch(); }; $('#motion').onchange = e => { story().motion = e.target.value; touch(); };
+$('#new').onclick = () => { const s = { id: uid(), title: 'Untitled story', theme: 'storm', motion: 'fade', edited: Date.now(), cards: [{ id: uid(), kind: 'h1', text: '', cap: '', imgs: [] }, { id: uid(), kind: 'text', text: '', imgs: [] }] }; stories.push(s); cur = s.id; save(); draw(); setTimeout(() => document.querySelector('.h1').focus(), 30); };
+(async () => { stories = await Store.get('drift', null) || [];
+  if (!stories.length) { stories.push({ id: uid(), title: 'The day it hailed', theme: 'storm', motion: 'fade', edited: Date.now(), cards: [
+    { id: uid(), kind: 'h1', text: 'The day it hailed', cap: 'A story made with Drift — edit it, or make your own', imgs: [] },
+    { id: uid(), kind: 'text', text: 'Drift stories are made of cards: titles, text, quotes, big numbers and pictures. Press ▶ Play to see it flow.', imgs: [] },
+    { id: uid(), kind: 'fact', text: '2 cm', cap: 'the size of the biggest hailstones', imgs: [] },
+    { id: uid(), kind: 'quote', text: 'The sky turned green, then the thunder started.', cap: '— my storm log', imgs: [] },
+    { id: uid(), kind: 'h2', text: 'Make your own', imgs: [] }, { id: uid(), kind: 'text', text: 'Use the ＋ buttons between cards to add more. Save as web page makes one file you can send to anyone.', imgs: [] }] }); save(); }
+  cur = stories[0].id; draw(); })();
+</script></body></html>

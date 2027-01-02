@@ -529,7 +529,7 @@
       vt.onended = stop; this.stop = stop;
       rec.onstop = async () => {
         clearInterval(tick); clearInterval(timer); bar.remove(); stream.getTracks().forEach(t => t.stop()); mic && mic.getTracks().forEach(t => t.stop()); this.busy = false;
-        const blob = new Blob(chunks, { type: 'video/webm' }); const dir = `/Users/${me()}/Videos/Screen recordings`; await API.mkdir(dir).catch(() => {});
+        const blob = new Blob(chunks, { type: 'video/webm' }); const dir = `/Users/${me()}/Videos/Screen recordings`; await API.ensureDir(dir).catch(() => {});
         const p = `${dir}/Recording ${dateName()}.webm`; await API.write(p, blob); Bus.emit('fs:changed', dir);
         Notify.push({ app: 'Screen Recorder', icon: Apps.icon('screenrec'), title: 'Recording saved', body: `${baseName(p)} · ${fmtSize(blob.size)}`, timeout: 12000, actions: [{ label: 'Play', primary: true, run: () => openFile(p) }, { label: 'Open folder', run: () => Apps.open('explorer', { path: dir }) }] });
       };

@@ -274,6 +274,7 @@ module.exports = function ({ json, dataRoot, resolve, routes }) {
   }
   let lastAuto = 0;
   async function schedule() {
+    if (global.__triGameMode) return;   // 2.9.9: game mode pauses scheduled scans, backups and updates
     if (!ISO || !installed() || (updateJob && !updateJob.done) || (installJob && !installJob.done)) return;
     const s = settings(); const every = { day: 864e5, week: 7 * 864e5 }[s.updateEvery]; if (!every) return;
     if (Date.now() - s.lastUpdate < every || Date.now() - lastAuto < 3600e3) return;

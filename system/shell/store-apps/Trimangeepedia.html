@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f59e0b%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2378350f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22url%28%23g%29%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%2233%22%20font-size%3D%2224%22%20text-anchor%3D%22middle%22%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E"><title>Trimangeepedia</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root { --bg:#0e1118; --side:#151923; --panel:#1a1f2b; --line:#283044; --text:#e8ebf3; --muted:#959db4; --acc:#f59e0b; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; font: 15px/1.6 system-ui, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+#app { display: grid; grid-template-columns: 230px 1fr; height: 100%; }
+#side { background: var(--side); border-right: 1px solid var(--line); overflow: auto; padding: 14px 10px; }
+#side .brand { font: 800 19px Georgia, serif; padding: 0 6px 10px; } #side .brand span { color: var(--acc); }
+#q { width: 100%; margin-bottom: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: #0f1219; color: var(--text); font: inherit; }
+.tp { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; cursor: default; } .tp:hover { background: #20263a; } .tp.on { background: #3a2c12; font-weight: 600; } .tp b { font-size: 19px; width: 24px; text-align: center; } .tp small { margin-left: auto; color: var(--muted); }
+#main { overflow: auto; } .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 28px 70px; }
+.hero { border-radius: 16px; padding: 26px 28px; margin-bottom: 18px; background: linear-gradient(135deg, var(--h1, #3b2a0c), var(--h2, #111)); } .hero h1 { margin: 0; font: 700 34px Georgia, serif; } .hero p { margin: 6px 0 0; opacity: .85; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.it { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; cursor: default; transition: transform .12s, border-color .12s; } .it:hover { transform: translateY(-2px); border-color: var(--acc); }
+.it .e { font-size: 28px; } .it h3 { margin: 4px 0 4px; font-size: 16px; } .it p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.art { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 26px; } .art h2 { margin: 0 0 4px; font: 700 28px Georgia, serif; } .art .lead { font-size: 16.5px; line-height: 1.7; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 14px; } .facts div { background: #10131b; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
+button { font: inherit; color: inherit; background: #232a3c; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: default; } button:hover { background: #2d3550; } button.pri { background: var(--acc); border-color: var(--acc); color: #241400; font-weight: 600; }
+.row { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.pt { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 3px; } .el { aspect-ratio: 1; border-radius: 5px; padding: 3px; font-size: 10px; line-height: 1.1; cursor: default; position: relative; overflow: hidden; color: #10131b; }
+.el b { display: block; font-size: 16px; text-align: center; margin-top: 2px; } .el span { display: block; text-align: center; font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .el:hover { outline: 2px solid #fff; z-index: 2; transform: scale(1.12); }
+.legend { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; font-size: 12px; } .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -2px; }
+.quiz .opt { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 10px 14px; } .quiz .opt.ok { background: #14532d; border-color: #22c55e; } .quiz .opt.no { background: #5b1a1a; border-color: #ef4444; }
+.muted { color: var(--muted); }
+</style></head><body>
+<div id="app"><div id="side"><div class="brand">Trimangee<span>pedia</span></div><input id="q" placeholder="Search all encyclopedias"><div id="topics"></div></div><div id="main"><div class="wrap" id="w"></div></div></div>
+<script>
+// ============================== the encyclopedias ==============================
+const T = {
+astronomy: { name: 'Astronomy', e: '🔭', h: ['#1e1b4b', '#0b0a1f'], about: 'The Sun, planets, moons, stars and galaxies.', items: [
+ ['The Sun', '☀️', 'A middle-aged yellow dwarf star about 4.6 billion years old. It holds 99.8% of the Solar System\'s mass and turns hydrogen into helium in its core.', ['About 150 million km from Earth', 'Light takes about 8 minutes 20 seconds to reach us', 'Surface about 5,500 °C; core about 15 million °C', 'Could fit about 1.3 million Earths inside']],
+ ['Mercury', '🪨', 'The smallest planet and the closest to the Sun. It has almost no air, so days are scorching and nights freezing.', ['A year lasts 88 Earth days', 'From about −180 °C at night to 430 °C by day', 'No moons']],
+ ['Venus', '🌕', 'The hottest planet, wrapped in thick clouds of sulfuric acid over a carbon-dioxide atmosphere that traps heat.', ['Surface about 465 °C — hotter than Mercury', 'Spins backwards, very slowly: a day is longer than its year', 'The brightest planet in our night sky']],
+ ['Earth', '🌍', 'The only place we know with life. Liquid water covers about 71% of its surface.', ['One Moon', 'Tilted about 23.4°, which gives us seasons', 'Its magnetic field shields us from the solar wind']],
+ ['The Moon', '🌙', 'Earth\'s only natural satellite, probably formed from a giant collision about 4.5 billion years ago. It always shows us the same face.', ['About 384,400 km away', 'Its gravity causes most of our tides', '12 people walked on it between 1969 and 1972']],
+ ['Mars', '🔴', 'The red planet, coloured by iron oxide (rust) dust. It has the tallest volcano in the Solar System, Olympus Mons.', ['Two small moons: Phobos and Deimos', 'A day is about 24 h 37 min', 'Rovers such as Curiosity and Perseverance explore it']],
+ ['Jupiter', '🟠', 'The biggest planet — a gas giant of hydrogen and helium. Its Great Red Spot is a storm wider than Earth.', ['About 11 times wider than Earth', 'Dozens of moons, including volcanic Io and icy Europa', 'Spins once in under 10 hours']],
+ ['Saturn', '🪐', 'Famous for its bright rings of ice and rock. Saturn is so light for its size that it would float in a big enough bathtub.', ['Its moon Titan has thick air and methane lakes', 'Rings are wide but mostly only tens of metres thick']],
+ ['Uranus and Neptune', '🔵', 'The ice giants. Uranus rolls around the Sun on its side; Neptune has the fastest winds measured in the Solar System.', ['Neptune\'s winds reach about 2,000 km/h', 'Their blue colour comes from methane', 'Voyager 2 is the only spacecraft to visit both']],
+ ['Galaxies', '🌌', 'Huge families of stars, gas and dust held together by gravity. Our Milky Way is a barred spiral with hundreds of billions of stars.', ['The Andromeda galaxy is about 2.5 million light-years away', 'Galaxies come as spirals, ellipticals and irregulars', 'There are likely hundreds of billions of galaxies we could observe']],
+ ['Black holes', '⚫', 'Places where gravity is so strong that not even light can escape. They form when very big stars collapse, and giant ones sit at the centres of galaxies.', ['The edge is called the event horizon', 'The first photo of one (M87*) was released in 2019', 'Sagittarius A* sits at the centre of the Milky Way']],
+ ['The ISS', '🛰', 'The International Space Station, a science lab orbiting about 400 km up, where astronauts have lived continuously since 2000.', ['Goes round Earth about every 92 minutes', 'Moves at about 28,000 km/h', 'You can see it with your own eyes as a fast, bright dot']] ] },
+clouds: { name: 'Clouds', e: '☁️', h: ['#0c4a6e', '#0b1220'], about: 'The ten main cloud types and special clouds storm spotters look for.', items: [
+ ['Cumulus', '⛅', 'Puffy, flat-based clouds of rising warm air. Fair-weather cumulus stay small; if they keep growing they can turn into storms.', ['Low cloud, base usually below 2 km', 'Sharp, cauliflower-like edges', 'Congestus = tall, towering cumulus']],
+ ['Cumulonimbus', '⛈', 'The thunderstorm cloud: a tower that can reach 12–15 km or more, often with a flat anvil top. It brings lightning, heavy rain, strong gusts and sometimes hail.', ['Tops can reach the tropopause', 'Anvil = incus', 'Updrafts can be faster than 100 km/h in strong storms']],
+ ['Stratus', '🌫', 'A flat, grey sheet low in the sky, like fog that has lifted. It may bring drizzle.', ['Stratus at the ground is fog', 'Often burns off during the morning']],
+ ['Stratocumulus', '☁️', 'Lumpy grey-white patches or rolls with gaps, low down. The most common cloud on Earth.', ['Rarely brings more than light drizzle']],
+ ['Nimbostratus', '🌧', 'A thick, dark, shapeless layer that brings long periods of steady rain.', ['Hides the Sun completely', 'Usually no lightning']],
+ ['Altocumulus', '🐑', 'Rows or patches of small rounded clouds in the middle of the sky — "mackerel sky".', ['Castellanus turrets in the morning can mean storms later']],
+ ['Altostratus', '🌥', 'A grey-blue sheet in the middle of the sky. The Sun looks like it is behind frosted glass.', ['Often comes before a long rain']],
+ ['Cirrus', '🪶', 'Thin, wispy streaks of ice crystals high in the sky, often called "mares\' tails".', ['Above about 6 km', 'Made of ice, not water drops']],
+ ['Cirrostratus', '💍', 'A thin milky veil high up, often with a halo around the Sun or Moon.', ['The halo is usually 22° across']],
+ ['Cirrocumulus', '✨', 'Tiny white ripples or grains very high up, with no shading.'],
+ ['Mammatus', '🫧', 'Pouch-like bulges hanging under the anvil of a storm, made by sinking pockets of cold, moist air.', ['Often seen near strong storms', 'Best lit at sunset']],
+ ['Shelf cloud (arcus)', '🌊', 'A long low wedge at the front of a storm\'s gust front. Strong winds usually arrive as it passes.', ['Forms where cool outflow lifts warm air']],
+ ['Asperitas', '🌀', 'A rough, wavy underside like the sea seen from below. Added to the International Cloud Atlas in 2017.'],
+ ['Lenticular', '🛸', 'Smooth lens-shaped clouds that sit still over hills or mountains while wind blows through them.'],
+ ['Hail', '🧊', 'Balls of ice that grow in strong storm updrafts, gaining layers as they are lifted through freezing air, until they are too heavy and fall.', ['A lower freezing level lets more hail reach the ground', 'The record hailstones are over 20 cm across']] ] },
+flights: { name: 'Flights', e: '✈️', h: ['#1e3a8a', '#0b1020'], about: 'How planes fly, and famous aircraft.', items: [
+ ['How wings lift', '🪽', 'A wing is shaped and angled so air is pushed down behind it. Pushing air down pushes the wing up: that is lift. Faster speed and a bigger angle make more lift — until the wing stalls.', ['The four forces: lift, weight, thrust and drag', 'Flaps make extra lift for slow take-offs and landings']],
+ ['Jet engines', '🔥', 'A turbofan sucks air in with a big fan, squeezes some of it, burns fuel in it, and blasts it out the back. Most of the push on airliners comes from the fan\'s bypass air.', ['Newton\'s third law: push air back, go forward', 'Modern fans are over 3 m wide']],
+ ['Wright Flyer', '🛩', 'In 1903 Orville and Wilbur Wright made the first controlled, powered flight at Kitty Hawk. The first hop lasted 12 seconds and covered 37 m.'],
+ ['Boeing 737', '🛫', 'The best-selling jetliner family ever, first flown in 1967. It is a twin-engine, narrow-body plane for short and medium trips.'],
+ ['Airbus A320', '🛬', 'A narrow-body twin that introduced fly-by-wire controls to airliners in 1988. With the A321neo, it is one of the most common airliners in India.'],
+ ['Boeing 787 Dreamliner', '🌐', 'A long-range twin made mostly of carbon-fibre composites, which makes it lighter and lets the cabin hold more humidity.'],
+ ['Airbus A350', '🛩', 'A long-range twin with composite wings whose tips curve up. It competes with the 787 and 777.'],
+ ['Airbus A380', '🐘', 'The largest passenger airliner ever built — a full double-decker with four engines. Production ended in 2021.', ['Can seat over 800 in an all-economy layout', 'Wingspan about 80 m']],
+ ['Concorde', '⚡', 'A supersonic airliner that crossed the Atlantic in about 3.5 hours at twice the speed of sound. It flew passengers from 1976 to 2003.'],
+ ['Turbulence', '🌪', 'Bumpy air caused by storms, mountains, jet streams or rising heat. Planes are built to handle far stronger bumps than passengers ever feel — keep your seatbelt on.'],
+ ['Air traffic control', '🗼', 'Controllers on the ground keep planes safely apart using radar and radio, guiding them from the gate, through the sky, to landing.'] ] },
+rocks: { name: 'Rocks', e: '🪨', h: ['#44403c', '#0f0d0b'], about: 'Igneous, sedimentary and metamorphic rocks — how they form and how to spot them.', items: [
+ ['The rock cycle', '🔄', 'Rocks slowly change from one kind to another. Magma cools into igneous rock; weathering makes sediment that becomes sedimentary rock; heat and pressure turn rocks into metamorphic rock; melting starts it again.'],
+ ['Granite', '🏔', 'An igneous rock that cooled slowly deep underground, so its crystals grew big enough to see: pink or white feldspar, glassy quartz and dark mica.', ['Very hard — used for kitchen tops and buildings', 'Bengaluru sits on very old granite and gneiss']],
+ ['Basalt', '🌋', 'A dark, fine-grained igneous rock from lava that cooled quickly. It makes up most of the ocean floor.', ['Can cool into hexagonal columns', 'India\'s Deccan Traps are huge basalt flows']],
+ ['Obsidian', '🖤', 'Volcanic glass formed when lava cools so fast that no crystals grow. It breaks with very sharp edges.'],
+ ['Pumice', '🫧', 'Volcanic rock so full of gas bubbles that it can float on water.'],
+ ['Sandstone', '🏜', 'A sedimentary rock made of sand grains cemented together. Its layers can show ancient rivers, beaches or deserts.'],
+ ['Limestone', '🐚', 'A sedimentary rock made mostly of calcite, often from shells and skeletons of sea creatures. It fizzes in weak acid.'],
+ ['Shale', '📄', 'A soft sedimentary rock made of mud and clay that splits into thin layers and can hold fossils.'],
+ ['Marble', '🏛', 'Metamorphic rock made when limestone is heated and squeezed. The Taj Mahal is built of white marble.'],
+ ['Slate', '🧱', 'Metamorphic rock made from shale; it splits into flat sheets, once used for roofs and school writing slates.'],
+ ['Gneiss', '〰️', 'A banded metamorphic rock with light and dark stripes. Some of the oldest rocks on Earth are gneiss.'],
+ ['Quartzite', '💎', 'Very hard metamorphic rock made from sandstone; the sand grains fuse together.'] ] },
+coding: { name: 'Coding', e: '💻', h: ['#064e3b', '#07110d'], about: 'The big ideas of programming, explained simply.', items: [
+ ['Variables', '📦', 'A variable is a named box that holds a value, like score = 10. You can change what is inside later.'],
+ ['Loops', '🔁', 'A loop repeats steps: "do this 10 times" or "keep going while the game is running". Loops save you writing the same thing again and again.'],
+ ['If statements', '🔀', 'An if lets a program choose: if it is raining, take an umbrella, else wear sunglasses.'],
+ ['Functions', '🧩', 'A function is a named set of steps you can use again, like make_tea(). You give it inputs and it can give back an answer.'],
+ ['Lists and arrays', '📋', 'A list keeps many values in order, like ["cirrus", "cumulus", "stratus"]. You reach items by their position.'],
+ ['Bugs and debugging', '🐛', 'A bug is a mistake in a program. Debugging is finding and fixing it: read the error, check each step, and test one change at a time.'],
+ ['Binary', '0️⃣', 'Computers store everything as bits: 0 or 1. Eight bits make a byte, which can count from 0 to 255.', ['1010 in binary is 10', '1 KB ≈ 1,000 bytes; 1 MB ≈ 1,000,000']],
+ ['HTML', '🧱', 'HTML describes what is on a web page: headings, paragraphs, pictures and buttons, using tags like <h1> and <p>.'],
+ ['CSS', '🎨', 'CSS describes how a page looks: colours, fonts, sizes and layout.'],
+ ['JavaScript', '⚡', 'The language that makes web pages interactive — buttons that do things, games and apps. TrimangeesOS itself is written in JavaScript.'],
+ ['Python', '🐍', 'A popular, easy-to-read language used for science, AI, robots and automation.'],
+ ['Algorithms', '🗺', 'An algorithm is a clear recipe of steps to solve a problem, like sorting a list or finding the shortest route.'] ] },
+lasers: { name: 'Lasers', e: '🔦', h: ['#7f1d1d', '#140606'], about: 'How lasers work, the main kinds, and how to stay safe.', items: [
+ ['What is a laser?', '🔴', 'LASER stands for Light Amplification by Stimulated Emission of Radiation. A laser makes light that is one colour, moves in step, and travels in a tight beam.'],
+ ['How it works', '⚙️', 'Energy "pumps" atoms in a gain material into an excited state. A passing photon makes them release identical photons, and mirrors bounce the light back and forth so it builds up; a part-mirror lets the beam out.'],
+ ['Diode lasers', '🔋', 'Tiny lasers made from semiconductors — in laser pointers, barcode scanners, fibre-optic internet and Blu-ray players.'],
+ ['Helium–neon lasers', '🟥', 'Gas lasers that glow red at 632.8 nm; long used in schools and labs.'],
+ ['CO₂ lasers', '🔥', 'Infrared gas lasers powerful enough to cut and engrave wood, acrylic and fabric.'],
+ ['Fibre lasers', '🧵', 'Lasers where the light is amplified inside a special optical fibre; used to cut and mark metal.'],
+ ['Laser safety classes', '⚠️', 'Lasers are grouped from Class 1 (safe) to Class 4 (can burn skin and blind instantly). Class 3R and above can damage eyes.', ['Never point a laser at eyes, people, animals or aircraft', 'Reflections from shiny things can be dangerous too']],
+ ['Uses', '🛠', 'Lasers measure distances (LiDAR), carry internet through fibres, cut materials, fix eyesight, read barcodes and put on light shows.'] ] },
+robots: { name: 'Robots', e: '🤖', h: ['#3730a3', '#0b0a20'], about: 'Sensors, motors, brains — how robots sense, think and move.', items: [
+ ['What makes a robot', '🤖', 'A robot senses the world, decides what to do, and acts. Sensors are its senses, a microcontroller is its brain, and motors are its muscles.'],
+ ['Microcontrollers', '🧠', 'Small computers on one chip that run one program, like the Arduino Uno, ESP32 and Raspberry Pi Pico.', ['ESP32 boards have Wi-Fi and Bluetooth built in']],
+ ['Sensors', '👀', 'Ultrasonic sensors measure distance with sound echoes; IR sensors see lines and obstacles; cameras see colours and shapes; IMUs feel tilt and motion.'],
+ ['Servo motors', '🦾', 'Motors that turn to an exact angle you choose, often 0–180°. Great for robot arms, grippers and steering.'],
+ ['DC and stepper motors', '⚙️', 'DC motors spin wheels fast; a motor driver lets a microcontroller control them. Stepper motors move in exact small steps, like in 3D printers.'],
+ ['PID control', '📈', 'A way to move smoothly to a target: P reacts to how far off you are, I fixes slow leftover error, D calms down overshooting. Used in drones, line followers and self-balancing robots.'],
+ ['Line followers', '➰', 'Robots that use IR sensors under them to follow a dark line, steering to keep it in the middle.'],
+ ['Robot arms', '🦿', 'Arms are built from joints; each joint that moves independently is a degree of freedom. Six lets an arm reach a point from any angle.'],
+ ['Drones', '🚁', 'Multirotors stay up by spinning rotors fast; a flight controller changes each motor\'s speed hundreds of times a second to balance and steer.'],
+ ['Mars rovers', '🚙', 'Robot explorers on Mars. Curiosity (2012) and Perseverance (2021) study rocks for signs of ancient life; Perseverance carried the Ingenuity helicopter.'],
+ ['Computer vision', '📷', 'Teaching computers to understand pictures — spotting colours, faces, objects and motion so a robot can react.'] ] },
+elements: { name: 'Elements', e: '⚗️', h: ['#134e4a', '#071312'], about: 'All 118 elements of the periodic table.', items: [] }
+};
+// the periodic table: symbol, name, atomic mass, group code
+const EL = 'H,Hydrogen,1.008,nm|He,Helium,4.0026,ng|Li,Lithium,6.94,am|Be,Beryllium,9.0122,ae|B,Boron,10.81,md|C,Carbon,12.011,nm|N,Nitrogen,14.007,nm|O,Oxygen,15.999,nm|F,Fluorine,18.998,hg|Ne,Neon,20.180,ng|Na,Sodium,22.990,am|Mg,Magnesium,24.305,ae|Al,Aluminium,26.982,pt|Si,Silicon,28.085,md|P,Phosphorus,30.974,nm|S,Sulfur,32.06,nm|Cl,Chlorine,35.45,hg|Ar,Argon,39.95,ng|K,Potassium,39.098,am|Ca,Calcium,40.078,ae|Sc,Scandium,44.956,tm|Ti,Titanium,47.867,tm|V,Vanadium,50.942,tm|Cr,Chromium,51.996,tm|Mn,Manganese,54.938,tm|Fe,Iron,55.845,tm|Co,Cobalt,58.933,tm|Ni,Nickel,58.693,tm|Cu,Copper,63.546,tm|Zn,Zinc,65.38,tm|Ga,Gallium,69.723,pt|Ge,Germanium,72.630,md|As,Arsenic,74.922,md|Se,Selenium,78.971,nm|Br,Bromine,79.904,hg|Kr,Krypton,83.798,ng|Rb,Rubidium,85.468,am|Sr,Strontium,87.62,ae|Y,Yttrium,88.906,tm|Zr,Zirconium,91.224,tm|Nb,Niobium,92.906,tm|Mo,Molybdenum,95.95,tm|Tc,Technetium,(98),tm|Ru,Ruthenium,101.07,tm|Rh,Rhodium,102.91,tm|Pd,Palladium,106.42,tm|Ag,Silver,107.87,tm|Cd,Cadmium,112.41,tm|In,Indium,114.82,pt|Sn,Tin,118.71,pt|Sb,Antimony,121.76,md|Te,Tellurium,127.60,md|I,Iodine,126.90,hg|Xe,Xenon,131.29,ng|Cs,Caesium,132.91,am|Ba,Barium,137.33,ae|La,Lanthanum,138.91,ln|Ce,Cerium,140.12,ln|Pr,Praseodymium,140.91,ln|Nd,Neodymium,144.24,ln|Pm,Promethium,(145),ln|Sm,Samarium,150.36,ln|Eu,Europium,151.96,ln|Gd,Gadolinium,157.25,ln|Tb,Terbium,158.93,ln|Dy,Dysprosium,162.50,ln|Ho,Holmium,164.93,ln|Er,Erbium,167.26,ln|Tm,Thulium,168.93,ln|Yb,Ytterbium,173.05,ln|Lu,Lutetium,174.97,ln|Hf,Hafnium,178.49,tm|Ta,Tantalum,180.95,tm|W,Tungsten,183.84,tm|Re,Rhenium,186.21,tm|Os,Osmium,190.23,tm|Ir,Iridium,192.22,tm|Pt,Platinum,195.08,tm|Au,Gold,196.97,tm|Hg,Mercury,200.59,tm|Tl,Thallium,204.38,pt|Pb,Lead,207.2,pt|Bi,Bismuth,208.98,pt|Po,Polonium,(209),pt|At,Astatine,(210),hg|Rn,Radon,(222),ng|Fr,Francium,(223),am|Ra,Radium,(226),ae|Ac,Actinium,(227),ac|Th,Thorium,232.04,ac|Pa,Protactinium,231.04,ac|U,Uranium,238.03,ac|Np,Neptunium,(237),ac|Pu,Plutonium,(244),ac|Am,Americium,(243),ac|Cm,Curium,(247),ac|Bk,Berkelium,(247),ac|Cf,Californium,(251),ac|Es,Einsteinium,(252),ac|Fm,Fermium,(257),ac|Md,Mendelevium,(258),ac|No,Nobelium,(259),ac|Lr,Lawrencium,(266),ac|Rf,Rutherfordium,(267),tm|Db,Dubnium,(268),tm|Sg,Seaborgium,(269),tm|Bh,Bohrium,(270),tm|Hs,Hassium,(277),tm|Mt,Meitnerium,(278),un|Ds,Darmstadtium,(281),un|Rg,Roentgenium,(282),un|Cn,Copernicium,(285),un|Nh,Nihonium,(286),un|Fl,Flerovium,(289),un|Mc,Moscovium,(290),un|Lv,Livermorium,(293),un|Ts,Tennessine,(294),un|Og,Oganesson,(294),un'.split('|').map((s, i) => { const [sym, name, mass, g] = s.split(','); return { z: i + 1, sym, name, mass, g }; });
+const GROUPS = { am: ['Alkali metal', '#fb7185'], ae: ['Alkaline earth metal', '#fdba74'], tm: ['Transition metal', '#fcd34d'], pt: ['Post-transition metal', '#86efac'], md: ['Metalloid', '#5eead4'], nm: ['Reactive nonmetal', '#93c5fd'], hg: ['Halogen', '#c4b5fd'], ng: ['Noble gas', '#f0abfc'], ln: ['Lanthanide', '#fda4af'], ac: ['Actinide', '#fca5a5'], un: ['Properties not yet known', '#cbd5e1'] };
+const NOTES = { 1: 'The lightest and most common element in the universe; stars are mostly hydrogen.', 2: 'Lighter than air and never reacts; used in balloons and to cool MRI magnets.', 6: 'The basis of all known life; diamond and graphite are both pure carbon.', 7: 'About 78% of the air you breathe.', 8: 'About 21% of the air; we need it to breathe, and fire needs it to burn.', 10: 'Glows red-orange in signs when electricity passes through it.', 11: 'A soft metal that reacts strongly with water; half of table salt.', 13: 'Light and rust-proof: cans, foil and aircraft.', 14: 'The heart of computer chips and solar panels; sand is mostly silicon dioxide.', 17: 'A green poisonous gas; the other half of table salt and used to clean water.', 18: 'About 1% of the air; fills light bulbs and welding shields.', 20: 'Builds bones and teeth, and chalk and marble.', 26: 'The most used metal — steel is mostly iron. Earth\'s core is mostly iron and nickel.', 29: 'Carries electricity in almost every wire.', 47: 'The best conductor of electricity and heat of all metals.', 53: 'Needed by the thyroid; added to salt in India.', 54: 'Used in bright car headlights and ion thrusters on spacecraft.', 79: 'Does not rust or tarnish; a great conductor used in electronics.', 80: 'The only metal that is liquid at room temperature.', 82: 'Very heavy and soft; poisonous, so it is no longer used in paint or petrol.', 92: 'Radioactive fuel for nuclear power stations.', 94: 'Powers spacecraft such as Voyager and the Mars rovers through its heat.', 118: 'The heaviest element made so far — only a few atoms have ever existed.' };
+function place(z) { if (z === 1) return [1, 1]; if (z === 2) return [1, 18]; if (z <= 4) return [2, z - 2]; if (z <= 10) return [2, z + 8]; if (z <= 12) return [3, z - 10]; if (z <= 18) return [3, z]; if (z <= 36) return [4, z - 18]; if (z <= 54) return [5, z - 36];
+  if (z <= 56) return [6, z - 54]; if (z <= 70) return [9, z - 57 + 3]; if (z <= 86) return [6, z - 68]; if (z <= 88) return [7, z - 86]; if (z <= 102) return [10, z - 89 + 3]; return [7, z - 100]; }
+T.elements.items = EL.map(e => [e.name + ' (' + e.sym + ')', e.sym, (NOTES[e.z] ? NOTES[e.z] + ' ' : '') + `${GROUPS[e.g][0]}, atomic number ${e.z}.`, [`Atomic number: ${e.z}`, `Atomic mass: ${e.mass}`, `Group: ${GROUPS[e.g][0]}`, `Symbol: ${e.sym}`], e]);
+// ============================== the app ==============================
+const Store = (() => { const P = (() => { try { return parent !== window && parent.API && parent.Tri ? parent : null; } catch { return null; } })(); const path = k => `/Users/${P.Tri.Settings.user}/.tri/apps/${k}.json`;
+  return { async get(k, d) { if (P) try { return await P.API.readJSON(path(k), d); } catch {} try { const v = localStorage.getItem('tri:' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, async set(k, v) { if (P) try { return await P.API.writeJSON(path(k), v); } catch {} try { localStorage.setItem('tri:' + k, JSON.stringify(v)); } catch {} } }; })();
+const $ = s => document.querySelector(s); const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let topic = 'home', favs = [], art = null;
+function side() { const b = $('#topics'); b.innerHTML = ''; const add = (k, e, n, c) => { const d = document.createElement('div'); d.className = 'tp' + (topic === k && !art ? ' on' : ''); d.innerHTML = `<b>${e}</b>${n}${c != null ? `<small>${c}</small>` : ''}`; d.onclick = () => { topic = k; art = null; $('#q').value = ''; draw(); }; b.append(d); };
+  add('home', '🏠', 'Home'); add('favs', '⭐', 'Favourites', favs.length); for (const [k, t] of Object.entries(T)) add(k, t.e, t.name, t.items.length); }
+function card(topicKey, it) { const d = document.createElement('div'); d.className = 'it'; d.innerHTML = `<div class="e">${topicKey === 'elements' ? `<span style="font:800 24px system-ui;color:${GROUPS[it[4].g][1]}">${it[1]}</span>` : it[1]}</div><h3>${esc(it[0])}</h3><p>${esc(it[2])}</p>`; d.onclick = () => { art = [topicKey, it[0]]; draw(); }; return d; }
+function draw() {
+  side(); const w = $('#w'); w.innerHTML = ''; const q = $('#q').value.trim().toLowerCase();
+  if (q) { w.innerHTML = `<h2>Results for “${esc(q)}”</h2>`; const g = document.createElement('div'); g.className = 'grid'; let n = 0; for (const [k, t] of Object.entries(T)) for (const it of t.items) if ((it[0] + ' ' + it[2] + ' ' + (it[3] || []).join(' ')).toLowerCase().includes(q)) { g.append(card(k, it)); n++; } w.append(g); if (!n) w.insertAdjacentHTML('beforeend', '<p class="muted">Nothing found. Try another word.</p>'); return; }
+  if (art) return article(w);
+  if (topic === 'home') { const all = Object.entries(T).flatMap(([k, t]) => t.items.map(it => [k, it])); const [rk, ri] = all[Math.floor(Math.random() * all.length)];
+    w.innerHTML = `<div class="hero" style="--h1:#3b2a0c;--h2:#111"><h1>Trimangeepedia</h1><p>${all.length} articles across ${Object.keys(T).length} encyclopedias — all offline.</p></div><div class="art" style="margin-bottom:16px"><div class="muted">💡 Did you know?</div><div class="lead"><b>${esc(ri[0])}:</b> ${esc(ri[2])}</div></div>`;
+    const g = document.createElement('div'); g.className = 'grid'; for (const [k, t] of Object.entries(T)) { const d = document.createElement('div'); d.className = 'it'; d.innerHTML = `<div class="e">${t.e}</div><h3>${t.name}</h3><p>${esc(t.about)}</p>`; d.onclick = () => { topic = k; draw(); }; g.append(d); } w.append(g); return; }
+  if (topic === 'favs') { w.innerHTML = '<h2>⭐ Favourites</h2>'; const g = document.createElement('div'); g.className = 'grid'; favs.forEach(([k, n]) => { const it = T[k] && T[k].items.find(i => i[0] === n); if (it) g.append(card(k, it)); }); w.append(g); if (!favs.length) w.insertAdjacentHTML('beforeend', '<p class="muted">Press ☆ on any article to keep it here.</p>'); return; }
+  const t = T[topic]; w.innerHTML = `<div class="hero" style="--h1:${t.h[0]};--h2:${t.h[1]}"><h1>${t.e} ${t.name}</h1><p>${esc(t.about)}</p></div>`;
+  const bar = document.createElement('div'); bar.className = 'row'; const qb = document.createElement('button'); qb.className = 'pri'; qb.textContent = '🎯 Quiz me'; qb.onclick = () => quiz(topic); bar.append(qb); w.append(bar);
+  if (topic === 'elements') { w.append(table()); return; }
+  const g = document.createElement('div'); g.className = 'grid'; t.items.forEach(it => g.append(card(topic, it))); w.append(g);
+}
+function table() { const box = document.createElement('div'); const pt = document.createElement('div'); pt.className = 'pt';
+  for (const e of EL) { const [r, c] = place(e.z); const d = document.createElement('div'); d.className = 'el'; d.style.gridRow = r + (r >= 9 ? 0 : 0); d.style.gridColumn = c; d.style.background = GROUPS[e.g][1]; d.title = `${e.name} — ${e.mass}`; d.innerHTML = `${e.z}<b>${e.sym}</b><span>${e.name}</span>`; d.onclick = () => { art = ['elements', T.elements.items[e.z - 1][0]]; draw(); }; pt.append(d); }
+  const gap = document.createElement('div'); gap.style.cssText = 'grid-row:8;grid-column:1/19;height:10px'; pt.append(gap);
+  box.append(pt); const lg = document.createElement('div'); lg.className = 'legend'; lg.innerHTML = Object.values(GROUPS).map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join(''); box.append(lg); return box; }
+function article(w) {
+  const [k, n] = art; const t = T[k]; const it = t.items.find(i => i[0] === n); if (!it) { art = null; return draw(); }
+  const fav = favs.some(f => f[0] === k && f[1] === n);
+  const d = document.createElement('div'); d.className = 'art';
+  d.innerHTML = `<div class="row"><button id="bk">‹ ${t.name}</button><span style="flex:1"></span><button id="fv">${fav ? '★ Favourite' : '☆ Add to favourites'}</button></div>
+    <div style="font-size:46px">${k === 'elements' ? `<span style="font:800 52px system-ui;color:${GROUPS[it[4].g][1]}">${it[1]}</span>` : it[1]}</div><h2>${esc(it[0])}</h2><div class="lead">${esc(it[2])}</div>${it[3] ? `<div class="facts">${it[3].map(f => `<div>${esc(f)}</div>`).join('')}</div>` : ''}`;
+  w.append(d); $('#bk').onclick = () => { art = null; draw(); };
+  $('#fv').onclick = () => { if (fav) favs = favs.filter(f => !(f[0] === k && f[1] === n)); else favs.push([k, n]); Store.set('trimangeepedia', { favs }); draw(); };
+  const i = t.items.indexOf(it); const nav = document.createElement('div'); nav.className = 'row'; nav.style.marginTop = '14px';
+  if (i > 0) { const b = document.createElement('button'); b.textContent = '‹ ' + t.items[i - 1][0]; b.onclick = () => { art = [k, t.items[i - 1][0]]; draw(); }; nav.append(b); }
+  nav.append(Object.assign(document.createElement('span'), { style: 'flex:1' }));
+  if (i < t.items.length - 1) { const b = document.createElement('button'); b.textContent = t.items[i + 1][0] + ' ›'; b.onclick = () => { art = [k, t.items[i + 1][0]]; draw(); }; nav.append(b); } w.append(nav);
+}
+function quiz(k) {   // "Which one is this?" from each article's own description
+  const t = T[k]; let score = 0, n = 0; const w = $('#w');
+  const ask = () => { if (n >= 8) { w.innerHTML = `<div class="art quiz"><h2>🎉 ${score} / 8</h2><p class="lead">${score >= 7 ? 'Brilliant!' : score >= 4 ? 'Good work — try again to beat it.' : 'Read a few articles and try again!'}</p><button class="pri" id="again">Play again</button> <button id="done">Back</button></div>`; $('#again').onclick = () => quiz(k); $('#done').onclick = draw; return; }
+    const it = t.items[Math.floor(Math.random() * t.items.length)]; const others = t.items.filter(x => x !== it).sort(() => Math.random() - .5).slice(0, 3); const opts = [it, ...others].sort(() => Math.random() - .5);
+    let clue = k === 'elements' ? `Which element has atomic number ${it[4].z} and the symbol ${it[4].sym.replace(/./g, (c, i) => i ? '_' : c)}?` : it[2].replace(new RegExp(it[0].replace(/\s*\(.*\)/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '____');
+    if (k === 'elements' && Math.random() < .5) clue = `What is the symbol of ${it[4].name}?`;
+    w.innerHTML = `<div class="art quiz"><div class="muted">${t.e} ${t.name} quiz · question ${n + 1} of 8 · score ${score}</div><p class="lead">${esc(clue)}</p><div id="opts"></div></div>`;
+    opts.forEach(o => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = k === 'elements' && clue.startsWith('What is the symbol') ? o[4].sym : o[0]; b.onclick = () => { document.querySelectorAll('.opt').forEach(x => x.disabled = true); if (o === it) { score++; b.classList.add('ok'); } else { b.classList.add('no'); [...document.querySelectorAll('.opt')][opts.indexOf(it)].classList.add('ok'); } n++; setTimeout(ask, 1100); }; $('#opts').append(b); }); };
+  ask();
+}
+$('#q').oninput = draw;
+(async () => { const s = await Store.get('trimangeepedia', null); favs = (s && s.favs) || []; draw(); })();
+</script></body></html>

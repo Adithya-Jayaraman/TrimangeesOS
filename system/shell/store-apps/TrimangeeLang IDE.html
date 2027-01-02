@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23facc15%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23854d0e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22url%28%23g%29%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%2233%22%20font-size%3D%2224%22%20text-anchor%3D%22middle%22%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E"><title>TrimangeeLang IDE</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root { --bg:#11131a; --side:#181b26; --line:#2a2f42; --text:#e8eaf3; --muted:#9299b0; --acc:#facc15; --kw:#ff9e64; --str:#9ece6a; --num:#7dcfff; --com:#5c6380; --fn:#bb9af7; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; font: 14px/1.45 system-ui, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+#app { display: grid; grid-template-columns: 240px 1fr 440px; grid-template-rows: auto 1fr; height: 100%; }
+#top { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: #151822; }
+#top b { font-size: 15px; margin-right: 8px; } #top .grow { flex: 1; }
+button, select, input { font: inherit; color: inherit; background: #232839; border: 1px solid var(--line); border-radius: 7px; padding: 5px 11px; }
+button { cursor: default; } button:hover { background: #2d334a; } .run { background: #22c55e; border-color: #22c55e; color: #03200e; font-weight: 700; } .stop { background: #ef4444; border-color: #ef4444; color: #fff; }
+#side { background: var(--side); border-right: 1px solid var(--line); overflow: auto; padding: 10px; }
+#side h4 { margin: 12px 4px 6px; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ls { padding: 7px 10px; border-radius: 7px; cursor: default; font-size: 13px; } .ls:hover { background: #232839; } .ls.on { background: #3b3315; } .ls small { display: block; color: var(--muted); font-size: 11.5px; }
+#ed { position: relative; display: flex; min-width: 0; min-height: 0; background: #0f1117; }
+#gut { width: 44px; padding: 12px 6px 0 0; text-align: right; color: #4a5070; font: 14px/22px ui-monospace, 'Cascadia Code', monospace; user-select: none; overflow: hidden; }
+#gut .err { color: #ff6b6b; font-weight: 700; } #gut .cur { color: var(--acc); }
+#wrap { position: relative; flex: 1; overflow: auto; }
+#hl, #code { margin: 0; padding: 12px 14px; font: 14px/22px ui-monospace, 'Cascadia Code', monospace; white-space: pre; tab-size: 2; min-height: 100%; }
+#hl { position: absolute; inset: 0; pointer-events: none; color: var(--text); }
+#code { position: relative; width: 100%; height: 100%; border: 0; outline: none; resize: none; background: transparent; color: transparent; caret-color: #fff; overflow: hidden; }
+.k { color: var(--kw); font-weight: 600; } .s { color: var(--str); } .n { color: var(--num); } .c { color: var(--com); font-style: italic; } .f { color: var(--fn); } .bad { text-decoration: wavy underline #ff6b6b; }
+#right { display: grid; grid-template-rows: auto auto 1fr; border-left: 1px solid var(--line); min-height: 0; }
+#stage { display: block; width: 100%; aspect-ratio: 4/3; background: #000; }
+#btns { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 8px; min-height: 0; } #btns:empty { display: none; } #btns button { background: var(--acc); color: #221c00; border: 0; font-weight: 600; }
+#out { overflow: auto; padding: 10px 12px; font: 13.5px/1.5 ui-monospace, monospace; background: #0c0e13; border-top: 1px solid var(--line); }
+#out .e { color: #ff8585; white-space: pre-wrap; font-family: system-ui; } #out .i { color: var(--muted); font-family: system-ui; } #out .ask { display: flex; gap: 6px; margin: 4px 0; } #out .ask input { flex: 1; }
+#help { position: fixed; inset: 40px 10% 40px 10%; background: #171a25; border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; overflow: auto; display: none; z-index: 20; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+#help table { border-collapse: collapse; width: 100%; } #help td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; } #help td:first-child { font-family: ui-monospace, monospace; color: var(--acc); white-space: nowrap; }
+</style></head><body>
+<div id="app">
+  <div id="top"><b>🍼 TrimangeeLang</b><button class="run" id="run">▶ Run</button><button class="stop" id="stop" style="display:none">■ Stop</button>
+    <span class="grow"></span><select id="progs"></select><button id="newp">＋ New</button><button id="rename">Rename</button><button id="web" title="Save this program as a web page anyone can open">🌐 Make a web page</button><button id="helpBtn">📖 All words</button></div>
+  <div id="side"><h4>Lessons</h4><div id="lessons"></div><h4>Examples</h4><div id="examples"></div></div>
+  <div id="ed"><div id="gut"></div><div id="wrap"><pre id="hl"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div>
+  <div id="right"><canvas id="stage" width="480" height="360"></canvas><div id="btns"></div><div id="out"></div></div>
+</div>
+<div id="help"></div>
+<script>
+// =====================================================================================
+//  TrimangeeLang — code for babies. No brackets, no semicolons: one instruction per line,
+//  blocks end with "end". Words: say, ask, set … to, change … by, repeat … times, repeat while,
+//  count … from … to, if / else, to (make your own word), do, wait, draw, background, clear, make button, list words.
+// =====================================================================================
+const KW = ['say', 'ask', 'set', 'to', 'change', 'by', 'repeat', 'times', 'while', 'count', 'from', 'if', 'else', 'end', 'wait', 'draw', 'at', 'size', 'color', 'colour', 'background', 'clear', 'make', 'button', 'do', 'and', 'or', 'not', 'is', 'more', 'less', 'than', 'random', 'item', 'of', 'length', 'list', 'add', 'circle', 'square', 'text', 'line', 'stop', 'round', 'with'];
+const COMMANDS = ['say', 'ask', 'set', 'change', 'repeat', 'count', 'if', 'else', 'end', 'wait', 'draw', 'background', 'clear', 'make', 'to', 'do', 'add', 'stop', 'note'];
+class LangError extends Error { constructor(line, msg) { super(msg); this.line = line; } }
+const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+const suggest = (w, list) => { let best = null, bd = 3; for (const x of list) { const d = lev(w, x); if (d < bd) { bd = d; best = x; } } return best; };
+function tokens(s, line) { const out = []; let i = 0; while (i < s.length) { const c = s[i];
+  if (c === ' ' || c === '\t') { i++; continue; }
+  if (c === '"' || c === '“' || c === '”') { let j = i + 1; while (j < s.length && !/["“”]/.test(s[j])) j++; if (j >= s.length) throw new LangError(line, 'The text that starts here has no closing " mark. Text goes between two " marks, like "hello".'); out.push({ t: 'str', v: s.slice(i + 1, j) }); i = j + 1; continue; }
+  if (/[0-9]/.test(c) || (c === '-' && /[0-9]/.test(s[i + 1] || '') && (!out.length || out[out.length - 1].t === 'op'))) { let j = i + 1; while (j < s.length && /[0-9.]/.test(s[j])) j++; out.push({ t: 'num', v: parseFloat(s.slice(i, j)) }); i = j; continue; }
+  if (/[+\-*/%,]/.test(c)) { out.push({ t: 'op', v: c }); i++; continue; }
+  if (/[A-Za-z_\u00C0-\u024F]/.test(c)) { let j = i + 1; while (j < s.length && /[\w\u00C0-\u024F]/.test(s[j])) j++; out.push({ t: 'word', v: s.slice(i, j).toLowerCase() }); i = j; continue; }
+  if (c === '(' || c === ')' || c === '{' || c === '}' || c === ';') throw new LangError(line, `No brackets or semicolons needed in TrimangeeLang — just leave out the "${c}".`);
+  throw new LangError(line, `I don't understand the "${c}" sign here.`); } return out; }
+// ---------- turn lines into blocks ----------
+function parse(src) {
+  const lines = src.split('\n'); const root = { kind: 'block', body: [] }; const stack = [root]; const fns = {};
+  lines.forEach((raw, n) => { const line = n + 1; const s = raw.replace(/#.*$/, '').trim(); if (!s || /^note\b/i.test(s)) return;
+    const tk = tokens(s, line); const w = tk[0]; if (w.t !== 'word') throw new LangError(line, 'A line should start with a word like say, set or draw.');
+    const top = stack[stack.length - 1];
+    const node = { line, tk, word: w.v };
+    if (w.v === 'end') { if (stack.length === 1) throw new LangError(line, '"end" without anything to end. Every end closes a repeat, if, count, to or make button.'); stack.pop(); return; }
+    if (w.v === 'else') { const ifn = top; if (ifn.word !== 'if' || ifn.inElse) throw new LangError(line, '"else" goes inside an "if" block, before its "end".'); ifn.inElse = true; ifn.cur = ifn.elseBody = []; return; }
+    (top.cur || top.body).push(node);
+    if (['repeat', 'if', 'count', 'to'].includes(w.v) || (w.v === 'make' && tk[1] && tk[1].v === 'button')) { node.body = []; node.cur = node.body; stack.push(node); if (w.v === 'to') { const nm = tk[1]; if (!nm || nm.t !== 'word') throw new LangError(line, 'Give your new word a name: to greet name'); fns[nm.v] = node; } }
+    else if (!COMMANDS.includes(w.v) && !fns[w.v]) node.maybeFn = true;
+  });
+  if (stack.length > 1) { const open = stack[stack.length - 1]; throw new LangError(open.line, `The "${open.word}" on this line needs an "end" line after its steps.`); }
+  const check = b => b.forEach(n => { if (n.maybeFn && !fns[n.word]) { const s = suggest(n.word, [...COMMANDS, ...Object.keys(fns)]); throw new LangError(n.line, `I don't know the word "${n.word}".` + (s ? ` Did you mean "${s}"?` : ' Check the 📖 All words list.')); } if (n.body) check(n.body); if (n.elseBody) check(n.elseBody); });
+  check(root.body); return { root, fns };
+}
+// ---------- expressions ----------
+const COLORS = { red: '#ef4444', orange: '#f97316', yellow: '#facc15', green: '#22c55e', blue: '#3b82f6', purple: '#a855f7', pink: '#ec4899', white: '#ffffff', black: '#000000', grey: '#9ca3af', gray: '#9ca3af', brown: '#92400e', sky: '#38bdf8', gold: '#eab308', navy: '#1e3a8a', teal: '#14b8a6' };
+function evalExpr(tk, vars, line, stopAt = []) {
+  let i = 0; const peek = () => tk[i], next = () => tk[i++];
+  const atom = () => { const t = next(); if (!t) throw new LangError(line, 'Something is missing at the end of this line.');
+    if (t.t === 'num' || t.t === 'str') return t.v;
+    if (t.t === 'op' && t.v === '-') return -atom();
+    if (t.t === 'word') {
+      if (t.v === 'random') { const a = sum(); if (!peek() || peek().v !== 'to') throw new LangError(line, 'Write it like: random 1 to 6'); next(); const b = sum(); return Math.floor(Math.random() * (b - a + 1)) + a; }
+      if (t.v === 'item') { const n = sum(); if (!peek() || peek().v !== 'of') throw new LangError(line, 'Write it like: item 1 of fruits'); next(); const l = atom(); if (!Array.isArray(l)) throw new LangError(line, '"item … of" needs a list.'); if (n < 1 || n > l.length) throw new LangError(line, `The list only has ${l.length} item(s), so there is no item ${n}.`); return l[n - 1]; }
+      if (t.v === 'length') { if (peek() && peek().v === 'of') next(); const l = atom(); return Array.isArray(l) || typeof l === 'string' ? l.length : String(l).length; }
+      if (t.v === 'round') return Math.round(atom());
+      if (t.v === 'list') { const items = []; if (!peek()) return items; items.push(sum()); while (peek() && peek().v === ',') { next(); items.push(sum()); } return items; }
+      if (COLORS[t.v] && !(t.v in vars)) return t.v;
+      if (t.v === 'yes' || t.v === 'true') return true; if (t.v === 'no' || t.v === 'false') return false;
+      if (t.v in vars) return vars[t.v];
+      const s = suggest(t.v, Object.keys(vars)); throw new LangError(line, `"${t.v}" has no value yet. Use "set ${t.v} to …" first.` + (s ? ` Or did you mean "${s}"?` : ''));
+    }
+    throw new LangError(line, `I didn't expect "${t.v}" here.`); };
+  const prod = () => { let v = atom(); while (peek() && peek().t === 'op' && '*/%'.includes(peek().v)) { const o = next().v, r = atom(); if (o === '/' && r === 0) throw new LangError(line, 'You can\'t divide by 0.'); v = o === '*' ? v * r : o === '/' ? v / r : v % r; } return v; };
+  const sum = () => { let v = prod(); while (peek() && peek().t === 'op' && '+-'.includes(peek().v)) { const o = next().v, r = prod(); v = o === '+' ? (typeof v === 'string' || typeof r === 'string' ? String(v) + String(r) : v + r) : v - r; } return v; };
+  const cmp = () => { const a = sum(); if (!peek() || peek().v !== 'is') return a; next(); let neg = false; if (peek() && peek().v === 'not') { next(); neg = true; }
+    let r; if (peek() && (peek().v === 'more' || peek().v === 'less')) { const m = next().v; if (peek() && peek().v === 'than') next(); const b = sum(); r = m === 'more' ? a > b : a < b; } else { const b = sum(); r = String(a).toLowerCase() === String(b).toLowerCase(); } return neg ? !r : r; };
+  const logic = () => { let v = cmp(); while (peek() && (peek().v === 'and' || peek().v === 'or')) { const o = next().v, r = cmp(); v = o === 'and' ? v && r : v || r; } return v; };
+  const v = logic(); if (i < tk.length && !stopAt.includes(tk[i].v)) throw new LangError(line, `I didn't understand "${tk.slice(i).map(x => x.t === 'str' ? '"' + x.v + '"' : x.v).join(' ')}" at the end of this line.`);
+  return { v, rest: tk.slice(i) };
+}
+const E = (tk, vars, line) => evalExpr(tk, vars, line).v;
+const split = (tk, word) => { const i = tk.findIndex(t => t.t === 'word' && t.v === word); return i < 0 ? null : [tk.slice(0, i), tk.slice(i + 1)]; };
+// ---------- running ----------
+let running = null;
+const stage = document.getElementById('stage'), g = stage.getContext('2d'), out = document.getElementById('out'), btns = document.getElementById('btns');
+const print = (t, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; out.append(d); out.scrollTop = out.scrollHeight; };
+function askUser(q) { return new Promise(res => { const d = document.createElement('div'); d.className = 'ask'; const i = document.createElement('input'); i.placeholder = q; const b = document.createElement('button'); b.textContent = 'OK'; d.append(i, b); print('❓ ' + q, 'i'); out.append(d); i.focus(); const done = () => { d.remove(); print('› ' + i.value, 'i'); res(i.value); }; b.onclick = done; i.onkeydown = e => e.key === 'Enter' && done(); running && running.waits.push(() => { d.remove(); res(''); }); }); }
+const col = (c, line) => { if (c == null) return '#ffffff'; const s = String(c).toLowerCase(); if (COLORS[s]) return COLORS[s]; if (/^#[0-9a-f]{3,6}$/.test(s)) return s; throw new LangError(line, `I don't know the colour "${c}". Try red, orange, yellow, green, blue, purple, pink, white, black, grey, brown, sky, gold, navy or teal.`); };
+async function exec(body, vars, prog) {
+  for (const n of body) {
+    if (prog.stopped) throw 'stop';
+    if (++prog.ops % 300 === 0) await new Promise(r => setTimeout(r, 0));
+    if (prog.ops > 2e6) throw new LangError(n.line, 'This program ran for very long — maybe a "repeat while" that never stops?');
+    prog.line = n.line; const tk = n.tk, w = n.word, rest = tk.slice(1);
+    switch (w) {
+      case 'say': { if (!rest.length) throw new LangError(n.line, 'Say what? Write something after "say", like: say "hello"'); const v = E(rest, vars, n.line); print(Array.isArray(v) ? v.join(', ') : v === true ? 'yes' : v === false ? 'no' : String(v)); break; }
+      case 'ask': { const nm = rest[0]; if (!nm || nm.t !== 'word') throw new LangError(n.line, 'Write it like: ask name "What is your name?"'); const q = rest.length > 1 ? E(rest.slice(1), vars, n.line) : nm.v + '?'; const a = await askUser(String(q)); vars[nm.v] = a !== '' && !isNaN(+a) ? +a : a; break; }
+      case 'set': { const p = split(rest, 'to'); if (!p || p[0].length !== 1 || p[0][0].t !== 'word') throw new LangError(n.line, 'Write it like: set score to 0'); if (KW.includes(p[0][0].v) && !['text', 'size', 'color'].includes(p[0][0].v)) throw new LangError(n.line, `"${p[0][0].v}" is one of TrimangeeLang's own words — pick another name.`); vars[p[0][0].v] = E(p[1], vars, n.line); break; }
+      case 'change': { const p = split(rest, 'by'); if (!p || p[0].length !== 1) throw new LangError(n.line, 'Write it like: change score by 1'); const k = p[0][0].v; if (!(k in vars)) throw new LangError(n.line, `"${k}" has no value yet. Use "set ${k} to 0" first.`); vars[k] = vars[k] + E(p[1], vars, n.line); break; }
+      case 'add': { const p = split(rest, 'to'); if (!p) throw new LangError(n.line, 'Write it like: add "apple" to fruits'); const k = p[1][0] && p[1][0].v; if (!Array.isArray(vars[k])) throw new LangError(n.line, `"${k}" is not a list. Make it with: set ${k} to list`); vars[k].push(E(p[0], vars, n.line)); break; }
+      case 'repeat': {
+        if (rest[0] && rest[0].v === 'while') { while (E(rest.slice(1), vars, n.line)) { await exec(n.body, vars, prog); if (prog.stopped) throw 'stop'; await new Promise(r => setTimeout(r, 0)); } }
+        else { const p = split(rest, 'times'); const k = E(p ? p[0] : rest, vars, n.line); if (typeof k !== 'number') throw new LangError(n.line, 'Write it like: repeat 5 times'); for (let i = 0; i < k; i++) await exec(n.body, vars, prog); }
+        break; }
+      case 'count': { const nm = rest[0]; const p = split(rest.slice(1), 'to'); if (!nm || !p || !p[0].length || p[0][0].v !== 'from') throw new LangError(n.line, 'Write it like: count i from 1 to 10'); const a = E(p[0].slice(1), vars, n.line), b = E(p[1], vars, n.line); for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) { vars[nm.v] = i; await exec(n.body, vars, prog); } break; }
+      case 'if': { if (E(rest, vars, n.line)) await exec(n.body, vars, prog); else if (n.elseBody) await exec(n.elseBody, vars, prog); break; }
+      case 'wait': { const s = E(rest, vars, n.line); await new Promise(r => { const t = setTimeout(r, Math.max(0, s) * 1000); prog.waits.push(() => { clearTimeout(t); r(); }); }); break; }
+      case 'background': { g.fillStyle = col(E(rest, vars, n.line), n.line); g.fillRect(0, 0, stage.width, stage.height); break; }
+      case 'clear': { g.clearRect(0, 0, stage.width, stage.height); g.fillStyle = '#000'; g.fillRect(0, 0, stage.width, stage.height); out.innerHTML = ''; break; }
+      case 'draw': draw(rest, vars, n.line); break;
+      case 'stop': throw 'stop';
+      case 'make': { const label = E(rest.slice(1), vars, n.line); const b = document.createElement('button'); b.textContent = label; b.onclick = () => { if (!prog.stopped) exec(n.body, vars, prog).catch(e => fail(e)); }; btns.append(b); break; }
+      case 'to': break;
+      case 'do': { const nm = rest[0] && rest[0].v; const f = prog.fns[nm]; if (!f) throw new LangError(n.line, `There is no word "${nm}". Make it with: to ${nm} … end`); await call(f, rest.slice(1), vars, prog, n.line); break; }
+      default: { const f = prog.fns[w]; if (f) { await call(f, rest, vars, prog, n.line); break; } throw new LangError(n.line, `I don't know the word "${w}".`); }
+    }
+  }
+}
+async function call(f, argTk, vars, prog, line) {
+  const params = f.tk.slice(2).filter(t => t.t === 'word' && t.v !== 'and' && t.v !== 'with').map(t => t.v);
+  const groups = [[]]; for (const t of argTk) { if (t.t === 'op' && t.v === ',' || (t.t === 'word' && t.v === 'and' && params.length > 1)) groups.push([]); else groups[groups.length - 1].push(t); }
+  const local = Object.create(vars); params.forEach((p, i) => { if (groups[i] && groups[i].length) local[p] = E(groups[i], vars, line); else throw new LangError(line, `"${f.tk[1].v}" needs ${params.length} thing(s): ${params.join(', ')}.`); });
+  await exec(f.body, local, prog);
+}
+function draw(tk, vars, line) {
+  const shape = tk[0] && tk[0].v; const get = (w, def) => { const i = tk.findIndex((t, j) => j > 0 && t.t === 'word' && t.v === w); if (i < 0) return def; let j = i + 1; const stop = ['at', 'size', 'color', 'colour', 'to', 'from']; const part = []; while (j < tk.length && !(tk[j].t === 'word' && stop.includes(tk[j].v))) part.push(tk[j++]); return part; };
+  const two = (part, what) => { const a = []; let cur = []; for (const t of part) { if (t.t === 'op' && t.v === ',') { a.push(cur); cur = []; } else cur.push(t); } a.push(cur); if (a.length === 1 && part.length >= 2 && part.length <= 3) { const x = [part[0]], y = part.slice(1); return [E(x, vars, line), E(y, vars, line)]; } if (a.length !== 2) throw new LangError(line, `Write the ${what} as two numbers, like: at 100 50`); return a.map(p => E(p, vars, line)); };
+  const at = get('at'), sz = get('size'), c = get('color') || get('colour');
+  const [x, y] = at ? two(at, 'place') : [stage.width / 2, stage.height / 2]; const s = sz ? E(sz, vars, line) : 30; g.fillStyle = g.strokeStyle = col(c ? E(c, vars, line) : 'white', line);
+  if (shape === 'circle') { g.beginPath(); g.arc(x, y, s, 0, Math.PI * 2); g.fill(); }
+  else if (shape === 'square') g.fillRect(x - s / 2, y - s / 2, s, s);
+  else if (shape === 'text') { const txt = E(tk.slice(1, tk.findIndex((t, j) => j > 0 && t.t === 'word' && ['at', 'size', 'color', 'colour'].includes(t.v)) >>> 0 || tk.length), vars, line); g.font = `${sz ? s : 24}px system-ui`; g.fillText(String(txt), x, y); }
+  else if (shape === 'line') { const f = get('from'), t = get('to'); if (!f || !t) throw new LangError(line, 'Write it like: draw line from 0 0 to 100 100 color yellow'); const [a, b] = two(f, 'start'), [cx, cy] = two(t, 'end'); g.lineWidth = sz ? s : 3; g.beginPath(); g.moveTo(a, b); g.lineTo(cx, cy); g.stroke(); }
+  else throw new LangError(line, 'You can draw a circle, square, text or line. Like: draw circle at 100 100 size 30 color red');
+}
+function fail(e) { if (e === 'stop') { print('■ Stopped', 'i'); return; } if (e instanceof LangError) { print(`Line ${e.line}: ${e.message}`, 'e'); markErr(e.line); } else { print('Something went wrong: ' + e.message, 'e'); console.error(e); } }
+async function runProgram(src) {
+  stopProgram(); out.innerHTML = ''; btns.innerHTML = ''; g.fillStyle = '#000'; g.fillRect(0, 0, stage.width, stage.height); markErr(0);
+  let p; try { p = parse(src); } catch (e) { return fail(e); }
+  const prog = running = { stopped: false, ops: 0, waits: [], fns: p.fns, line: 0 }; setRunning(true);
+  try { await exec(p.root.body, {}, prog); if (!prog.stopped && !btns.children.length) print('✔ Done', 'i'); else if (btns.children.length) print('Your buttons are ready ↑', 'i'); } catch (e) { fail(e); }
+  if (!btns.children.length) setRunning(false);
+}
+function stopProgram() { if (running) { running.stopped = true; running.waits.forEach(f => f()); running = null; } setRunning(false); }
+// =====================================================================================
+//  the IDE
+// =====================================================================================
+const Store = (() => { const P = (() => { try { return parent !== window && parent.API && parent.Tri ? parent : null; } catch { return null; } })(); const path = k => `/Users/${P.Tri.Settings.user}/.tri/apps/${k}.json`;
+  return { P, async get(k, d) { if (P) try { return await P.API.readJSON(path(k), d); } catch {} try { const v = localStorage.getItem('tri:' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, async set(k, v) { if (P) try { return await P.API.writeJSON(path(k), v); } catch {} try { localStorage.setItem('tri:' + k, JSON.stringify(v)); } catch {} } }; })();
+const $ = s => document.querySelector(s); const code = $('#code'), hl = $('#hl'), gut = $('#gut');
+let progs = [], cur = 0, errLine = 0, saveT;
+const LESSONS = [
+  ['1. Say hello', 'say "Hello!"\nsay "I am learning TrimangeeLang"\nsay 2 + 3', 'Press ▶ Run. "say" shows words or numbers.'],
+  ['2. Boxes for things', 'set name to "Adithya"\nset age to 12\nsay "Hi " + name\nchange age by 1\nsay "Next year you will be " + age', 'set puts a value in a named box. change adds to it.'],
+  ['3. Asking', 'ask name "What is your name?"\nsay "Nice to meet you, " + name', 'ask waits for an answer and keeps it in a box.'],
+  ['4. Repeat', 'repeat 3 times\n  say "Hip hip hooray!"\nend', 'The steps between repeat and end happen again and again.'],
+  ['5. Counting', 'count i from 1 to 5\n  say i + " x 7 = " + i * 7\nend', 'count gives the box i a new number each time.'],
+  ['6. If', 'ask n "Pick a number"\nif n is more than 10\n  say "That is big!"\nelse\n  say "That is small."\nend', 'if checks something. else is what happens if it is not true.'],
+  ['7. Drawing', 'background navy\ndraw circle at 240 180 size 80 color yellow\ndraw square at 100 100 size 60 color red\ndraw text "Hi!" at 200 330 color white', 'The stage is 480 wide and 360 tall. 0 0 is the top left.'],
+  ['8. Animation', 'set x to 0\nrepeat 48 times\n  background black\n  draw circle at x 180 size 25 color sky\n  change x by 10\n  wait 0.05\nend', 'Clear, draw, move, wait — that is how cartoons work.'],
+  ['9. Buttons', 'set score to 0\nmake button "Tap me"\n  change score by 1\n  say "Score: " + score\nend', 'make button puts a button under the stage. Its steps run when you tap it.'],
+  ['10. Your own words', 'to greet who\n  say "Hello, " + who + "!"\nend\n\ngreet "Tarun"\ngreet "Arjun"', 'to … end makes a new word. Then use it like any other word.'],
+  ['11. Lists', 'set clouds to list "cumulus", "cirrus", "stratus"\nadd "nimbus" to clouds\nsay length of clouds\nsay item 2 of clouds\ncount i from 1 to length of clouds\n  say i + ". " + item i of clouds\nend', 'A list keeps many things in one box.'],
+  ['12. Random', 'set roll to random 1 to 6\nsay "You rolled " + roll\nif roll is 6\n  say "Lucky!"\nend', 'random picks a number. Run it a few times.'] ];
+const EXAMPLES = [
+  ['🎲 Dice game', 'set wins to 0\nmake button "Roll"\n  set me to random 1 to 6\n  set pc to random 1 to 6\n  say "You: " + me + "   PC: " + pc\n  if me is more than pc\n    change wins by 1\n    say "You win! Wins: " + wins\n  end\nend'],
+  ['🌧 Rain', 'repeat 200 times\n  background navy\n  repeat 30 times\n    set x to random 0 to 480\n    set y to random 0 to 360\n    draw line from x y to x - 4 y + 14 color sky size 2\n  end\n  wait 0.05\nend'],
+  ['⛈ Storm counter', 'ask seconds "Seconds between lightning and thunder?"\nset km to round seconds / 3\nsay "The storm is about " + km + " km away"\nif km is less than 3\n  say "Go inside!"\nend'],
+  ['🎯 Guess my number', 'set secret to random 1 to 20\nset guess to 0\nset tries to 0\nrepeat while guess is not secret\n  ask guess "Guess 1 to 20"\n  change tries by 1\n  if guess is more than secret\n    say "Lower!"\n  end\n  if guess is less than secret\n    say "Higher!"\n  end\nend\nsay "Yes! " + tries + " tries."'] ];
+function hi(src) { return src.split('\n').map((l, i) => { const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const m = l.match(/^(\s*)(.*?)(#.*)?$/); let body = esc(m[2] || '');
+  body = body.replace(/("[^"]*"?)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]+\b)/g, (x, s, n, w) => s ? `<span class="s">${s}</span>` : n ? `<span class="n">${n}</span>` : KW.includes(w.toLowerCase()) ? `<span class="k">${w}</span>` : COLORS[w.toLowerCase()] ? `<span class="f">${w}</span>` : w);
+  if (/^note\b/i.test(m[2] || '')) body = `<span class="c">${esc(m[2])}</span>`;
+  return (i + 1 === errLine ? '<span class="bad">' : '') + esc(m[1]) + body + (m[3] ? `<span class="c">${esc(m[3])}</span>` : '') + (i + 1 === errLine ? '</span>' : ''); }).join('\n') + '\n'; }
+function refresh() { hl.innerHTML = hi(code.value); const n = code.value.split('\n').length; gut.innerHTML = Array.from({ length: n }, (_, i) => `<div class="${i + 1 === errLine ? 'err' : ''}">${i + 1}</div>`).join(''); code.style.height = Math.max(code.parentNode.clientHeight, n * 22 + 30) + 'px'; code.style.width = Math.max(code.parentNode.clientWidth, Math.max(...code.value.split('\n').map(l => l.length)) * 8.5 + 40) + 'px'; }
+function markErr(l) { errLine = l; refresh(); }
+$('#wrap').onscroll = () => { gut.scrollTop = $('#wrap').scrollTop; };
+code.oninput = () => { errLine = 0; refresh(); progs[cur].code = code.value; clearTimeout(saveT); saveT = setTimeout(() => Store.set('trimangeelang', { progs, cur }), 500); };
+code.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); }
+  if (e.key === 'Enter') { const before = code.value.slice(0, code.selectionStart).split('\n').pop(); let ind = before.match(/^\s*/)[0]; if (/^\s*(repeat|if|count|to|else|make button)\b/i.test(before)) ind += '  '; e.preventDefault(); document.execCommand('insertText', false, '\n' + ind); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); $('#run').click(); } };
+function setRunning(on) { $('#run').style.display = on ? 'none' : ''; $('#stop').style.display = on ? '' : 'none'; }
+$('#run').onclick = () => runProgram(code.value); $('#stop').onclick = () => { stopProgram(); btns.innerHTML = ''; print('■ Stopped', 'i'); };
+function drawProgs() { $('#progs').innerHTML = progs.map((p, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${p.name.replace(/</g, '&lt;')}</option>`).join(''); }
+function load(i) { cur = i; code.value = progs[i].code; errLine = 0; refresh(); drawProgs(); }
+$('#progs').onchange = e => load(+e.target.value);
+$('#newp').onclick = () => { progs.push({ name: 'My program ' + (progs.length + 1), code: 'say "Hello!"\n' }); load(progs.length - 1); Store.set('trimangeelang', { progs, cur }); };
+$('#rename').onclick = () => { const n = prompt('Name this program', progs[cur].name); if (n) { progs[cur].name = n; drawProgs(); Store.set('trimangeelang', { progs, cur }); } };
+function lessonList(box, list, isL) { for (const [t, c, tip] of list) { const d = document.createElement('div'); d.className = 'ls'; d.innerHTML = t.replace(/</g, '&lt;') + (tip ? `<small>${tip}</small>` : ''); d.onclick = () => { progs.push({ name: t.replace(/^\d+\.\s*/, ''), code: c }); load(progs.length - 1); document.querySelectorAll('.ls').forEach(x => x.classList.toggle('on', x === d)); out.innerHTML = ''; print('Press ▶ Run to try it, then change things and run again.', 'i'); }; box.append(d); } }
+lessonList($('#lessons'), LESSONS, true); lessonList($('#examples'), EXAMPLES.map(([t, c]) => [t, c, '']), false);
+$('#helpBtn').onclick = () => { const h = $('#help'); h.style.display = h.style.display === 'block' ? 'none' : 'block'; };
+$('#help').innerHTML = `<div style="display:flex"><h2 style="margin:0 0 10px">📖 Every word in TrimangeeLang</h2><span style="flex:1"></span><button onclick="this.closest('#help').style.display='none'">✕</button></div><p style="color:var(--muted)">One instruction per line. No brackets, no semicolons. Blocks (repeat, if, count, to, make button) end with a line that says <b>end</b>. Lines starting with # or note are notes for you.</p><table>${[
+  ['say "hi"', 'Show words, numbers or lists'], ['ask name "Your name?"', 'Ask a question and keep the answer in name'], ['set score to 0', 'Put a value in a box'], ['change score by 1', 'Add to a box (use -1 to take away)'],
+  ['repeat 5 times … end', 'Do the steps 5 times'], ['repeat while x is less than 10 … end', 'Keep going while something is true'], ['count i from 1 to 10 … end', 'Go through numbers, one at a time'],
+  ['if x is 5 … else … end', 'Choose what to do'], ['is · is not · is more than · is less than · and · or', 'Ways to compare'], ['wait 1', 'Wait 1 second (0.5 is half a second)'],
+  ['background blue', 'Fill the stage with a colour'], ['draw circle at 100 50 size 20 color red', 'Draw a circle (size is the radius)'], ['draw square at 100 50 size 40 color green', 'Draw a square'], ['draw text "hi" at 20 40 size 30 color white', 'Write on the stage'], ['draw line from 0 0 to 100 100 color yellow size 3', 'Draw a line'], ['clear', 'Wipe the stage and the words'],
+  ['make button "Go" … end', 'A button that runs its steps when tapped'], ['to greet who … end', 'Make your own word (with things it needs)'], ['greet "Sam"', 'Use your word'],
+  ['set l to list 1, 2, 3 · add 4 to l · item 2 of l · length of l', 'Lists'], ['random 1 to 6 · round 3.7', 'Random numbers and rounding'], ['"a" + "b"', 'Join text together'], ['stop', 'Stop the program']
+].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table><p style="color:var(--muted)">Colours: ${Object.keys(COLORS).join(', ')}. Press Ctrl+Enter to run.</p>`;
+$('#web').onclick = async () => { const name = progs[cur].name.replace(/[\\/:*?"<>|]/g, ''); const scriptSrc = document.querySelectorAll('script')[0].textContent; const engine = scriptSrc.slice(0, scriptSrc.indexOf('//  the IDE'));
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${name}</title><style>body{margin:0;background:#11131a;color:#eee;font:15px system-ui;display:flex;flex-direction:column;align-items:center;padding:16px}canvas{width:min(640px,96vw);background:#000;border-radius:10px}#btns{display:flex;gap:6px;margin:8px}#btns button{background:#facc15;border:0;border-radius:7px;padding:7px 14px;font-weight:600}#out{width:min(640px,96vw);font:14px/1.5 monospace}.e{color:#f88}.i{color:#999}.ask{display:flex;gap:6px}</style></head><body><canvas id="stage" width="480" height="360"></canvas><div id="btns"></div><div id="out"></div><script>${engine}\nfunction setRunning(){}\nfunction markErr(){}\nrunProgram(${JSON.stringify(code.value)});<\/script></body></html>`;
+  if (Store.P) { const p = `/Users/${Store.P.Tri.Settings.user}/Documents/${name}.html`; await Store.P.API.write(p, html); print('Saved as a web page: Documents › ' + name + '.html', 'i'); }
+  else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' })); a.download = name + '.html'; a.click(); } };
+addEventListener('resize', refresh);
+(async () => { const s = await Store.get('trimangeelang', null); if (s && s.progs && s.progs.length) { progs = s.progs; cur = Math.min(s.cur || 0, progs.length - 1); } else { progs = [{ name: 'Hello', code: LESSONS[0][1] }]; cur = 0; }
+  load(cur); print('👋 Welcome! Pick a lesson on the left, or press ▶ Run.', 'i'); })();
+</script></body></html>

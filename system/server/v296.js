@@ -162,6 +162,7 @@ module.exports = function ({ json, dataRoot, resolve, routes }) {
   // ================================================================== scheduled scans and backups
   const due = (last, every) => Date.now() - last > every;
   async function schedule() {
+    if (global.__triGameMode) return;   // 2.9.9: game mode pauses scheduled scans, backups and updates
     if (!ISO) return; const s = S(); const g = TG(); const now = new Date();
     // weekly (or daily) quick scan at the chosen hour; catches up later the same week if the PC was off
     if (g && s.sched.on && g.installed() && g.hasDefs() && !(g.active && !g.active.done)) {

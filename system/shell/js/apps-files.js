@@ -190,6 +190,7 @@
           window.TriGuard ? { label: 'Scan with TriGuard', icon: I.U.shield, run: () => TriGuard.scanPaths(sel.has(p) ? [...sel] : [p]) } : null,
           !it.dir && window.TriOCR && /\.(png|jpe?g|webp|bmp|gif|tiff?)$/i.test(it.name) ? { label: 'Copy text from picture', icon: I.U.copy, run: () => TriOCR.fromFile(p, win.body) } : null,
           !it.dir && window.TriNearby ? { label: 'Send to a nearby PC', icon: I.U.share || I.U.globe, run: () => TriNearby.send((sel.has(p) ? [...sel] : [p]).filter(x => !x.endsWith('/'))) } : null,
+          ...(window.TriFilesExtra || []).flatMap(f => { try { return f(p, it, sel) || []; } catch { return []; } }),
           '-', { label: 'Properties', icon: I.U.info, run: () => props(it, p) }]);
       }
       async function props(it, p) {

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2300d4ee%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a21caf%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22url%28%23g%29%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%2233%22%20font-size%3D%2224%22%20text-anchor%3D%22middle%22%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E"><title>TriMind</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root { --bg:#05060b; --panel:#0c0f1a; --line:#1c2238; --text:#e6f1ff; --muted:#7f8bb0; --c1:#00f0ff; --c2:#ff2bd6; --c3:#8aff3c; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; overflow: hidden; }
+#app { display: grid; grid-template-columns: 320px 1fr 300px; height: 100%; gap: 0; }
+.col { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: auto; } .col + .col { border-left: 1px solid var(--line); }
+h1 { margin: 0; font-size: 20px; letter-spacing: .04em; background: linear-gradient(90deg, var(--c1), var(--c2)); -webkit-background-clip: text; color: transparent; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+#pad { width: 280px; height: 280px; background: #000; border-radius: 12px; border: 1px solid #22304f; box-shadow: 0 0 24px rgba(0,240,255,.15) inset; touch-action: none; cursor: crosshair; display: block; }
+button { font: inherit; color: var(--text); background: #121831; border: 1px solid #25305a; border-radius: 8px; padding: 6px 12px; cursor: default; } button:hover { border-color: var(--c1); box-shadow: 0 0 10px rgba(0,240,255,.35); }
+button.pri { background: linear-gradient(90deg, #00b3cc, #b5179e); border: 0; font-weight: 600; }
+.digits { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; } .digits button { padding: 6px 0; }
+#guess { font-size: 64px; font-weight: 800; text-align: center; line-height: 1; color: var(--c1); text-shadow: 0 0 18px var(--c1); min-height: 64px; }
+.bars div { display: flex; align-items: center; gap: 6px; font: 12px ui-monospace, monospace; margin: 2px 0; } .bars i { display: block; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--c1), var(--c2)); box-shadow: 0 0 8px rgba(255,43,214,.6); }
+#net { width: 100%; height: 100%; display: block; }
+.stat { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; } .stat b { color: var(--c3); font-family: ui-monospace, monospace; }
+#chart { width: 100%; height: 110px; display: block; }
+.muted { color: var(--muted); font-size: 12.5px; }
+input[type=range] { width: 100%; accent-color: var(--c2); }
+#mini { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; } #mini canvas { width: 100%; image-rendering: pixelated; border-radius: 3px; background: #000; }
+</style></head><body>
+<div id="app">
+  <div class="col">
+    <h1>🧠 TriMind</h1>
+    <div class="muted">A real neural network — 784 inputs → 16 hidden → 10 outputs — learning to read digits, live, right here.</div>
+    <canvas id="pad" width="280" height="280"></canvas>
+    <div style="display:flex;gap:6px"><button id="clear">Clear</button><span style="flex:1"></span><span class="muted" style="align-self:center">Draw a digit 0–9</span></div>
+    <div class="card"><div class="muted" style="margin-bottom:6px">Teach it: what did you draw?</div><div class="digits" id="teach"></div><div class="muted" id="taught" style="margin-top:6px"></div></div>
+  </div>
+  <div class="col" style="padding:0"><canvas id="net"></canvas></div>
+  <div class="col">
+    <div class="card"><div class="muted">I think it's a…</div><div id="guess">?</div><div class="bars" id="bars"></div></div>
+    <div class="card">
+      <div style="display:flex;gap:6px;margin-bottom:8px"><button class="pri" id="train">▶ Train</button><button id="reset" title="Forget everything and start with random weights">↺ Reset</button></div>
+      <div class="stat">Accuracy (test digits) <b id="acc">–</b></div><div class="stat">Training rounds <b id="ep">0</b></div><div class="stat">Examples <b id="nex">0</b></div><div class="stat">Your drawings <b id="nyou">0</b></div>
+      <div class="muted" style="margin-top:6px">Learning speed <span id="lrv"></span></div><input type="range" id="lr" min="-3" max="0" step=".1" value="-0.7">
+      <canvas id="chart" width="560" height="220"></canvas>
+    </div>
+    <div class="card"><div class="muted" style="margin-bottom:6px">What it sees (28 × 28)</div><div id="mini"></div></div>
+  </div>
+</div>
+<script>
+// =============================== the network, from scratch ===============================
+const NI = 784, NH = 16, NO = 10;
+let W1, B1, W2, B2;
+const rnd = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+function init() { W1 = new Float32Array(NH * NI).map(() => rnd() * Math.sqrt(2 / NI)); B1 = new Float32Array(NH); W2 = new Float32Array(NO * NH).map(() => rnd() * Math.sqrt(2 / NH)); B2 = new Float32Array(NO); }
+function forward(x) {
+  const h = new Float32Array(NH), o = new Float32Array(NO);
+  for (let j = 0; j < NH; j++) { let s = B1[j]; const r = j * NI; for (let i = 0; i < NI; i++) s += W1[r + i] * x[i]; h[j] = s > 0 ? s : 0.01 * s; }            // leaky ReLU
+  let mx = -1e9; for (let k = 0; k < NO; k++) { let s = B2[k]; for (let j = 0; j < NH; j++) s += W2[k * NH + j] * h[j]; o[k] = s; if (s > mx) mx = s; }
+  let sum = 0; for (let k = 0; k < NO; k++) { o[k] = Math.exp(o[k] - mx); sum += o[k]; } for (let k = 0; k < NO; k++) o[k] /= sum;                           // softmax
+  return { h, o };
+}
+function trainOne(x, y, lr) {   // one step of gradient descent (cross-entropy loss)
+  const { h, o } = forward(x); const dO = new Float32Array(NO); for (let k = 0; k < NO; k++) dO[k] = o[k] - (k === y ? 1 : 0);
+  const dH = new Float32Array(NH);
+  for (let k = 0; k < NO; k++) { const g = dO[k]; for (let j = 0; j < NH; j++) { dH[j] += g * W2[k * NH + j]; W2[k * NH + j] -= lr * g * h[j]; } B2[k] -= lr * g; }
+  for (let j = 0; j < NH; j++) { const g = dH[j] * (h[j] > 0 ? 1 : 0.01); if (!g) continue; const r = j * NI; for (let i = 0; i < NI; i++) if (x[i]) W1[r + i] -= lr * g * x[i]; B1[j] -= lr * g; }
+  return -Math.log(o[y] + 1e-9);
+}
+// =============================== data: made-up digits + yours ===============================
+const FONTS = ['system-ui', 'Georgia', 'Courier New', 'Arial', 'Times New Roman', 'Verdana', 'Trebuchet MS', 'Comic Sans MS', 'serif', 'sans-serif', 'monospace', 'cursive'];
+const tmp = document.createElement('canvas'); tmp.width = tmp.height = 28; const tc = tmp.getContext('2d', { willReadFrequently: true });
+function synth(d) {   // draw a digit in a random font, size, angle, thickness and place → 28×28
+  tc.setTransform(1, 0, 0, 1, 0, 0); tc.fillStyle = '#000'; tc.fillRect(0, 0, 28, 28);
+  tc.translate(14 + rnd() * 1.6, 15 + rnd() * 1.6); tc.rotate(rnd() * .2); tc.scale(1 + rnd() * .08, 1 + rnd() * .08);
+  const f = FONTS[Math.floor(Math.random() * FONTS.length)]; tc.font = `${Math.random() < .5 ? 'bold ' : ''}${19 + Math.random() * 4}px "${f}"`; tc.textAlign = 'center'; tc.textBaseline = 'middle';
+  tc.fillStyle = '#fff'; tc.strokeStyle = '#fff'; tc.lineWidth = Math.random() * 1.6; tc.fillText(String(d), 0, 0); if (tc.lineWidth > .4) tc.strokeText(String(d), 0, 0);
+  return centre(tc.getImageData(0, 0, 28, 28).data);
+}
+// like MNIST: fit the ink into 20×20 and centre it by its centre of mass
+function centre(px, w = 28, h = 28) {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4] > 30) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const out = new Float32Array(784); if (x1 < 0) return out;
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, s = 20 / Math.max(bw, bh);
+  const c = document.createElement('canvas'); c.width = c.height = 28; const cx = c.getContext('2d', { willReadFrequently: true });
+  const src = document.createElement('canvas'); src.width = w; src.height = h; const id = new ImageData(new Uint8ClampedArray(px), w, h); src.getContext('2d').putImageData(id, 0, 0);
+  cx.fillStyle = '#000'; cx.fillRect(0, 0, 28, 28); cx.imageSmoothingEnabled = true; cx.drawImage(src, x0, y0, bw, bh, 14 - bw * s / 2, 14 - bh * s / 2, bw * s, bh * s);
+  const d = cx.getImageData(0, 0, 28, 28).data; let mx = 0, my = 0, m = 0; for (let i = 0; i < 784; i++) { const v = d[i * 4] / 255; out[i] = v; m += v; mx += (i % 28) * v; my += Math.floor(i / 28) * v; }
+  if (!m) return out; const dx = Math.round(14 - mx / m), dy = Math.round(14 - my / m); if (!dx && !dy) return out;
+  const sh = new Float32Array(784); for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) { const sx = x - dx, sy = y - dy; if (sx >= 0 && sx < 28 && sy >= 0 && sy < 28) sh[y * 28 + x] = out[sy * 28 + sx]; } return sh;
+}
+let train = [], test = [], mine = [];
+function makeData() { train = []; test = []; for (let i = 0; i < 3000; i++) { const d = i % 10; train.push({ x: synth(d), y: d }); } for (let i = 0; i < 500; i++) { const d = i % 10; test.push({ x: synth(d), y: d }); } }
+// =============================== drawing pad ===============================
+const pad = document.getElementById('pad'), pc = pad.getContext('2d', { willReadFrequently: true }); let down = false, last = null;
+const clearPad = () => { pc.fillStyle = '#000'; pc.fillRect(0, 0, 280, 280); showGuess(null); };
+pad.onpointerdown = e => { down = true; pad.setPointerCapture(e.pointerId); last = [e.offsetX, e.offsetY]; dot(e.offsetX, e.offsetY); };
+pad.onpointermove = e => { if (!down) return; pc.strokeStyle = '#fff'; pc.lineWidth = 20; pc.lineCap = 'round'; pc.shadowColor = '#00f0ff'; pc.shadowBlur = 8; pc.beginPath(); pc.moveTo(...last); pc.lineTo(e.offsetX, e.offsetY); pc.stroke(); pc.shadowBlur = 0; last = [e.offsetX, e.offsetY]; live(); };
+pad.onpointerup = () => { down = false; live(); };
+const dot = (x, y) => { pc.fillStyle = '#fff'; pc.beginPath(); pc.arc(x, y, 10, 0, 7); pc.fill(); live(); };
+const padInput = () => centre(pc.getImageData(0, 0, 280, 280).data, 280, 280);
+let liveT = 0; function live() { const now = performance.now(); if (now - liveT < 40) return; liveT = now; const x = padInput(); if (!x.some(v => v > .05)) return showGuess(null); showGuess(x); }
+document.getElementById('clear').onclick = clearPad;
+const teach = document.getElementById('teach');
+for (let d = 0; d < 10; d++) { const b = document.createElement('button'); b.textContent = d; b.onclick = () => { const x = padInput(); if (!x.some(v => v > .05)) return; mine.push({ x, y: d }); for (let k = 0; k < 12; k++) trainOne(x, d, lr()); document.getElementById('taught').textContent = `Learned: that was a ${d}. Draw another!`; save(); stats(); clearPad(); }; teach.append(b); }
+// =============================== showing what it thinks ===============================
+const net = document.getElementById('net'), nc = net.getContext('2d'); let lastFwd = null, lastX = null;
+function showGuess(x) {
+  const bars = document.getElementById('bars'); bars.innerHTML = '';
+  if (!x) { document.getElementById('guess').textContent = '?'; lastFwd = null; lastX = null; drawNet(); return; }
+  const f = forward(x); lastFwd = f; lastX = x; let best = 0; for (let k = 1; k < 10; k++) if (f.o[k] > f.o[best]) best = k;
+  document.getElementById('guess').textContent = best;
+  for (let k = 0; k < 10; k++) bars.insertAdjacentHTML('beforeend', `<div><span>${k}</span><i style="width:${Math.max(1, f.o[k] * 200)}px;opacity:${k === best ? 1 : .55}"></i><span>${(f.o[k] * 100).toFixed(0)}%</span></div>`);
+  drawNet();
+}
+function drawNet() {
+  const W = net.width = net.clientWidth * devicePixelRatio, H = net.height = net.clientHeight * devicePixelRatio; nc.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  const w = W / devicePixelRatio, h = H / devicePixelRatio; nc.fillStyle = '#05060b'; nc.fillRect(0, 0, w, h);
+  // input image on the left
+  const s = Math.min(8, (h - 80) / 28), ix = 24, iy = (h - 28 * s) / 2;
+  for (let i = 0; i < 784; i++) { const v = lastX ? lastX[i] : 0; if (v < .02) continue; nc.fillStyle = `rgba(0,240,255,${v})`; nc.fillRect(ix + (i % 28) * s, iy + Math.floor(i / 28) * s, s - .5, s - .5); }
+  nc.strokeStyle = '#1c2a4a'; nc.strokeRect(ix - 1, iy - 1, 28 * s + 2, 28 * s + 2);
+  const hx = w * .55, ox = w - 60, hy = j => 40 + j * (h - 80) / (NH - 1), oy = k => 50 + k * (h - 100) / 9;
+  const act = lastFwd ? lastFwd.h : new Float32Array(NH); const amax = Math.max(1e-6, ...act);
+  // weights: input → hidden (a few strongest per hidden node, from the ink)
+  nc.globalCompositeOperation = 'lighter';
+  for (let j = 0; j < NH; j++) { const a = act[j] / amax; if (lastX && a > .05) for (let i = 0; i < 784; i += 3) { if (lastX[i] < .3) continue; const wv = W1[j * NI + i]; if (Math.abs(wv) < .06) continue;
+      nc.strokeStyle = wv > 0 ? `rgba(0,240,255,${Math.min(.5, a * Math.abs(wv) * 2)})` : `rgba(255,43,214,${Math.min(.5, a * Math.abs(wv) * 2)})`; nc.lineWidth = .6; nc.beginPath(); nc.moveTo(ix + (i % 28) * s + s / 2, iy + Math.floor(i / 28) * s + s / 2); nc.lineTo(hx, hy(j)); nc.stroke(); } }
+  // hidden → output
+  for (let j = 0; j < NH; j++) for (let k = 0; k < NO; k++) { const wv = W2[k * NH + j]; const a = lastFwd ? (act[j] / amax) * (lastFwd.o[k] * .8 + .2) : .15; nc.strokeStyle = wv > 0 ? `rgba(138,255,60,${Math.min(.8, a * Math.abs(wv) * .6)})` : `rgba(255,43,214,${Math.min(.8, a * Math.abs(wv) * .6)})`; nc.lineWidth = Math.min(3, Math.abs(wv) * 1.2); nc.beginPath(); nc.moveTo(hx, hy(j)); nc.lineTo(ox, oy(k)); nc.stroke(); }
+  nc.globalCompositeOperation = 'source-over';
+  // hidden nodes, with a tiny picture of what each one looks for
+  for (let j = 0; j < NH; j++) { const a = act[j] / amax; nc.shadowColor = '#ff2bd6'; nc.shadowBlur = 18 * a; nc.fillStyle = `rgb(${40 + 215 * a},${40 + 3 * a},${80 + 134 * a})`; nc.beginPath(); nc.arc(hx, hy(j), 9, 0, 7); nc.fill(); nc.shadowBlur = 0;
+    const ms = 1.1, mx = hx + 16, my = hy(j) - 14 * ms; let mxw = 1e-6; for (let i = 0; i < 784; i++) mxw = Math.max(mxw, Math.abs(W1[j * NI + i]));
+    for (let i = 0; i < 784; i += 1) { const wv = W1[j * NI + i] / mxw; if (Math.abs(wv) < .25) continue; nc.fillStyle = wv > 0 ? `rgba(0,240,255,${wv})` : `rgba(255,43,214,${-wv})`; nc.fillRect(mx + (i % 28) * ms, my + Math.floor(i / 28) * ms, ms, ms); } }
+  for (let k = 0; k < NO; k++) { const p = lastFwd ? lastFwd.o[k] : 0; nc.shadowColor = '#00f0ff'; nc.shadowBlur = 24 * p; nc.fillStyle = `rgba(0,240,255,${.15 + .85 * p})`; nc.beginPath(); nc.arc(ox, oy(k), 13, 0, 7); nc.fill(); nc.shadowBlur = 0; nc.fillStyle = p > .5 ? '#001018' : '#cfe8ff'; nc.font = 'bold 13px ui-monospace, monospace'; nc.textAlign = 'center'; nc.textBaseline = 'middle'; nc.fillText(k, ox, oy(k)); }
+  nc.fillStyle = '#7f8bb0'; nc.font = '12px system-ui'; nc.textAlign = 'center'; nc.fillText('784 inputs', ix + 14 * s, iy - 12); nc.fillText('16 hidden', hx, 20); nc.fillText('10 outputs', ox, 26);
+}
+addEventListener('resize', drawNet);
+// =============================== training loop ===============================
+let training = false, epochs = 0, accHist = [];
+const lr = () => Math.pow(10, +document.getElementById('lr').value);
+document.getElementById('lr').oninput = () => document.getElementById('lrv').textContent = lr().toFixed(3); document.getElementById('lr').oninput();
+function accuracy() { let ok = 0; for (const t of test) { const o = forward(t.x).o; let b = 0; for (let k = 1; k < 10; k++) if (o[k] > o[b]) b = k; if (b === t.y) ok++; } return ok / test.length; }
+function stats() { document.getElementById('ep').textContent = epochs; document.getElementById('nex').textContent = train.length + mine.length; document.getElementById('nyou').textContent = mine.length; }
+function drawChart() { const c = document.getElementById('chart'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.strokeStyle = '#1c2238'; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(0, i * c.height / 4); x.lineTo(c.width, i * c.height / 4); x.stroke(); }
+  if (accHist.length < 2) return; x.strokeStyle = '#8aff3c'; x.lineWidth = 3; x.shadowColor = '#8aff3c'; x.shadowBlur = 10; x.beginPath(); accHist.forEach((a, i) => { const px = i / (accHist.length - 1) * c.width, py = c.height - a * c.height; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); x.shadowBlur = 0; }
+async function loop() {
+  while (training) {
+    const all = train.concat(mine, mine, mine);   // your drawings count three times
+    if (!all.length) { await new Promise(r => setTimeout(r, 300)); continue; }   // nothing to learn from yet — never spin
+    for (let n = 0; n < all.length && training; n += 200) { for (let k = 0; k < 200; k++) { const t = all[Math.floor(Math.random() * all.length)]; trainOne(t.x, t.y, lr()); } if (lastX) showGuess(lastX); else drawNet(); await new Promise(r => requestAnimationFrame(r)); }
+    epochs++; const a = accuracy(); accHist.push(a); if (accHist.length > 80) accHist.shift(); document.getElementById('acc').textContent = (a * 100).toFixed(1) + '%'; stats(); drawChart(); save();
+  }
+}
+document.getElementById('train').onclick = () => { training = !training; document.getElementById('train').textContent = training ? '⏸ Pause' : '▶ Train'; if (training) loop(); };
+document.getElementById('reset').onclick = () => { if (!confirm('Forget everything it learned? (Your drawings are kept.)')) return; init(); epochs = 0; accHist = []; document.getElementById('acc').textContent = (accuracy() * 100).toFixed(1) + '%'; stats(); drawChart(); drawNet(); save(); };
+// what it sees: some training digits
+function drawMini() { const m = document.getElementById('mini'); m.innerHTML = ''; for (let i = 0; i < 16; i++) { const t = (mine.length && i % 2 ? mine[mine.length - 1 - (i >> 1) % mine.length] : train[Math.floor(Math.random() * train.length)]); const c = document.createElement('canvas'); c.width = c.height = 28; const x = c.getContext('2d'); const id = x.createImageData(28, 28); for (let p = 0; p < 784; p++) { const v = t.x[p] * 255; id.data[p * 4] = 0; id.data[p * 4 + 1] = v * .94; id.data[p * 4 + 2] = v; id.data[p * 4 + 3] = 255; } x.putImageData(id, 0, 0); c.title = 'a ' + t.y; m.append(c); } }
+// =============================== keeping what it learned ===============================
+const Store = (() => { const P = (() => { try { return parent !== window && parent.API && parent.Tri ? parent : null; } catch { return null; } })(); const path = k => `/Users/${P.Tri.Settings.user}/.tri/apps/${k}.json`;
+  return { async get(k, d) { if (P) try { return await P.API.readJSON(path(k), d); } catch {} try { const v = localStorage.getItem('tri:' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, async set(k, v) { if (P) try { return await P.API.writeJSON(path(k), v); } catch {} try { localStorage.setItem('tri:' + k, JSON.stringify(v)); } catch {} } }; })();
+let saveT; function save() { clearTimeout(saveT); saveT = setTimeout(() => Store.set('trimind', { W1: [...W1].map(v => +v.toFixed(5)), B1: [...B1], W2: [...W2], B2: [...B2], epochs, accHist, mine: mine.slice(-300).map(t => ({ y: t.y, x: [...t.x].map(v => Math.round(v * 255)) })) }), 1500); }
+(async () => {
+  init(); clearPad(); makeData(); drawMini(); setInterval(drawMini, 4000);
+  const s = await Store.get('trimind', null);
+  if (s && s.W1 && s.W1.length === NH * NI) { W1 = Float32Array.from(s.W1); B1 = Float32Array.from(s.B1); W2 = Float32Array.from(s.W2); B2 = Float32Array.from(s.B2); epochs = s.epochs || 0; accHist = s.accHist || []; mine = (s.mine || []).map(t => ({ y: t.y, x: Float32Array.from(t.x, v => v / 255) })); }
+  document.getElementById('acc').textContent = (accuracy() * 100).toFixed(1) + '%'; stats(); drawChart(); drawNet();
+})();
+</script></body></html>

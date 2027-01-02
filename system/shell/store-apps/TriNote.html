@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238b5cf6%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234c1d95%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22url%28%23g%29%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%2233%22%20font-size%3D%2224%22%20text-anchor%3D%22middle%22%3E%F0%9F%93%93%3C/text%3E%3C/svg%3E"><title>TriNote</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root { --bg:#14161f; --side:#1b1e2a; --panel:#222636; --line:#2f3447; --text:#e8e9f0; --muted:#9aa0b5; --acc:#8b5cf6; --page:#fbfaf6; --ink:#1d1d24; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; font: 14px/1.45 system-ui, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+#app { display: grid; grid-template-columns: 200px 210px 1fr; height: 100%; }
+.col { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.col h3 { margin: 0; padding: 12px 14px 8px; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; }
+.col h3 button { margin-left: auto; }
+.list { flex: 1; overflow: auto; padding: 0 6px 10px; }
+.it { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; cursor: default; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.it:hover { background: #262a3a; } .it.on { background: #2f2b4a; font-weight: 600; } .it .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.it .sub { font-size: 11px; color: var(--muted); font-weight: 400; }
+button { font: inherit; color: inherit; background: #2a2f42; border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; cursor: default; }
+button:hover { background: #343a52; } button.on { background: var(--acc); border-color: var(--acc); color: #fff; } .ghost { background: none; border-color: transparent; }
+#main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#bar { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+#bar input[type=color] { width: 30px; height: 26px; padding: 0; border: 0; background: none; }
+#bar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+#title { flex: 1; min-width: 160px; font: 600 18px system-ui; background: none; border: 0; color: var(--text); outline: none; }
+#search { width: 180px; background: #171a25; border: 1px solid var(--line); color: var(--text); border-radius: 6px; padding: 5px 8px; }
+#scroll { flex: 1; overflow: auto; background: #0f1118; }
+#page { position: relative; margin: 18px auto; width: 1400px; height: 1600px; background: var(--page); color: var(--ink); border-radius: 6px; box-shadow: 0 6px 30px rgba(0,0,0,.4);
+  background-image: linear-gradient(#e9e6dc 1px, transparent 1px); background-size: 100% 28px; }
+#page.grid { background-image: linear-gradient(#e6e3da 1px, transparent 1px), linear-gradient(90deg, #e6e3da 1px, transparent 1px); background-size: 28px 28px; }
+#page.plain { background-image: none; }
+#ink { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+body.drawing #ink { pointer-events: auto; cursor: crosshair; }
+.box { position: absolute; z-index: 3; min-width: 60px; min-height: 28px; padding: 4px 6px; border: 1px dashed transparent; border-radius: 4px; }
+.box:hover, .box:focus-within { border-color: #c9c2ff; }
+.box .txt { outline: none; min-height: 20px; white-space: pre-wrap; word-break: break-word; }
+.box .grip { position: absolute; top: -12px; left: -1px; height: 12px; width: 46px; background: #c9c2ff; border-radius: 4px 4px 0 0; cursor: move; display: none; }
+.box:hover .grip, .box:focus-within .grip { display: block; }
+.box img { max-width: 100%; display: block; border-radius: 3px; pointer-events: none; }
+.box .x { position: absolute; top: -12px; right: -1px; height: 12px; line-height: 10px; font-size: 11px; padding: 0 5px; background: #ff8f8f; color: #400; border-radius: 4px 4px 0 0; display: none; cursor: default; }
+.box:hover .x, .box:focus-within .x { display: block; }
+.empty { color: var(--muted); padding: 60px 30px; text-align: center; }
+.tag { display: inline-block; background: #3a2f63; color: #d8ccff; border-radius: 9px; padding: 0 7px; font-size: 11px; margin-left: 4px; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.modal > div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; width: 340px; }
+.modal input { width: 100%; margin: 10px 0; padding: 7px 9px; background: #171a25; border: 1px solid var(--line); color: var(--text); border-radius: 6px; }
+.colors { display: flex; gap: 6px; margin-bottom: 12px; } .colors span { width: 22px; height: 22px; border-radius: 6px; cursor: default; outline-offset: 2px; } .colors span.on { outline: 2px solid #fff; }
+#status { font-size: 11.5px; color: var(--muted); margin-left: 6px; }
+</style></head><body>
+<div id="app">
+  <div class="col"><h3>Notebooks <button class="ghost" id="addNb" title="New notebook">＋</button></h3><div class="list" id="nbs"></div></div>
+  <div class="col"><h3><span id="secLabel">Sections</span> <button class="ghost" id="addSec" title="New section">＋</button></h3><div class="list" id="secs" style="flex:none;max-height:40%"></div>
+    <h3>Pages <button class="ghost" id="addPg" title="New page">＋</button></h3><div class="list" id="pgs"></div></div>
+  <div id="main">
+    <div id="bar">
+      <input id="title" placeholder="Page title">
+      <button id="tText" class="on" title="Click the page to type anywhere">✏️ Type</button><button id="tPen" title="Draw">🖊 Pen</button><button id="tHi" title="Highlighter">🖍 Highlight</button><button id="tErase" title="Erase strokes">🧽 Erase</button>
+      <input type="color" id="penColor" value="#1d4ed8" title="Pen colour"><select id="penSize" title="Pen size"><option value="2">Thin</option><option value="4" selected>Medium</option><option value="8">Thick</option></select>
+      <span class="sep"></span><button id="bImg" title="Insert a picture">🖼 Picture</button><button id="bTodo" title="Add a to-do list">☑ To-do</button><select id="paper" title="Paper"><option value="lines">Lines</option><option value="grid">Grid</option><option value="plain">Plain</option></select>
+      <span class="sep"></span><input id="search" placeholder="Search all notes"><span id="status"></span>
+    </div>
+    <div id="scroll"><div id="page"><canvas id="ink" width="1400" height="1600"></canvas></div><div class="empty" id="none" style="display:none">Make a notebook to start. 📓</div></div>
+  </div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<script>
+// ---------- storage: your user folder when inside TrimangeesOS, the browser otherwise ----------
+const Store = (() => {
+  const P = (() => { try { return parent !== window && parent.API && parent.Tri ? parent : null; } catch { return null; } })();
+  const path = k => `/Users/${P.Tri.Settings.user}/.tri/apps/${k}.json`;
+  return { async get(k, d) { if (P) try { return await P.API.readJSON(path(k), d); } catch {} try { const v = localStorage.getItem('tri:' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    async set(k, v) { if (P) try { return await P.API.writeJSON(path(k), v); } catch {} try { localStorage.setItem('tri:' + k, JSON.stringify(v)); } catch {} } };
+})();
+const $ = s => document.querySelector(s), el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k === 'text' ? e.textContent = v : k.startsWith('on') ? e[k] = v : e.setAttribute(k, v); kids.flat().forEach(c => c != null && e.append(c)); return e; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const COLORS = ['#8b5cf6', '#ef4444', '#f59e0b', '#22c55e', '#06b6d4', '#3b82f6', '#ec4899', '#64748b'];
+let db = { notebooks: [] }, cur = { nb: null, sec: null, pg: null }, tool = 'text', saveT = null;
+const nb = () => db.notebooks.find(n => n.id === cur.nb), sec = () => nb() && nb().sections.find(s => s.id === cur.sec), pg = () => sec() && sec().pages.find(p => p.id === cur.pg);
+function save() { $('#status').textContent = 'Saving…'; clearTimeout(saveT); saveT = setTimeout(async () => { await Store.set('trinote', db); $('#status').textContent = 'Saved'; }, 500); }
+function ask(title, value, withColor) {
+  return new Promise(res => { let color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    const inp = el('input', { value: value || '' }); const cols = el('div', { class: 'colors' }, COLORS.map(c => { const s = el('span', { style: 'background:' + c }); if (c === color) s.className = 'on'; s.onclick = () => { color = c; cols.querySelectorAll('span').forEach(x => x.className = x === s ? 'on' : ''); }; return s; }));
+    const m = el('div', { class: 'modal' }, el('div', {}, el('b', { text: title }), inp, withColor ? cols : null, el('div', { style: 'display:flex;gap:6px;justify-content:flex-end' }, el('button', { text: 'Cancel', onclick: () => { m.remove(); res(null); } }), el('button', { class: 'on', text: 'OK', onclick: () => { m.remove(); res({ name: inp.value.trim() || 'Untitled', color }); } }))));
+    inp.onkeydown = e => { if (e.key === 'Enter') m.querySelector('.on:last-child').click(); if (e.key === 'Escape') m.querySelector('button').click(); };
+    document.body.append(m); setTimeout(() => inp.select(), 30); });
+}
+function menu(e, items) { e.preventDefault(); const m = el('div', { style: `position:fixed;left:${e.clientX}px;top:${e.clientY}px;background:#262a3a;border:1px solid #3a4058;border-radius:8px;padding:4px;z-index:200;min-width:150px` },
+  items.map(([l, f]) => el('div', { class: 'it', text: l, onclick: () => { m.remove(); f(); } }))); document.body.append(m); setTimeout(() => addEventListener('mousedown', function c(ev) { if (!m.contains(ev.target)) { m.remove(); removeEventListener('mousedown', c); } }), 0); }
+
+// ---------- the three lists ----------
+function drawLists() {
+  const q = $('#search').value.trim().toLowerCase();
+  $('#nbs').innerHTML = ''; for (const n of db.notebooks) { const d = el('div', { class: 'it' + (n.id === cur.nb ? ' on' : '') }, el('span', { class: 'dot', style: 'background:' + n.color }), n.name);
+    d.onclick = () => { cur.nb = n.id; cur.sec = n.sections[0] && n.sections[0].id; cur.pg = sec() && sec().pages[0] && sec().pages[0].id; render(); };
+    d.oncontextmenu = e => menu(e, [['Rename', async () => { const r = await ask('Rename notebook', n.name); if (r) { n.name = r.name; save(); render(); } }], ['Delete', () => { if (confirm('Delete the notebook "' + n.name + '" and all its pages?')) { db.notebooks = db.notebooks.filter(x => x !== n); cur = { nb: null, sec: null, pg: null }; save(); render(); } }]]);
+    $('#nbs').append(d); }
+  $('#secs').innerHTML = ''; $('#pgs').innerHTML = '';
+  if (q) {   // search results across everything
+    $('#secLabel').textContent = 'Search'; const hits = [];
+    for (const n of db.notebooks) for (const s of n.sections) for (const p of s.pages) { const text = (p.title + ' ' + p.boxes.map(b => b.text || '').join(' ')).toLowerCase(); if (text.includes(q)) hits.push([n, s, p]); }
+    for (const [n, s, p] of hits) { const d = el('div', { class: 'it' }, el('div', {}, el('div', { text: p.title || 'Untitled' }), el('div', { class: 'sub', text: n.name + ' › ' + s.name }))); d.onclick = () => { cur = { nb: n.id, sec: s.id, pg: p.id }; $('#search').value = ''; render(); }; $('#pgs').append(d); }
+    if (!hits.length) $('#pgs').append(el('div', { class: 'sub', style: 'padding:8px 10px', text: 'Nothing found.' })); return;
+  }
+  $('#secLabel').textContent = 'Sections';
+  const n = nb(); if (!n) return;
+  for (const s of n.sections) { const d = el('div', { class: 'it' + (s.id === cur.sec ? ' on' : '') }, el('span', { class: 'dot', style: 'background:' + s.color }), s.name);
+    d.onclick = () => { cur.sec = s.id; cur.pg = s.pages[0] && s.pages[0].id; render(); };
+    d.oncontextmenu = e => menu(e, [['Rename', async () => { const r = await ask('Rename section', s.name); if (r) { s.name = r.name; save(); render(); } }], ['Delete', () => { if (confirm('Delete the section "' + s.name + '"?')) { n.sections = n.sections.filter(x => x !== s); cur.sec = n.sections[0] && n.sections[0].id; save(); render(); } }]]);
+    $('#secs').append(d); }
+  const s = sec(); if (!s) return;
+  for (const p of s.pages) { const d = el('div', { class: 'it' + (p.id === cur.pg ? ' on' : '') }, el('div', {}, el('div', { text: p.title || 'Untitled page' }), el('div', { class: 'sub', text: new Date(p.edited || p.created).toLocaleDateString() })));
+    d.onclick = () => { cur.pg = p.id; render(); };
+    d.oncontextmenu = e => menu(e, [['Duplicate', () => { const c = JSON.parse(JSON.stringify(p)); c.id = uid(); c.title += ' (copy)'; s.pages.splice(s.pages.indexOf(p) + 1, 0, c); save(); render(); }], ['Delete', () => { if (confirm('Delete this page?')) { s.pages = s.pages.filter(x => x !== p); cur.pg = s.pages[0] && s.pages[0].id; save(); render(); } }]]);
+    $('#pgs').append(d); }
+}
+
+// ---------- the page: text boxes anywhere, pictures, to-dos, ink ----------
+const page = $('#page'), ink = $('#ink'), ctx = ink.getContext('2d');
+function render() {
+  drawLists(); const p = pg();
+  page.style.display = p ? '' : 'none'; $('#none').style.display = db.notebooks.length && p ? 'none' : ''; $('#none').textContent = !db.notebooks.length ? 'Make a notebook to start. 📓  (＋ next to Notebooks)' : 'Make a page in this section (＋ next to Pages).';
+  $('#title').value = p ? p.title : ''; $('#title').disabled = !p;
+  page.querySelectorAll('.box').forEach(b => b.remove()); ctx.clearRect(0, 0, ink.width, ink.height);
+  if (!p) return; page.className = p.paper || 'lines'; $('#paper').value = p.paper || 'lines';
+  for (const b of p.boxes) page.append(boxEl(b));
+  for (const s of p.strokes) stroke(s);
+}
+function boxEl(b) {
+  const d = el('div', { class: 'box', style: `left:${b.x}px;top:${b.y}px;width:${b.w ? b.w + 'px' : 'auto'};max-width:900px` });
+  const grip = el('div', { class: 'grip', title: 'Drag to move' }), x = el('div', { class: 'x', text: '✕', title: 'Remove' });
+  x.onclick = () => { const p = pg(); p.boxes = p.boxes.filter(y => y !== b); d.remove(); touch(); };
+  if (b.type === 'img') d.append(el('img', { src: b.src }));
+  else if (b.type === 'todo') { const list = el('div'); const drawT = () => { list.innerHTML = ''; b.items.forEach((it, i) => { const c = el('input', { type: 'checkbox' }); c.checked = it.done; c.onchange = () => { it.done = c.checked; t.style.textDecoration = it.done ? 'line-through' : ''; touch(); };
+      const t = el('span', { contenteditable: 'true', style: 'outline:none;min-width:80px;display:inline-block' + (it.done ? ';text-decoration:line-through' : '') }); t.textContent = it.t; t.oninput = () => { it.t = t.textContent; touch(); };
+      t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); b.items.splice(i + 1, 0, { t: '', done: false }); drawT(); list.querySelectorAll('span')[i + 1].focus(); touch(); } if (e.key === 'Backspace' && !t.textContent && b.items.length > 1) { e.preventDefault(); b.items.splice(i, 1); drawT(); touch(); } };
+      list.append(el('div', {}, c, ' ', t)); }); }; drawT(); d.append(list); }
+  else { const t = el('div', { class: 'txt', contenteditable: 'true' }); t.innerHTML = b.html || ''; t.oninput = () => { b.html = t.innerHTML; b.text = t.innerText; touch(); };
+    t.onblur = () => { if (!t.innerText.trim() && !t.querySelector('img')) { const p = pg(); if (p) { p.boxes = p.boxes.filter(y => y !== b); d.remove(); touch(); } } }; d.append(t); d._focus = () => t.focus(); }
+  d.append(grip, x);
+  grip.onpointerdown = e => { e.preventDefault(); const sx = e.clientX - b.x, sy = e.clientY - b.y; grip.setPointerCapture(e.pointerId);
+    grip.onpointermove = ev => { b.x = Math.max(0, ev.clientX - sx); b.y = Math.max(0, ev.clientY - sy); d.style.left = b.x + 'px'; d.style.top = b.y + 'px'; };
+    grip.onpointerup = () => { grip.onpointermove = null; touch(); }; };
+  new ResizeObserver(() => { if (b.type === 'img' && d.offsetWidth && Math.abs((b.w || 0) - d.offsetWidth) > 2) { b.w = d.offsetWidth; } }).observe(d);
+  if (b.type === 'img') { d.style.resize = 'horizontal'; d.style.overflow = 'hidden'; d.onmouseup = () => { b.w = d.offsetWidth; touch(); }; }
+  return d;
+}
+function touch() { const p = pg(); if (p) { p.edited = Date.now(); } save(); }
+page.addEventListener('mousedown', e => {
+  if (tool !== 'text' || e.target !== page) return; const p = pg(); if (!p) return;
+  const r = page.getBoundingClientRect(); const b = { id: uid(), type: 'text', x: Math.round(e.clientX - r.left), y: Math.round(e.clientY - r.top - 10), html: '' };
+  p.boxes.push(b); const d = boxEl(b); page.append(d); setTimeout(() => d._focus && d._focus(), 0); e.preventDefault();
+});
+// ink
+let drawingNow = null;
+function stroke(s) { ctx.save(); ctx.globalAlpha = s.hi ? .35 : 1; ctx.strokeStyle = s.c; ctx.lineWidth = s.w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); s.p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); if (s.p.length === 1) ctx.lineTo(s.p[0][0] + .1, s.p[0][1]); ctx.stroke(); ctx.restore(); }
+function redrawInk() { ctx.clearRect(0, 0, ink.width, ink.height); (pg() ? pg().strokes : []).forEach(stroke); }
+ink.addEventListener('pointerdown', e => { const p = pg(); if (!p) return; ink.setPointerCapture(e.pointerId); const r = ink.getBoundingClientRect(); const pt = [e.clientX - r.left, e.clientY - r.top];
+  if (tool === 'erase') { eraseAt(pt); drawingNow = { erase: true }; return; }
+  drawingNow = { c: tool === 'hi' ? '#fde047' : $('#penColor').value, w: tool === 'hi' ? 16 : +$('#penSize').value, hi: tool === 'hi', p: [pt] }; });
+ink.addEventListener('pointermove', e => { if (!drawingNow) return; const r = ink.getBoundingClientRect(); const pt = [Math.round(e.clientX - r.left), Math.round(e.clientY - r.top)];
+  if (drawingNow.erase) return eraseAt(pt); drawingNow.p.push(pt); redrawInk(); stroke(drawingNow); });
+ink.addEventListener('pointerup', () => { if (drawingNow && !drawingNow.erase && drawingNow.p.length) { pg().strokes.push(drawingNow); touch(); } drawingNow = null; });
+function eraseAt([x, y]) { const p = pg(); const n = p.strokes.length; p.strokes = p.strokes.filter(s => !s.p.some(([a, b]) => Math.hypot(a - x, b - y) < 10 + s.w)); if (p.strokes.length !== n) { redrawInk(); touch(); } }
+function setTool(t) { tool = t; document.body.classList.toggle('drawing', t !== 'text'); ['Text', 'Pen', 'Hi', 'Erase'].forEach(k => $('#t' + k).classList.toggle('on', t === k.toLowerCase())); }
+$('#tText').onclick = () => setTool('text'); $('#tPen').onclick = () => setTool('pen'); $('#tHi').onclick = () => setTool('hi'); $('#tErase').onclick = () => setTool('erase');
+// pictures: from a file or pasted
+function addImage(src) { const p = pg(); if (!p) return; const sc = $('#scroll'); const b = { id: uid(), type: 'img', x: 60, y: Math.round(sc.scrollTop + 60), w: 360, src }; p.boxes.push(b); page.append(boxEl(b)); touch(); }
+function shrink(file) { return new Promise(res => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 1400 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .85)); }; im.src = r.result; }; r.readAsDataURL(file); }); }
+$('#bImg').onclick = () => $('#file').click(); $('#file').onchange = async e => { if (e.target.files[0]) addImage(await shrink(e.target.files[0])); e.target.value = ''; };
+document.addEventListener('paste', async e => { const f = [...(e.clipboardData || {}).files || []].find(f => f.type.startsWith('image/')); if (f && pg()) { e.preventDefault(); addImage(await shrink(f)); } });
+$('#bTodo').onclick = () => { const p = pg(); if (!p) return; const b = { id: uid(), type: 'todo', x: 60, y: Math.round($('#scroll').scrollTop + 80), items: [{ t: 'New task', done: false }] }; p.boxes.push(b); page.append(boxEl(b)); touch(); };
+$('#paper').onchange = e => { const p = pg(); if (p) { p.paper = e.target.value; page.className = p.paper; touch(); } };
+$('#title').oninput = e => { const p = pg(); if (p) { p.title = e.target.value; touch(); drawLists(); } };
+$('#search').oninput = () => drawLists();
+// new things
+$('#addNb').onclick = async () => { const r = await ask('New notebook', '', true); if (!r) return; const n = { id: uid(), name: r.name, color: r.color, sections: [{ id: uid(), name: 'Quick notes', color: COLORS[4], pages: [] }] }; db.notebooks.push(n); cur = { nb: n.id, sec: n.sections[0].id, pg: null }; newPage(); };
+$('#addSec').onclick = async () => { const n = nb(); if (!n) return; const r = await ask('New section', '', true); if (!r) return; const s = { id: uid(), name: r.name, color: r.color, pages: [] }; n.sections.push(s); cur.sec = s.id; newPage(); };
+$('#addPg').onclick = () => newPage();
+function newPage() { const s = sec(); if (!s) return; const p = { id: uid(), title: 'Untitled page', created: Date.now(), boxes: [], strokes: [], paper: 'lines' }; s.pages.push(p); cur.pg = p.id; save(); render(); setTimeout(() => { $('#title').select(); }, 30); }
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'n') { e.preventDefault(); newPage(); } if ((e.ctrlKey || e.metaKey) && e.key === 'f') { e.preventDefault(); $('#search').focus(); } if ((e.ctrlKey || e.metaKey) && e.key === 'z' && tool !== 'text' && pg() && pg().strokes.length) { pg().strokes.pop(); redrawInk(); touch(); } });
+(async () => { db = await Store.get('trinote', null) || { notebooks: [] };
+  if (!db.notebooks.length) { const n = { id: uid(), name: 'My notebook', color: COLORS[0], sections: [{ id: uid(), name: 'Quick notes', color: COLORS[4], pages: [{ id: uid(), title: 'Welcome to TriNote', created: Date.now(), paper: 'lines', strokes: [], boxes: [
+    { id: uid(), type: 'text', x: 60, y: 50, html: '<b style="font-size:22px">Welcome to TriNote 👋</b>', text: 'Welcome to TriNote' },
+    { id: uid(), type: 'text', x: 60, y: 110, html: 'Click anywhere on the page to type there.<br>Drag the purple tab to move a note. Pen, Highlight and Erase are at the top.<br>Paste or insert pictures, and add to-do lists.<br>Right-click notebooks, sections and pages to rename or delete them.', text: 'Click anywhere' },
+    { id: uid(), type: 'todo', x: 60, y: 250, items: [{ t: 'Make my first notebook', done: true }, { t: 'Draw something with the pen', done: false }] }] }] }] }; db.notebooks.push(n); save(); }
+  const n = db.notebooks[0]; cur = { nb: n.id, sec: n.sections[0] && n.sections[0].id, pg: n.sections[0] && n.sections[0].pages[0] && n.sections[0].pages[0].id }; render(); $('#status').textContent = 'Saved';
+})();
+</script></body></html>

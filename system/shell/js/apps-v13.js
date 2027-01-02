@@ -204,6 +204,8 @@
   const norm = s => (s || '').toLowerCase().replace(/\.html?$/, '').replace(/[^a-z0-9]/g, '');
   const CATS = ['Games', 'Learning', 'Storms & weather', 'Tools', 'Creative', 'Family & chat'];
   // Adithya's Trimangees apps (made as single-file HTML apps outside TrimangeesOS Max)
+  // 2.9.9: these come inside TrimangeesOS (shell/store-apps) and install with one click — none are pre-installed
+  const BUNDLED = ['TriNote', 'Trimangees Drift', 'TriGlissent', 'TrimangeeLang IDE', 'TriMind', 'TRiKNOW', 'Trimangeepedia', 'TriDB'];
   const COLLECTION = [
     ['TriVault', 'Encrypted notes vault with a separate login for each of you', 'Tools'], ['TriMemories', 'Write to your future self — sealed until the date you pick', 'Family & chat'],
     ['TRiPET', 'A virtual pet to look after', 'Games'], ['TriCreature', 'A creature from Universe 3 that grows as you care for it', 'Games'], ['TriPlant', 'Real plant care tied to the weather in Whitefield', 'Learning'],
@@ -308,7 +310,13 @@
             h('div', { class: 'small st-desc', text: desc }),
             h('div', { style: { display: 'flex', gap: '6px', marginTop: 'auto', justifyContent: 'flex-end' } },
               local ? h('button', { class: 'btn', text: 'Share in store', onclick: async () => publishInstalled(local, { desc, category }) }) : null,
-              local ? h('button', { class: 'btn primary', text: 'Open', onclick: () => Apps.open('x:' + local.file) }) : h('button', { class: 'btn primary', html: I.U.plus + 'Add file', onclick: () => addFile(name, desc, category) }))));
+              local ? h('button', { class: 'btn primary', text: 'Open', onclick: () => Apps.open('x:' + local.file) })
+                : BUNDLED.includes(name) ? h('button', { class: 'btn primary', html: I.U.plus + 'Install', onclick: async e => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Installing…';
+                    try { const html = await (await fetch('/store-apps/' + encodeURIComponent(name) + '.html', { cache: 'no-store' })).text(); if (html.length < 200) throw new Error('missing');
+                      const f = await TriStoreAPI.install(name, name + '.html', html, TriStoreUtil.iconFromHtml ? TriStoreUtil.iconFromHtml(html) : null, { desc, category, bundled: true, version: '2.9.9' });
+                      Notify.push({ app: 'TrimangeesStore', icon: I.A.store(), title: name + ' installed', actions: [{ label: 'Open', primary: true, run: () => Apps.open('x:' + f) }] }); draw(true); }
+                    catch (err) { b.disabled = false; b.textContent = 'Install'; Notify.push({ title: 'Couldn\'t install ' + name, body: err.message }); } } })
+                : h('button', { class: 'btn primary', html: I.U.plus + 'Add file', onclick: () => addFile(name, desc, category) }))));
         }
         box.append(h('div', { class: 'small muted', style: { marginBottom: '10px' }, text: `${have} of ${COLLECTION.length} installed` }), grid);
       }

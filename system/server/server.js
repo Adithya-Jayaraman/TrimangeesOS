@@ -583,6 +583,7 @@ exports.start = function start(opts) {
   try { Object.assign(routes, require('./v292.js')({ json, dataRoot, resolve, routes })); } catch (e) { console.error('[v292]', e.message); }
   try { Object.assign(routes, require('./v296.js')({ json, dataRoot, resolve, routes })); } catch (e) { console.error('[v296]', e.message); }
   try { Object.assign(routes, require('./v297.js')({ json, dataRoot, resolve, routes })); } catch (e) { console.error('[v297]', e.message); }
+  try { Object.assign(routes, require('./v299.js')({ json, dataRoot, resolve, routes })); } catch (e) { console.error('[v299]', e.message); }
   let linuxTerm = null; try { linuxTerm = require('./term.js')({ json, resolve }); Object.assign(routes, linuxTerm.routes); } catch (e) { console.error('[term]', e.message); }
 
   const server = http.createServer(async (req, res) => {

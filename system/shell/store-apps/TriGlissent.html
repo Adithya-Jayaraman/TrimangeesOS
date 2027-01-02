@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2310b981%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23064e3b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22url%28%23g%29%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%2233%22%20font-size%3D%2224%22%20text-anchor%3D%22middle%22%3E%E2%9C%A8%3C/text%3E%3C/svg%3E"><title>TriGlissent</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root { --bg:#10131b; --side:#181c28; --line:#2b3145; --text:#e8eaf2; --muted:#959cb2; --acc:#10b981; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; font: 14px/1.45 system-ui, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+#app { display: grid; grid-template-columns: 220px 1fr 380px; height: 100%; }
+.side { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.side h3 { margin: 0; padding: 14px; font-size: 15px; } .apps { flex: 1; overflow: auto; padding: 0 8px; }
+.ap { padding: 8px 10px; border-radius: 8px; margin-bottom: 2px; display: flex; gap: 8px; align-items: center; cursor: default; } .ap:hover { background: #222739; } .ap.on { background: #163a2f; } .ap i { font-style: normal; font-size: 18px; }
+button, select, input, textarea { font: inherit; color: inherit; background: #222739; border: 1px solid var(--line); border-radius: 7px; padding: 5px 9px; }
+button { cursor: default; } button:hover { background: #2c3248; } button.pri { background: var(--acc); border-color: var(--acc); color: #02180f; font-weight: 600; }
+#build { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.tabs { display: flex; gap: 2px; padding: 8px 12px 0; border-bottom: 1px solid var(--line); } .tabs button { border-radius: 7px 7px 0 0; border-bottom: 0; background: none; } .tabs button.on { background: #1b2030; font-weight: 600; }
+#pane { flex: 1; overflow: auto; padding: 16px; }
+table.data { border-collapse: collapse; font-size: 13px; min-width: 100%; } table.data th, table.data td { border: 1px solid var(--line); padding: 0; } table.data th { background: #1b2030; text-align: left; }
+table.data td input, table.data th input { width: 100%; min-width: 90px; border: 0; border-radius: 0; background: none; padding: 6px 8px; } table.data td input:focus, table.data th input:focus { outline: 2px solid var(--acc); }
+table.data th select { width: 100%; border: 0; border-radius: 0; font-size: 11.5px; color: var(--muted); background: none; }
+.row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; } .row label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.hint { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+/* the phone preview */
+#phoneWrap { background: #0b0d13; border-left: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 14px; }
+#phone { width: 340px; height: min(680px, 100%); border-radius: 34px; border: 10px solid #262a36; background: var(--pb, #f7f8fa); color: var(--pt, #111); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+#phone .top { padding: 16px 16px 10px; background: var(--pa, #10b981); color: #fff; } #phone .top b { font-size: 18px; } #phone .top input { margin-top: 8px; width: 100%; border: 0; background: rgba(255,255,255,.25); color: #fff; } #phone .top input::placeholder { color: rgba(255,255,255,.8); }
+#phone .body { flex: 1; overflow: auto; padding: 10px; } #phone .it { background: var(--pc, #fff); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); display: flex; gap: 10px; align-items: center; cursor: default; }
+#phone .it img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: #ddd; } #phone .it .t { font-weight: 600; } #phone .it .s { font-size: 12px; opacity: .65; }
+#phone .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #phone .cd { background: var(--pc, #fff); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); cursor: default; } #phone .cd img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #ddd; } #phone .cd div { padding: 6px 8px; font-size: 12.5px; font-weight: 600; }
+#phone .fab { position: relative; } #phone .fab button { position: absolute; right: 14px; bottom: 14px; border-radius: 50%; width: 48px; height: 48px; font-size: 22px; background: var(--pa, #10b981); border: 0; color: #fff; }
+#phone .det h2 { margin: 6px 0 10px; } #phone .det .f { margin-bottom: 10px; } #phone .det .f small { display: block; opacity: .6; font-size: 11.5px; } #phone .det img { width: 100%; border-radius: 12px; }
+#phone input, #phone textarea, #phone select { background: #fff; color: #111; border: 1px solid #ccd; width: 100%; } #phone .back { background: none; border: 0; color: #fff; padding: 0 6px 0 0; font-size: 18px; }
+#phone .chart .b { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 12px; } #phone .chart .b i { display: block; height: 14px; background: var(--pa); border-radius: 4px; }
+</style></head><body>
+<div id="app">
+  <div class="side"><h3>✨ TriGlissent</h3><div style="padding:0 12px 10px;display:flex;flex-direction:column;gap:6px"><button class="pri" id="new">＋ New app</button><button id="imp">⬆ Make an app from a CSV…</button></div><div class="apps" id="apps"></div>
+    <div class="hint" style="padding:12px">Your data becomes an app: a list, cards, a detail page and a form to add things. Like Glide, but yours.</div></div>
+  <div id="build"><div class="tabs"><button data-t="data" class="on">📋 Data</button><button data-t="look">🎨 Look</button><button data-t="share">📤 Use it</button></div><div id="pane"></div></div>
+  <div id="phoneWrap"><div id="phone"></div></div>
+</div>
+<input type="file" id="csv" accept=".csv,text/csv" hidden><input type="file" id="pic" accept="image/*" hidden>
+<script>
+const Store = (() => {
+  const P = (() => { try { return parent !== window && parent.API && parent.Tri ? parent : null; } catch { return null; } })();
+  const path = k => `/Users/${P.Tri.Settings.user}/.tri/apps/${k}.json`;
+  return { P, async get(k, d) { if (P) try { return await P.API.readJSON(path(k), d); } catch {} try { const v = localStorage.getItem('tri:' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    async set(k, v) { if (P) try { return await P.API.writeJSON(path(k), v); } catch {} try { localStorage.setItem('tri:' + k, JSON.stringify(v)); } catch {} } };
+})();
+const $ = s => document.querySelector(s), el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k === 'text' ? e.textContent = v : k === 'html' ? e.innerHTML = v : k.startsWith('on') ? e[k] = v : v === true ? e.setAttribute(k, '') : v === false || v == null ? 0 : e.setAttribute(k, v); kids.flat().forEach(c => c != null && e.append(c)); return e; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const TYPES = { text: 'Text', number: 'Number', date: 'Date', image: 'Picture', choice: 'Choice', yesno: 'Yes/No', link: 'Link', phone: 'Phone' };
+const ICONS = ['📋', '🌦', '🧊', '📚', '🎮', '🛒', '🐦', '⭐', '🏆', '🍕', '🎵', '🧪'];
+let apps = [], cur = null, tab = 'data', view = { screen: 'list', row: null, q: '' }, saveT = null;
+const app = () => apps.find(a => a.id === cur);
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => Store.set('triglissent', apps), 400); };
+function parseCSV(t) { const rows = []; let row = [], f = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"' && t[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; } else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; } else f += c; } if (f || row.length) { row.push(f); rows.push(row); } return rows.filter(r => r.some(x => x.trim())); }
+function guessType(vals) { const v = vals.filter(Boolean); if (!v.length) return 'text'; if (v.every(x => /^-?\d+(\.\d+)?$/.test(x))) return 'number'; if (v.every(x => /^\d{4}-\d\d-\d\d/.test(x))) return 'date'; if (v.every(x => /^(yes|no|true|false)$/i.test(x))) return 'yesno'; if (v.every(x => /^(https?:|data:image)/.test(x) && /\.(png|jpe?g|gif|webp)|data:image/i.test(x))) return 'image'; if (v.every(x => /^https?:/.test(x))) return 'link'; if (new Set(v).size <= Math.max(2, v.length / 3) && v.length >= 4) return 'choice'; return 'text'; }
+function newApp(name, cols, rows) { const a = { id: uid(), name, icon: ICONS[apps.length % ICONS.length], color: '#10b981', dark: false, layout: 'list', cols, rows, title: cols[0] && cols[0].id, sub: cols[1] && cols[1].id, img: (cols.find(c => c.type === 'image') || {}).id || '', chart: '' }; apps.push(a); cur = a.id; save(); }
+// ---------- left: the list of apps ----------
+function drawApps() { $('#apps').innerHTML = ''; for (const a of apps) { const d = el('div', { class: 'ap' + (a.id === cur ? ' on' : '') }, el('i', { text: a.icon }), el('div', {}, el('div', { text: a.name }), el('div', { class: 'hint', text: a.rows.length + ' rows' }))); d.onclick = () => { cur = a.id; view = { screen: 'list', row: null, q: '' }; draw(); }; $('#apps').append(d); } }
+function draw() { drawApps(); document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); const p = $('#pane'); p.innerHTML = ''; const a = app(); if (!a) { p.append(el('div', { class: 'hint', text: 'Make an app to start.' })); $('#phone').innerHTML = ''; return; } ({ data, look, share })[tab](p, a); phone(); }
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+// ---------- Data: a spreadsheet ----------
+function data(p, a) {
+  p.append(el('div', { class: 'row' }, el('label', {}, 'App name', el('input', { value: a.name, oninput: e => { a.name = e.target.value; save(); drawApps(); phone(); } })),
+    el('button', { text: '＋ Column', onclick: () => { a.cols.push({ id: uid(), name: 'New column', type: 'text' }); save(); draw(); } }), el('button', { text: '＋ Row', onclick: () => { a.rows.push({ _id: uid() }); save(); draw(); } }),
+    el('button', { text: '⬇ Save as CSV', onclick: () => exportCSV(a) }), el('button', { text: '🗑 Delete app', onclick: () => { if (confirm('Delete the app "' + a.name + '" and its data?')) { apps = apps.filter(x => x !== a); cur = apps[0] && apps[0].id; save(); draw(); } } })));
+  const t = el('table', { class: 'data' }); const hr = el('tr'); const tr2 = el('tr');
+  a.cols.forEach((c, ci) => { hr.append(el('th', {}, el('input', { value: c.name, oninput: e => { c.name = e.target.value; save(); phone(); } })));
+    const sel = el('select', { onchange: e => { if (e.target.value === '_del') { if (confirm('Delete the column "' + c.name + '"?')) { a.cols.splice(ci, 1); save(); } draw(); return; } c.type = e.target.value; save(); draw(); } }, Object.entries(TYPES).map(([k, l]) => el('option', { value: k, text: l, selected: c.type === k })), el('option', { value: '_del', text: '🗑 Delete column' }));
+    tr2.append(el('th', {}, sel)); });
+  hr.append(el('th', { style: 'width:30px' })); tr2.append(el('th'));
+  t.append(hr, tr2);
+  a.rows.forEach((r, ri) => { const tr = el('tr'); a.cols.forEach(c => { const inp = el('input', { value: r[c.id] ?? '', type: c.type === 'number' ? 'number' : c.type === 'date' ? 'date' : 'text', placeholder: c.type === 'image' ? 'picture link, or double-click to choose' : '' });
+      inp.oninput = e => { r[c.id] = e.target.value; save(); phone(); }; if (c.type === 'image') inp.ondblclick = () => pickPic(v => { r[c.id] = v; save(); draw(); }); tr.append(el('td', {}, inp)); });
+    tr.append(el('td', {}, el('button', { text: '✕', style: 'border:0;background:none', title: 'Delete row', onclick: () => { a.rows.splice(ri, 1); save(); draw(); } }))); t.append(tr); });
+  p.append(el('div', { style: 'overflow:auto' }, t), el('p', { class: 'hint', text: 'Change a column\'s type under its name. Picture columns: paste a picture link, or double-click the cell to choose one.' }));
+}
+// ---------- Look ----------
+function look(p, a) {
+  const colSel = (key, none) => el('select', { onchange: e => { a[key] = e.target.value; save(); phone(); } }, none ? el('option', { value: '', text: '— none —' }) : null, a.cols.map(c => el('option', { value: c.id, text: c.name, selected: a[key] === c.id })));
+  p.append(el('div', { class: 'row' }, el('label', {}, 'Icon', el('select', { onchange: e => { a.icon = e.target.value; save(); draw(); } }, ICONS.map(i => el('option', { value: i, text: i, selected: a.icon === i })))),
+      el('label', {}, 'Colour', el('input', { type: 'color', value: a.color, style: 'padding:0;height:32px;width:50px', oninput: e => { a.color = e.target.value; save(); phone(); } })),
+      el('label', {}, 'Dark mode', el('select', { onchange: e => { a.dark = e.target.value === '1'; save(); phone(); } }, el('option', { value: '0', text: 'Off', selected: !a.dark }), el('option', { value: '1', text: 'On', selected: a.dark })))),
+    el('div', { class: 'row' }, el('label', {}, 'Layout', el('select', { onchange: e => { a.layout = e.target.value; save(); phone(); } }, [['list', 'List'], ['cards', 'Cards'], ['chart', 'Chart']].map(([k, l]) => el('option', { value: k, text: l, selected: a.layout === k })))),
+      el('label', {}, 'Title', colSel('title')), el('label', {}, 'Subtitle', colSel('sub', true)), el('label', {}, 'Picture', colSel('img', true)), el('label', {}, 'Chart: count by', colSel('chart', true))),
+    el('p', { class: 'hint', text: 'Tap things in the phone on the right to try your app: search, open an item, edit it, or press ＋ to add one.' }));
+}
+// ---------- Use it ----------
+function share(p, a) {
+  p.append(el('h3', { text: 'Use your app' }), el('p', { class: 'hint', text: 'Save it as its own app file. In TrimangeesOS, it is added to your installed apps; anywhere else it opens in a browser. Its data is saved inside it, and each copy keeps its own changes.' }),
+    el('button', { class: 'pri', text: '📲 Make it a real app', onclick: () => makeApp(a) }), el('p', { class: 'hint', style: 'margin-top:18px', text: 'The data stays here too — edit it any time in the Data tab.' }));
+}
+async function makeApp(a) {
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${a.name}</title><style>html,body{margin:0;height:100%}${document.querySelector('style').textContent.match(/#phone \{[\s\S]*$/)[0]}#phone{width:100%;height:100%;max-width:520px;margin:auto;border:0;border-radius:0;box-shadow:none}</style></head><body><div id="phone"></div><script>
+  const KEY='glissent-app-${a.id}'; let a=${JSON.stringify(a)}; try{const s=JSON.parse(localStorage.getItem(KEY));if(s)a.rows=s;}catch{}
+  const save=()=>localStorage.setItem(KEY,JSON.stringify(a.rows)); const $=s=>document.querySelector(s);
+  ${el.toString().replace(/^/, 'const el=')}; const uid=${uid.toString()}; let view={screen:'list',row:null,q:''}; const pickPic=${pickPic.toString()};
+  ${renderPhone.toString()} function phone(){renderPhone(a,view,()=>{save();phone();});} phone();<\/script></body></html>`;
+  if (Store.P) { const T = Store.P.TriStoreAPI; if (T) { const f = await T.install(a.name, a.name.replace(/[^\w ]/g, '') + ' (TriGlissent).html', html, null, { desc: 'Made with TriGlissent', category: 'Made by me' }); alert(a.name + ' is now an app. Open it from Start.'); Store.P.Apps.open('x:' + f); return; } }
+  const l = el('a', { href: URL.createObjectURL(new Blob([html], { type: 'text/html' })), download: a.name + '.html' }); l.click();
+}
+// ---------- the phone (also used by the exported app) ----------
+function pickPic(done) { let f = document.getElementById('pic'); if (!f) { f = el('input', { type: 'file', accept: 'image/*', id: 'pic', style: 'display:none' }); document.body.append(f); } f.onchange = e => { const file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 800 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); done(c.toDataURL('image/jpeg', .8)); }; im.src = r.result; }; r.readAsDataURL(file); f.value = ''; }; f.click(); }
+function renderPhone(a, view, changed) {
+  const P = document.getElementById('phone'); P.innerHTML = '';
+  P.style.setProperty('--pa', a.color); P.style.setProperty('--pb', a.dark ? '#121418' : '#f4f5f8'); P.style.setProperty('--pt', a.dark ? '#eee' : '#111'); P.style.setProperty('--pc', a.dark ? '#1e2128' : '#fff');
+  const col = id => a.cols.find(c => c.id === id); const val = (r, id) => { const c = col(id); const v = r[id]; if (!c || v == null || v === '') return ''; if (c.type === 'yesno') return /^(yes|true)$/i.test(v) ? '✅ Yes' : '❌ No'; if (c.type === 'date') { const d = new Date(v); return isNaN(d) ? v : d.toLocaleDateString(); } return String(v); };
+  const top = el('div', { class: 'top' });
+  if (view.screen === 'list') {
+    top.append(el('b', { text: a.icon + ' ' + a.name }), el('input', { placeholder: 'Search', value: view.q, oninput: e => { view.q = e.target.value; const pos = e.target.selectionStart; renderPhone(a, view, changed); const i = P.querySelector('.top input'); i.focus(); i.setSelectionRange(pos, pos); } }));
+    const body = el('div', { class: 'body fab' }); const q = view.q.toLowerCase();
+    const rows = a.rows.filter(r => !q || a.cols.some(c => String(r[c.id] || '').toLowerCase().includes(q)));
+    if (a.layout === 'chart' && a.chart) { const counts = {}; rows.forEach(r => { const k = val(r, a.chart) || '(blank)'; counts[k] = (counts[k] || 0) + (col(a.chart).type === 'number' ? 1 : 1); }); const mx = Math.max(1, ...Object.values(counts));
+      body.append(el('div', { class: 'chart' }, el('div', { style: 'font-weight:600;margin-bottom:6px', text: 'By ' + col(a.chart).name }), Object.entries(counts).sort((x, y) => y[1] - x[1]).map(([k, n]) => el('div', { class: 'b' }, el('span', { style: 'width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: k }), el('i', { style: `width:${n / mx * 170}px` }), String(n))))); }
+    else if (a.layout === 'cards') body.append(el('div', { class: 'cards' }, rows.map(r => el('div', { class: 'cd', onclick: () => { view.screen = 'detail'; view.row = r._id; renderPhone(a, view, changed); } }, a.img ? el('img', { src: r[a.img] || '', alt: '' }) : null, el('div', { text: val(r, a.title) || '(untitled)' })))));
+    else rows.forEach(r => body.append(el('div', { class: 'it', onclick: () => { view.screen = 'detail'; view.row = r._id; renderPhone(a, view, changed); } }, a.img ? el('img', { src: r[a.img] || '', alt: '' }) : null, el('div', {}, el('div', { class: 't', text: val(r, a.title) || '(untitled)' }), a.sub ? el('div', { class: 's', text: val(r, a.sub) }) : null))));
+    if (!rows.length) body.append(el('div', { style: 'opacity:.6;text-align:center;padding:30px', text: q ? 'Nothing matches.' : 'Nothing here yet. Press ＋.' }));
+    body.append(el('button', { text: '＋', onclick: () => { view.screen = 'form'; view.row = null; renderPhone(a, view, changed); } }));
+    P.append(top, body);
+  } else if (view.screen === 'detail') {
+    const r = a.rows.find(x => x._id === view.row); if (!r) { view.screen = 'list'; return renderPhone(a, view, changed); }
+    top.append(el('button', { class: 'back', text: '‹', onclick: () => { view.screen = 'list'; renderPhone(a, view, changed); } }), el('b', { text: val(r, a.title) || a.name }));
+    const body = el('div', { class: 'body det' }); if (a.img && r[a.img]) body.append(el('img', { src: r[a.img] }));
+    a.cols.filter(c => c.id !== a.img).forEach(c => { const v = val(r, c.id); if (!v) return; const f = el('div', { class: 'f' }, el('small', { text: c.name })); f.append(c.type === 'link' ? el('a', { href: r[c.id], target: '_blank', text: v }) : c.type === 'phone' ? el('a', { href: 'tel:' + r[c.id], text: v }) : el('div', { text: v })); body.append(f); });
+    body.append(el('div', { style: 'display:flex;gap:8px;margin-top:10px' }, el('button', { text: '✏️ Edit', onclick: () => { view.screen = 'form'; renderPhone(a, view, changed); } }), el('button', { text: '🗑 Delete', onclick: () => { if (confirm('Delete this?')) { a.rows = a.rows.filter(x => x !== r); view.screen = 'list'; changed(); } } })));
+    P.append(top, body);
+  } else {
+    const r = view.row ? a.rows.find(x => x._id === view.row) : {}; const draft = { ...r };
+    top.append(el('button', { class: 'back', text: '‹', onclick: () => { view.screen = view.row ? 'detail' : 'list'; renderPhone(a, view, changed); } }), el('b', { text: view.row ? 'Edit' : 'Add' }));
+    const body = el('div', { class: 'body det' });
+    a.cols.forEach(c => { let inp;
+      if (c.type === 'choice') { const opts = [...new Set(a.rows.map(x => x[c.id]).filter(Boolean))]; inp = el('select', { onchange: e => draft[c.id] = e.target.value }, el('option', { value: '', text: '—' }), opts.map(o => el('option', { value: o, text: o, selected: draft[c.id] === o }))); }
+      else if (c.type === 'yesno') inp = el('select', { onchange: e => draft[c.id] = e.target.value }, ['', 'Yes', 'No'].map(o => el('option', { value: o, text: o || '—', selected: String(draft[c.id] || '').toLowerCase() === o.toLowerCase() })));
+      else if (c.type === 'image') inp = el('button', { text: draft[c.id] ? '🖼 Change picture' : '🖼 Choose picture', onclick: () => pickPic(v => { draft[c.id] = v; inp.textContent = '🖼 Picture chosen ✓'; }) });
+      else inp = el('input', { type: c.type === 'number' ? 'number' : c.type === 'date' ? 'date' : c.type === 'phone' ? 'tel' : 'text', value: draft[c.id] ?? '', oninput: e => draft[c.id] = e.target.value });
+      body.append(el('div', { class: 'f' }, el('small', { text: c.name }), inp)); });
+    body.append(el('button', { text: '💾 Save', style: 'background:var(--pa);color:#fff;border:0;padding:9px 16px;margin-top:6px', onclick: () => { if (view.row) Object.assign(r, draft); else { draft._id = uid(); a.rows.push(draft); view.row = draft._id; } view.screen = 'detail'; changed(); } }));
+    P.append(top, body);
+  }
+}
+function phone() { const a = app(); if (a) renderPhone(a, view, () => { save(); draw(); }); }
+function exportCSV(a) { const q = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v; const csv = [a.cols.map(c => q(c.name)).join(','), ...a.rows.map(r => a.cols.map(c => q(r[c.id] ?? '')).join(','))].join('\n');
+  if (Store.P) { const p = `/Users/${Store.P.Tri.Settings.user}/Documents/${a.name.replace(/[\\/:*?"<>|]/g, '')}.csv`; Store.P.API.write(p, csv).then(() => alert('Saved to Documents')); } else { const l = el('a', { href: URL.createObjectURL(new Blob([csv])), download: a.name + '.csv' }); l.click(); } }
+$('#new').onclick = () => { newApp('My app', [{ id: uid(), name: 'Name', type: 'text' }, { id: uid(), name: 'Notes', type: 'text' }, { id: uid(), name: 'Picture', type: 'image' }], []); tab = 'data'; draw(); };
+$('#imp').onclick = () => $('#csv').click();
+$('#csv').onchange = async e => { const f = e.target.files[0]; if (!f) return; const rows = parseCSV(await f.text()); if (rows.length < 1) return alert('That file has no rows.'); const head = rows[0];
+  const cols = head.map((h, i) => ({ id: uid(), name: h || 'Column ' + (i + 1), type: guessType(rows.slice(1).map(r => r[i] || '')) }));
+  newApp(f.name.replace(/\.csv$/i, ''), cols, rows.slice(1).map(r => { const o = { _id: uid() }; cols.forEach((c, i) => o[c.id] = r[i] || ''); return o; })); e.target.value = ''; tab = 'look'; draw(); };
+(async () => { apps = await Store.get('triglissent', null) || [];
+  if (!apps.length) { const c = [{ id: 'c1', name: 'Cloud', type: 'text' }, { id: 'c2', name: 'Height', type: 'choice' }, { id: 'c3', name: 'Rain?', type: 'yesno' }, { id: 'c4', name: 'Seen on', type: 'date' }];
+    newApp('Clouds I have seen', c, [['Cumulonimbus', 'Towering', 'Yes', '2026-09-30'], ['Cirrus', 'High', 'No', '2026-10-02'], ['Mammatus', 'Middle', 'No', '2026-05-31'], ['Stratocumulus', 'Low', 'No', '2026-11-11']].map(v => ({ _id: uid(), c1: v[0], c2: v[1], c3: v[2], c4: v[3] }))); apps[0].icon = '🌦'; apps[0].color = '#0ea5e9'; apps[0].sub = 'c2'; apps[0].chart = 'c2'; }
+  cur = apps[0].id; draw(); })();
+</script></body></html>

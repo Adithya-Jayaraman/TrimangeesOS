@@ -133,7 +133,7 @@
   }
   async function resetPlayground() {
     if (await API.exists(PG())) await API.trash(PG(), me()).catch(() => {});
-    await API.mkdir(PG()); await API.mkdir(PG() + '/notes');
+    await API.ensureDir(PG()); await API.ensureDir(PG() + '/notes');
     await API.write(PG() + '/welcome.txt', 'Welcome to the TermiGuide playground!\nEverything here is just for practice.\nTry: ls, cat welcome.txt, mkdir test\n');
     await API.write(PG() + '/notes/monsoon.txt', 'The southwest monsoon reaches Kerala around 1 June.\nCumulonimbus clouds bring thunder and lightning.\n');
     await API.write(PG() + '/page.html', '<!DOCTYPE html>\n<title>My Page</title>\n<h1>Hello from my page!</h1>\n');

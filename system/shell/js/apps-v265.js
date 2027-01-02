@@ -154,13 +154,13 @@
       Cloud.busy = true; Cloud.set('syncing', 'Syncing…');
       try {
         if (!Cloud.key) await Cloud.setup(Settings.get('cloudSecret'));
-        await API.mkdir(Cloud.dir()).catch(() => {});
+        await API.ensureDir(Cloud.dir()).catch(() => {});
         const local = await Cloud.walk(Cloud.dir()); const remoteRaw = (await Cloud.fb('index')) || {}; const last = { ...(Settings.get('cloudLast') || {}) };
         const remote = {}; for (const [k, v] of Object.entries(remoteRaw)) { try { remote[td.decode(await Cloud.dec(v.n))] = { ...v, k }; } catch {} }
         const all = new Set([...Object.keys(local), ...Object.keys(remote)]); let up = 0, down = 0, del = 0;
         const upload = async rel => { const L = local[rel]; if (L.size > 5e6) return; const data = new Uint8Array(await (await fetch(API.url(joinPath(Cloud.dir(), rel)))).arrayBuffer()); const k = await Cloud.idOf(rel); const rev = Date.now();
           await Cloud.fb('data/' + k, { method: 'PUT', body: JSON.stringify(await Cloud.enc(data)) }); await Cloud.fb('index/' + k, { method: 'PUT', body: JSON.stringify({ n: await Cloud.enc(te.encode(rel)), s: L.size, r: rev, d: null }) }); last[rel] = { l: L.mtime, r: rev }; up++; };
-        const download = async (rel, R, as) => { const data = await Cloud.dec(await Cloud.fb('data/' + R.k)); const p = joinPath(Cloud.dir(), as || rel); await API.mkdir(parentPath(p)).catch(() => {}); await API.write(p, new Blob([data])); const st = await API.stat(p); if (!as) last[rel] = { l: st.mtime, r: R.r }; down++; };
+        const download = async (rel, R, as) => { const data = await Cloud.dec(await Cloud.fb('data/' + R.k)); const p = joinPath(Cloud.dir(), as || rel); await API.ensureDir(parentPath(p)).catch(() => {}); await API.write(p, new Blob([data])); const st = await API.stat(p); if (!as) last[rel] = { l: st.mtime, r: R.r }; down++; };
         for (const rel of all) {
           const L = local[rel], R = remote[rel], S = last[rel];
           try {
@@ -187,7 +187,7 @@
   P.push(['cloud', 'Cloud sync', I.U.globe || I.U.sparkle, ({ main, title, sub, row, toggle, refresh }) => {
     title('Cloud sync'); sub('Everything in your Cloud folder is copied to your other TrimangeesOS computers — through the internet, locked with your cloud key.');
     if (!Settings.get('cloudSecret')) Settings.set('cloudSecret', newSecret());
-    const r0 = row(I.U.globe || I.U.sparkle, 'Sync my Cloud folder', Cloud.msg || (Settings.get('cloudOn') ? 'Waiting…' : 'Off'), toggle(!!Settings.get('cloudOn'), v => { Settings.set('cloudOn', v); if (v) { API.mkdir(Cloud.dir()).catch(() => {}); Cloud.sync(); } else Cloud.set('off', 'Off'); refresh(); }));
+    const r0 = row(I.U.globe || I.U.sparkle, 'Sync my Cloud folder', Cloud.msg || (Settings.get('cloudOn') ? 'Waiting…' : 'Off'), toggle(!!Settings.get('cloudOn'), v => { Settings.set('cloudOn', v); if (v) { API.ensureDir(Cloud.dir()).catch(() => {}); Cloud.sync(); } else Cloud.set('off', 'Off'); refresh(); }));
     main.append(r0); const off = Bus.on('cloud', () => { const st = r0.querySelector('small'); if (!r0.isConnected) return off(); if (st) st.textContent = Cloud.msg; });
     main.append(h('div', { class: 'card', style: { padding: '14px 16px', margin: '10px 0' } }, h('b', { text: 'Your cloud key' }), h('div', { class: 'muted small', style: { margin: '4px 0 10px' }, text: 'On your other computer, open Settings → Cloud sync and type this key. Files are locked with it before they leave this computer — without the key nobody can read them.' }),
       h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } }, h('span', { class: 'cloud-key', text: Settings.get('cloudSecret') }), h('button', { class: 'btn', text: 'Copy', onclick: () => navigator.clipboard.writeText(Settings.get('cloudSecret')) }),
@@ -247,7 +247,7 @@
     },
     async edit(canvas, path) {
       // save a copy straight away, like Windows
-      const dir = `/Users/${me()}/Pictures/Screenshots`; await API.mkdir(dir).catch(() => {});
+      const dir = `/Users/${me()}/Pictures/Screenshots`; await API.ensureDir(dir).catch(() => {});
       if (!path) { path = `${dir}/Screenshot ${window.TriDateName()}.png`; const blob = await new Promise(r => canvas.toBlob(r, 'image/png')); await API.write(path, blob); Bus.emit('fs:changed', dir); Tri.sound && Tri.sound('notify'); }
       Apps.open('snip', { annotate: canvas, path });
     }

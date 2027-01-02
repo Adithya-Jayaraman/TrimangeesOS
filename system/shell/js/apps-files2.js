@@ -209,7 +209,7 @@
       let n = 0;
       for (const e of entries) {
         const safe = e.name.split('/').filter(x => x && x !== '..' && x !== '.').join('/'); if (!safe) continue;
-        if (e.dir) { await API.mkdir(joinPath(dest, safe)).catch(() => {}); continue; }
+        if (e.dir) { await API.ensureDir(joinPath(dest, safe)).catch(() => {}); continue; }
         await API.write(joinPath(dest, safe), new Blob([await e.get()])); n++;
       }
       Bus.emit('fs:changed', parentPath(dest)); Notify.push({ app: 'Files', icon: I.A.explorer(), title: 'Extracted', body: `${n} file(s) into ${baseName(dest)}`, silent: true, actions: [{ label: 'Open folder', primary: true, run: () => Apps.open('explorer', { path: dest }) }] });

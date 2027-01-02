@@ -1,5 +1,33 @@
 # TrimangeesOS Max — release notes
 
+## 2.9.9 — your apps, system tools, final 2.x polish
+**Your apps, in the Store (not pre-installed).** TrimangeesStore → Trimangees collection now has an **Install** button for eight of them. They come inside the update, so installing needs no internet, and each saves its own data in your account:
+- **TriNote** — notebooks › sections › pages; click anywhere to type, draw and highlight, paste pictures, to-do boxes, lined/grid paper, search.
+- **Trimangees Drift** — flowing story pages from cards (headings, text, quotes, pictures, grids, big numbers), 6 themes, play it full screen, save it as a web page.
+- **TriGlissent** — turn a table (or a CSV) into a phone app with a live preview, then "Make it a real app" installs it.
+- **TrimangeeLang IDE** — the no-brackets beginner language: say, ask, repeat, if, draw, buttons and your own words, with 12 lessons, examples, plain-English errors ("did you mean say?") and export to a web page.
+- **TriMind** — a real 784→16→10 neural network you train live and test by drawing digits, with the glowing network view. (It learns from computer-drawn digits; teach it your own handwriting with the number buttons.)
+- **TRiKNOW** — notes with [[links]], #tags and - [ ] tasks, backlinks, a home dashboard with the daily journal, and a link map.
+- **Trimangeepedia** — astronomy, clouds, flights, rocks, coding, lasers, robots and the full periodic table of 118 elements, with search, favourites and quizzes. All offline.
+- **TriDB** — your Firebase database browser (needs the internet, like before).
+
+**System tools**
+- **Task Manager**, rebuilt: the real programs running on the PC (CPU, memory, threads; end or force-end — system parts are locked), Performance graphs for CPU (every core), memory, disk and network, temperature and up time, and **Startup apps** (pick apps that open when you sign in; safe start skips them). Ctrl+Shift+Esc opens it.
+- **Battery health** (Settings): how much the battery holds now compared with new, charge cycles, power draw and a 7-day chart.
+- **Disk Cleanup**: finds duplicate files (keeps the oldest copy), big files, old downloads and empty folders. Only what you tick is moved — to the Recycle Bin, so you can get it back.
+- **7-Zip**: open and extract 7z, rar, tar, gz, iso and more, and compress to 7z (with an optional password that also hides the file names), zip or tar. Right-click in Files, or open the 7-Zip Archives app. 7-Zip downloads once (about 2 MB) the first time.
+- **USB Formatter**: erase a USB stick as exFAT, FAT32, NTFS or ext4. Only removable USB drives are listed — never C:, D:, the TrimangeesOS stick or your data drive — and you type FORMAT to confirm.
+- **Scanner**: scan from USB or network scanners to Pictures › Scans, then copy the text out. Scanner support downloads once.
+- **Saved snap layouts**: hover the maximise button → "Save this layout…", and bring the same windows back in the same places later.
+- **Lens magnifier** (Ctrl+Alt+L) beside the pointer, and an **on-screen keyboard** (Ctrl+Alt+K) that types into any text box (and into PC programs). Settings → Magnifier & keyboard.
+- **Game mode and Game Bar** (Ctrl+Alt+G): FPS, CPU, memory and temperature, quiet notifications, best performance, and scheduled scans, backups and updates wait until you finish. Also a controller tester, screenshot and record.
+
+**Fixes**
+- Some apps made their folder again every time ("Cloud (2)", "Screenshots (3)", "Videos (4)" …). Fixed at the root, and 2.9.9 removes those extra folders once — only empty copies whose original is still there.
+- ZIP files with folders inside could extract into an extra "Name (2)" folder. Fixed.
+
+Tested here: all 72 apps and 31 Settings pages open without errors; the store apps install and work; real 7-Zip, formatting (on a test disk image) and the scanner setup ran in a copy of the PC system. Not testable here: real USB sticks, a real scanner or battery, gamepads, and PC programs with the on-screen keyboard.
+
 ## 2.9.8 — fixes
 - **TriHub Home was blank** since 2.9.5. The new storm data replaced an older helper that TriHub (and the first storm alerts) used, instead of adding to it. Fixed: both now live side by side.
 - **Storm alerts** no longer come twice for the same storm or rain: the older and newer alerts share one log. The new alerts have their own setting and obey the main storm-alert switch.

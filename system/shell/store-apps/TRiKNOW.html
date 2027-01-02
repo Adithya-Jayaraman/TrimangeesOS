@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2338bdf8%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230c4a6e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22url%28%23g%29%22/%3E%3Ctext%20x%3D%2224%22%20y%3D%2233%22%20font-size%3D%2224%22%20text-anchor%3D%22middle%22%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E"><title>TRiKNOW</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root { --bg:#0f1219; --side:#161a24; --panel:#1b202c; --line:#2a3041; --text:#e7eaf2; --muted:#949bb1; --acc:#38bdf8; --link:#7dd3fc; }
+* { box-sizing: border-box; } html, body { margin: 0; height: 100%; font: 14.5px/1.55 system-ui, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); }
+#app { display: grid; grid-template-columns: 250px 1fr; height: 100%; }
+#side { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+#side .brand { padding: 14px 14px 8px; font-weight: 800; letter-spacing: .06em; font-size: 16px; } #side .brand span { color: var(--acc); }
+#q { margin: 0 12px 8px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: #10131b; color: var(--text); font: inherit; }
+.nav { padding: 0 8px; } .nv { padding: 7px 10px; border-radius: 7px; cursor: default; display: flex; gap: 8px; align-items: center; } .nv:hover { background: #222838; } .nv.on { background: #17354a; font-weight: 600; }
+#list { flex: 1; overflow: auto; padding: 4px 8px 10px; } #list h5 { margin: 10px 8px 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.nt { padding: 6px 10px; border-radius: 7px; cursor: default; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; } .nt:hover { background: #222838; } .nt.on { background: #17354a; }
+button { font: inherit; color: inherit; background: #242a3a; border: 1px solid var(--line); border-radius: 7px; padding: 5px 11px; cursor: default; } button:hover { background: #2e3549; } button.pri { background: var(--acc); border-color: var(--acc); color: #04202e; font-weight: 600; }
+#main { overflow: auto; min-width: 0; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 22px 28px 80px; }
+.dash { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; } .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.card h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; } .big { font-size: 34px; font-weight: 700; line-height: 1.1; }
+.hello { font-size: 26px; font-weight: 700; margin-bottom: 4px; } .sub { color: var(--muted); margin-bottom: 18px; }
+.ed-top { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; } .ed-top input { flex: 1; font: 700 24px system-ui; background: none; border: 0; color: var(--text); outline: none; }
+textarea#body { width: 100%; min-height: 55vh; background: #10131b; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 14px; font: 14px/1.6 ui-monospace, 'Cascadia Code', monospace; resize: vertical; outline: none; }
+.view { line-height: 1.7; } .view h1, .view h2, .view h3 { margin: 18px 0 6px; } .view a.wl { color: var(--link); text-decoration: none; border-bottom: 1px dashed; cursor: default; } .view a.wl.missing { color: #fca5a5; } .view code { background: #0b0d13; padding: 1px 5px; border-radius: 4px; }
+.view blockquote { border-left: 3px solid var(--acc); margin: 8px 0; padding: 2px 12px; color: #cbd5e1; } .view li.todo { list-style: none; margin-left: -20px; } .view img { max-width: 100%; border-radius: 8px; }
+.tagp { display: inline-block; background: #17354a; color: #bae6fd; border-radius: 10px; padding: 0 8px; font-size: 12px; margin: 0 4px 4px 0; cursor: default; }
+.back { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 12px; } .back h4 { margin: 0 0 6px; color: var(--muted); font-size: 13px; }
+#graph { width: 100%; height: 70vh; background: #0b0e14; border-radius: 12px; border: 1px solid var(--line); display: block; }
+.hint { color: var(--muted); font-size: 12.5px; }
+</style></head><body>
+<div id="app">
+  <div id="side"><div class="brand">TRi<span>KNOW</span></div><input id="q" placeholder="Search everything">
+    <div class="nav"><div class="nv" data-v="home">🏠 Home</div><div class="nv" data-v="tasks">☑ Tasks</div><div class="nv" data-v="tags">🏷 Tags</div><div class="nv" data-v="graph">🕸 Map of links</div></div>
+    <div style="padding:8px 12px"><button class="pri" id="new" style="width:100%">＋ New note</button></div><div id="list"></div></div>
+  <div id="main"></div>
+</div>
+<script>
+const Store = (() => { const P = (() => { try { return parent !== window && parent.API && parent.Tri ? parent : null; } catch { return null; } })(); const path = k => `/Users/${P.Tri.Settings.user}/.tri/apps/${k}.json`;
+  return { P, async get(k, d) { if (P) try { return await P.API.readJSON(path(k), d); } catch {} try { const v = localStorage.getItem('tri:' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, async set(k, v) { if (P) try { return await P.API.writeJSON(path(k), v); } catch {} try { localStorage.setItem('tri:' + k, JSON.stringify(v)); } catch {} } }; })();
+const $ = s => document.querySelector(s); const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let notes = [], view = 'home', cur = null, editing = false, saveT;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => Store.set('triknow', notes), 400); };
+const byTitle = t => notes.find(n => n.title.toLowerCase() === String(t).trim().toLowerCase());
+const linksOf = n => [...n.body.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map(m => m[1].trim());
+const tagsOf = n => [...new Set([...n.body.matchAll(/(^|\s)#([\w\-]+)/g)].map(m => m[2].toLowerCase()))];
+const todosOf = n => [...n.body.matchAll(/^\s*- \[( |x)\] (.+)$/gmi)].map((m, i) => ({ done: m[1].toLowerCase() === 'x', text: m[2], i, note: n }));
+// ---------- Markdown, with [[links]], #tags and - [ ] tasks ----------
+function md(src, note) {
+  const lines = src.split('\n'); let html = '', list = null, code = false;
+  const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>')
+    .replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (m, t, l) => `<a class="wl${byTitle(t) ? '' : ' missing'}" data-t="${esc(t.trim())}">${esc((l || t).trim())}</a>`)
+    .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img alt="$1" src="$2">').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" style="color:var(--link)">$1</a>')
+    .replace(/(^|\s)#([\w\-]+)/g, '$1<span class="tagp" data-tag="$2">#$2</span>');
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  let ti = 0;
+  for (const l of lines) {
+    if (/^```/.test(l)) { close(); html += code ? '</code></pre>' : '<pre style="background:#0b0d13;padding:10px;border-radius:8px;overflow:auto"><code>'; code = !code; continue; }
+    if (code) { html += esc(l) + '\n'; continue; }
+    let m;
+    if ((m = l.match(/^(#{1,3}) (.+)/))) { close(); html += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`; }
+    else if ((m = l.match(/^\s*- \[( |x)\] (.+)/i))) { if (list !== 'ul') { close(); html += '<ul>'; list = 'ul'; } html += `<li class="todo"><input type="checkbox" data-i="${ti++}" ${m[1].toLowerCase() === 'x' ? 'checked' : ''}> ${inline(m[2])}</li>`; }
+    else if ((m = l.match(/^\s*[-*] (.+)/))) { if (list !== 'ul') { close(); html += '<ul>'; list = 'ul'; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = l.match(/^\s*\d+\. (.+)/))) { if (list !== 'ol') { close(); html += '<ol>'; list = 'ol'; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = l.match(/^> (.+)/))) { close(); html += `<blockquote>${inline(m[1])}</blockquote>`; }
+    else if (!l.trim()) { close(); html += ''; }
+    else { close(); html += `<p>${inline(l)}</p>`; }
+  }
+  close(); return html;
+}
+// ---------- sidebar ----------
+function drawList() {
+  const q = $('#q').value.trim().toLowerCase(); const L = $('#list'); L.innerHTML = '';
+  document.querySelectorAll('.nv').forEach(n => n.classList.toggle('on', n.dataset.v === view && !cur));
+  const sorted = [...notes].sort((a, b) => (b.pinned - a.pinned) || b.edited - a.edited);
+  const shown = q ? sorted.filter(n => (n.title + ' ' + n.body).toLowerCase().includes(q)) : sorted;
+  const pinned = shown.filter(n => n.pinned), rest = shown.filter(n => !n.pinned);
+  const add = (h, list) => { if (!list.length) return; L.insertAdjacentHTML('beforeend', `<h5>${h}</h5>`); for (const n of list) { const d = document.createElement('div'); d.className = 'nt' + (cur === n.id ? ' on' : ''); d.textContent = (n.pinned ? '📌 ' : '') + n.title; d.onclick = () => open(n.id); L.append(d); } };
+  add('Pinned', pinned); add(q ? 'Found' : 'Notes', rest); if (q && !shown.length) L.insertAdjacentHTML('beforeend', '<div class="hint" style="padding:8px">Nothing found.</div>');
+}
+document.querySelectorAll('.nv').forEach(n => n.onclick = () => { view = n.dataset.v; cur = null; draw(); });
+$('#q').oninput = drawList;
+// ---------- main views ----------
+function draw() { drawList(); const M = $('#main'); M.innerHTML = ''; const w = document.createElement('div'); w.className = 'wrap'; M.append(w); if (cur) return note(w); ({ home, tasks, tags, graph })[view](w); }
+function home(w) {
+  const h = new Date().getHours(); const user = Store.P ? Store.P.Tri.Settings.user : '';
+  const tds = notes.flatMap(todosOf).filter(t => !t.done); const recent = [...notes].sort((a, b) => b.edited - a.edited).slice(0, 6);
+  let wx = null; try { const W = Store.P && Store.P.TriWeather && Store.P.TriWeather.get(); wx = W && W.current; } catch {}
+  w.innerHTML = `<div class="hello">${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}${user ? ', ' + esc(user) : ''} 👋</div><div class="sub">${new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</div>`;
+  const dash = document.createElement('div'); dash.className = 'dash'; w.append(dash);
+  const card = (t, html) => { const c = document.createElement('div'); c.className = 'card'; c.innerHTML = `<h4>${t}</h4>${html}`; dash.append(c); return c; };
+  card('🕐 Now', `<div class="big" id="clk">${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</div>${wx ? `<div class="hint">${Math.round(wx.temperature_2m)} °C · humidity ${wx.relative_humidity_2m}%</div>` : ''}`);
+  card('📚 Your knowledge', `<div class="big">${notes.length}</div><div class="hint">notes · ${notes.reduce((a, n) => a + linksOf(n).length, 0)} links · ${new Set(notes.flatMap(tagsOf)).size} tags</div>`);
+  const tc = card('☑ To do', tds.length ? '' : '<div class="hint">Nothing to do. 🎉 Add tasks to any note with - [ ] </div>');
+  tds.slice(0, 6).forEach(t => { const d = document.createElement('div'); d.style.cssText = 'display:flex;gap:6px;align-items:center;margin:3px 0'; d.innerHTML = `<input type="checkbox"> <span>${esc(t.text)}</span> <span class="hint" style="margin-left:auto">${esc(t.note.title)}</span>`; d.querySelector('input').onchange = () => { toggleTodo(t.note, t.i); draw(); }; tc.append(d); });
+  const rc = card('🕘 Recent', ''); recent.forEach(n => { const d = document.createElement('div'); d.className = 'nt'; d.textContent = n.title; d.onclick = () => open(n.id); rc.append(d); });
+  const pinned = notes.filter(n => n.pinned); if (pinned.length) { const pc = card('📌 Pinned', ''); pinned.forEach(n => { const d = document.createElement('div'); d.className = 'nt'; d.textContent = n.title; d.onclick = () => open(n.id); pc.append(d); }); }
+  const dayT = 'Journal ' + new Date().toISOString().slice(0, 10); const jc = card('📝 Today\'s journal', `<div class="hint">${byTitle(dayT) ? 'Written today.' : 'Nothing yet today.'}</div>`); const b = document.createElement('button'); b.textContent = byTitle(dayT) ? 'Open' : 'Write'; b.style.marginTop = '8px'; b.onclick = () => { let n = byTitle(dayT); if (!n) n = make(dayT, `# ${dayT}\n\n#journal\n\n`); open(n.id, true); }; jc.append(b);
+  const tick = setInterval(() => { const c = document.getElementById('clk'); if (!c) return clearInterval(tick); c.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }, 20000);
+}
+function tasks(w) {
+  const all = notes.flatMap(todosOf); w.innerHTML = `<h2 style="margin-top:0">☑ Tasks from all your notes</h2><p class="hint">Write - [ ] something in any note and it shows up here.</p>`;
+  for (const done of [false, true]) { const list = all.filter(t => t.done === done); if (!list.length) continue; w.insertAdjacentHTML('beforeend', `<h4 style="color:var(--muted)">${done ? 'Done' : 'To do'} (${list.length})</h4>`);
+    list.forEach(t => { const d = document.createElement('div'); d.style.cssText = 'display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)'; d.innerHTML = `<input type="checkbox" ${t.done ? 'checked' : ''}> <span style="${t.done ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(t.text)}</span> <a class="hint" style="margin-left:auto;cursor:default">${esc(t.note.title)}</a>`; d.querySelector('input').onchange = () => { toggleTodo(t.note, t.i); draw(); }; d.querySelector('a').onclick = () => open(t.note.id); w.append(d); }); }
+  if (!all.length) w.insertAdjacentHTML('beforeend', '<p>No tasks yet.</p>');
+}
+function tags(w) { const map = {}; notes.forEach(n => tagsOf(n).forEach(t => (map[t] = map[t] || []).push(n))); w.innerHTML = '<h2 style="margin-top:0">🏷 Tags</h2><p class="hint">Write #something in a note to tag it.</p>';
+  Object.entries(map).sort((a, b) => b[1].length - a[1].length).forEach(([t, ns]) => { const c = document.createElement('div'); c.className = 'card'; c.style.marginBottom = '10px'; c.innerHTML = `<h4>#${esc(t)} · ${ns.length}</h4>`; ns.forEach(n => { const d = document.createElement('div'); d.className = 'nt'; d.textContent = n.title; d.onclick = () => open(n.id); c.append(d); }); w.append(c); });
+  if (!Object.keys(map).length) w.insertAdjacentHTML('beforeend', '<p>No tags yet.</p>'); }
+function graph(w) {   // a little force-directed map of how notes link
+  w.style.maxWidth = '1200px'; w.innerHTML = '<h2 style="margin-top:0">🕸 Map of links</h2><p class="hint">Each dot is a note; lines are [[links]]. Drag dots around, click one to open it.</p><canvas id="graph"></canvas>';
+  const c = $('#graph'), g = c.getContext('2d'); const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = c.clientHeight * devicePixelRatio; g.scale(devicePixelRatio, devicePixelRatio); const cw = W / devicePixelRatio, ch = H / devicePixelRatio;
+  const nodes = notes.map(n => ({ n, x: cw / 2 + (Math.random() - .5) * cw * .6, y: ch / 2 + (Math.random() - .5) * ch * .6, vx: 0, vy: 0 })); const idx = new Map(nodes.map((d, i) => [d.n.id, i]));
+  const edges = []; notes.forEach(n => linksOf(n).forEach(t => { const m = byTitle(t); if (m && m !== n) edges.push([idx.get(n.id), idx.get(m.id)]); }));
+  const deg = nodes.map((_, i) => edges.filter(e => e.includes(i)).length);
+  let drag = null, frames = 0;
+  const step = () => { for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j]; let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + .01; const f = 1800 / d2; a.vx += dx * f / Math.sqrt(d2); a.vy += dy * f / Math.sqrt(d2); b.vx -= dx * f / Math.sqrt(d2); b.vy -= dy * f / Math.sqrt(d2); }
+    for (const [i, j] of edges) { const a = nodes[i], b = nodes[j]; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - 110) * .01; a.vx += dx / d * f * 10; a.vy += dy / d * f * 10; b.vx -= dx / d * f * 10; b.vy -= dy / d * f * 10; }
+    for (const d of nodes) { if (d === drag) continue; d.vx += (cw / 2 - d.x) * .002; d.vy += (ch / 2 - d.y) * .002; d.x += d.vx * .2; d.y += d.vy * .2; d.vx *= .82; d.vy *= .82; d.x = Math.max(20, Math.min(cw - 20, d.x)); d.y = Math.max(20, Math.min(ch - 20, d.y)); } };
+  const paint = () => { g.clearRect(0, 0, cw, ch); g.strokeStyle = 'rgba(125,211,252,.35)'; g.lineWidth = 1.2; for (const [i, j] of edges) { g.beginPath(); g.moveTo(nodes[i].x, nodes[i].y); g.lineTo(nodes[j].x, nodes[j].y); g.stroke(); }
+    nodes.forEach((d, i) => { const r = 5 + Math.min(10, deg[i] * 2); g.fillStyle = d.n.pinned ? '#fbbf24' : '#38bdf8'; g.shadowColor = g.fillStyle; g.shadowBlur = 10; g.beginPath(); g.arc(d.x, d.y, r, 0, 7); g.fill(); g.shadowBlur = 0; g.fillStyle = '#cbd5e1'; g.font = '12px system-ui'; g.textAlign = 'center'; g.fillText(d.n.title.slice(0, 28), d.x, d.y + r + 13); }); };
+  const loop = () => { if (!c.isConnected) return; if (frames++ < 400 || drag) step(); paint(); requestAnimationFrame(loop); }; loop();
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  let moved = false; c.onpointerdown = e => { const [x, y] = at(e); drag = nodes.find(d => Math.hypot(d.x - x, d.y - y) < 14) || null; moved = false; if (drag) c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (!drag) return; moved = true; [drag.x, drag.y] = at(e); frames = 300; }; c.onpointerup = () => { if (drag && !moved) open(drag.n.id); drag = null; };
+}
+function note(w) {
+  const n = notes.find(x => x.id === cur); if (!n) { cur = null; return draw(); }
+  const top = document.createElement('div'); top.className = 'ed-top';
+  const t = document.createElement('input'); t.value = n.title; t.oninput = () => { const old = n.title; n.title = t.value.trim() || 'Untitled'; renameLinks(old, n.title); n.edited = Date.now(); save(); drawList(); };
+  const mk = (txt, f, cls) => { const b = document.createElement('button'); b.textContent = txt; if (cls) b.className = cls; b.onclick = f; return b; };
+  top.append(t, mk(editing ? '👁 Read' : '✏️ Edit', () => { editing = !editing; draw(); }, editing ? 'pri' : ''), mk(n.pinned ? '📌 Unpin' : '📌 Pin', () => { n.pinned = !n.pinned; save(); draw(); }), mk('🗑', () => { if (confirm('Delete "' + n.title + '"?')) { notes = notes.filter(x => x !== n); cur = null; save(); draw(); } }));
+  w.append(top, Object.assign(document.createElement('div'), { className: 'hint', textContent: `Edited ${new Date(n.edited).toLocaleString()} · ${n.body.split(/\s+/).filter(Boolean).length} words` }));
+  if (editing) { const ta = document.createElement('textarea'); ta.id = 'body'; ta.value = n.body; ta.oninput = () => { n.body = ta.value; n.edited = Date.now(); save(); }; ta.onkeydown = e => { if (e.key === 'Escape') { editing = false; draw(); } };
+    w.append(ta, Object.assign(document.createElement('p'), { className: 'hint', innerHTML: 'Tips: <code>[[Another note]]</code> links notes (it is made if it doesn\'t exist) · <code>#tag</code> · <code>- [ ] task</code> · <code># Heading</code> · <code>**bold**</code> · Esc to read' })); setTimeout(() => ta.focus(), 20); }
+  else { const v = document.createElement('div'); v.className = 'view'; v.innerHTML = md(n.body, n) || '<p class="hint">Empty — press Edit.</p>'; w.append(v);
+    v.querySelectorAll('a.wl').forEach(a => a.onclick = () => { let m = byTitle(a.dataset.t); if (!m) m = make(a.dataset.t, `# ${a.dataset.t}\n\nLinked from [[${n.title}]].\n`); open(m.id, !byTitle(a.dataset.t)); });
+    v.querySelectorAll('.tagp').forEach(s => s.onclick = () => { $('#q').value = '#' + s.dataset.tag; drawList(); });
+    v.querySelectorAll('input[type=checkbox]').forEach(cb => cb.onchange = () => { toggleTodo(n, +cb.dataset.i); }); v.ondblclick = () => { editing = true; draw(); }; }
+  const back = notes.filter(x => x !== n && linksOf(x).some(l => l.toLowerCase() === n.title.toLowerCase()));
+  const b = document.createElement('div'); b.className = 'back'; b.innerHTML = `<h4>↩ Linked from ${back.length} note(s)</h4>`; back.forEach(x => { const d = document.createElement('div'); d.className = 'nt'; d.textContent = x.title; d.onclick = () => open(x.id); b.append(d); }); if (!back.length) b.insertAdjacentHTML('beforeend', '<div class="hint">No other note links here yet.</div>'); w.append(b);
+}
+function toggleTodo(n, i) { let k = -1; n.body = n.body.replace(/^(\s*- \[)( |x)(\] )/gmi, (m, a, s, c) => (++k === i ? a + (s === ' ' ? 'x' : ' ') + c : m)); n.edited = Date.now(); save(); }
+function renameLinks(old, nw) { if (!old || old === nw) return; const re = new RegExp('\\[\\[' + old.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\|[^\\]]*)?\\]\\]', 'gi'); notes.forEach(x => { x.body = x.body.replace(re, (m, l) => `[[${nw}${l || ''}]]`); }); }
+function make(title, body = '') { const n = { id: uid(), title, body, created: Date.now(), edited: Date.now(), pinned: false }; notes.push(n); save(); return n; }
+function open(id, edit = false) { cur = id; editing = edit; draw(); }
+$('#new').onclick = () => { let t = 'New note', i = 2; while (byTitle(t)) t = 'New note ' + i++; const n = make(t, ''); open(n.id, true); setTimeout(() => { const i = document.querySelector('.ed-top input'); i.select(); }, 30); };
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); $('#q').focus(); } if ((e.ctrlKey || e.metaKey) && e.key === 'n') { e.preventDefault(); $('#new').click(); } });
+(async () => { notes = await Store.get('triknow', null) || [];
+  if (!notes.length) { make('Welcome to TRiKNOW', `# Welcome to TRiKNOW 🧠\n\nThis is your own knowledge base — a home for everything you know and want to remember.\n\n- Link notes by writing their name in double square brackets, like [[Storm spotting]].\n- Tag notes with #hashtags, like #ideas.\n- Add tasks anywhere:\n- [ ] Write my first note\n- [x] Open TRiKNOW\n\nThe **Map of links** shows how everything connects. Press Ctrl+K to search.\n\n#start`).pinned = true;
+    make('Storm spotting', `# Storm spotting\n\nThings to watch before a storm: towering cumulus, a falling pressure, a dew point above 20 °C.\n\nSee also [[Cloud types]] and the [[Welcome to TRiKNOW]] note.\n\n- [ ] Log the next shelf cloud in StormWatch\n\n#weather`);
+    make('Cloud types', `# Cloud types\n\n1. Low: stratus, stratocumulus, cumulus\n2. Middle: altostratus, altocumulus\n3. High: cirrus, cirrostratus, cirrocumulus\n4. Tall: cumulonimbus — the thunderstorm cloud\n\nBack to [[Storm spotting]]. #weather #clouds`); }
+  draw(); })();
+</script></body></html>
