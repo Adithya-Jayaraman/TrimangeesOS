@@ -124,6 +124,10 @@ const NOTES = { 1: 'The lightest and most common element in the universe; stars 
 function place(z) { if (z === 1) return [1, 1]; if (z === 2) return [1, 18]; if (z <= 4) return [2, z - 2]; if (z <= 10) return [2, z + 8]; if (z <= 12) return [3, z - 10]; if (z <= 18) return [3, z]; if (z <= 36) return [4, z - 18]; if (z <= 54) return [5, z - 36];
   if (z <= 56) return [6, z - 54]; if (z <= 70) return [9, z - 57 + 3]; if (z <= 86) return [6, z - 68]; if (z <= 88) return [7, z - 86]; if (z <= 102) return [10, z - 89 + 3]; return [7, z - 100]; }
 T.elements.items = EL.map(e => [e.name + ' (' + e.sym + ')', e.sym, (NOTES[e.z] ? NOTES[e.z] + ' ' : '') + `${GROUPS[e.g][0]}, atomic number ${e.z}.`, [`Atomic number: ${e.z}`, `Atomic mass: ${e.mass}`, `Group: ${GROUPS[e.g][0]}`, `Symbol: ${e.sym}`], e]);
+// 3.1: inside TrimangeesOS, Clouds uses the Cloud Atlas set (39 clouds, each with its photo)
+try { const TC = parent !== window && parent.TriClouds; if (TC && TC.CLOUDS && TC.CLOUDS.length) {
+  T.clouds.items = TC.CLOUDS.map(c => [c[0], '☁️', c[2] + ' ' + c[4], [c[6] || '', 'Height: ' + c[1], 'Rain: ' + c[3]].filter(Boolean), null, String(c[5]).startsWith('img:') ? '/clouds/' + String(c[5]).slice(4) : null]);
+  T.clouds.about = 'Every cloud from the Cloud Atlas, with a photo of each.'; } } catch (e) {}
 // ============================== the app ==============================
 const Store = (() => { const P = (() => { try { return parent !== window && parent.API && parent.Tri ? parent : null; } catch { return null; } })(); const path = k => `/Users/${P.Tri.Settings.user}/.tri/apps/${k}.json`;
   return { async get(k, d) { if (P) try { return await P.API.readJSON(path(k), d); } catch {} try { const v = localStorage.getItem('tri:' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, async set(k, v) { if (P) try { return await P.API.writeJSON(path(k), v); } catch {} try { localStorage.setItem('tri:' + k, JSON.stringify(v)); } catch {} } }; })();
@@ -131,7 +135,7 @@ const $ = s => document.querySelector(s); const esc = s => String(s).replace(/[&
 let topic = 'home', favs = [], art = null;
 function side() { const b = $('#topics'); b.innerHTML = ''; const add = (k, e, n, c) => { const d = document.createElement('div'); d.className = 'tp' + (topic === k && !art ? ' on' : ''); d.innerHTML = `<b>${e}</b>${n}${c != null ? `<small>${c}</small>` : ''}`; d.onclick = () => { topic = k; art = null; $('#q').value = ''; draw(); }; b.append(d); };
   add('home', '🏠', 'Home'); add('favs', '⭐', 'Favourites', favs.length); for (const [k, t] of Object.entries(T)) add(k, t.e, t.name, t.items.length); }
-function card(topicKey, it) { const d = document.createElement('div'); d.className = 'it'; d.innerHTML = `<div class="e">${topicKey === 'elements' ? `<span style="font:800 24px system-ui;color:${GROUPS[it[4].g][1]}">${it[1]}</span>` : it[1]}</div><h3>${esc(it[0])}</h3><p>${esc(it[2])}</p>`; d.onclick = () => { art = [topicKey, it[0]]; draw(); }; return d; }
+function card(topicKey, it) { const d = document.createElement('div'); d.className = 'it'; if (it[5]) { d.innerHTML = `<img src="${it[5]}" alt="" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-bottom:6px"><h3>${esc(it[0])}</h3><p>${esc(it[2])}</p>`; d.onclick = () => { art = [topicKey, it[0]]; draw(); }; return d; } d.innerHTML = `<div class="e">${topicKey === 'elements' ? `<span style="font:800 24px system-ui;color:${GROUPS[it[4].g][1]}">${it[1]}</span>` : it[1]}</div><h3>${esc(it[0])}</h3><p>${esc(it[2])}</p>`; d.onclick = () => { art = [topicKey, it[0]]; draw(); }; return d; }
 function draw() {
   side(); const w = $('#w'); w.innerHTML = ''; const q = $('#q').value.trim().toLowerCase();
   if (q) { w.innerHTML = `<h2>Results for “${esc(q)}”</h2>`; const g = document.createElement('div'); g.className = 'grid'; let n = 0; for (const [k, t] of Object.entries(T)) for (const it of t.items) if ((it[0] + ' ' + it[2] + ' ' + (it[3] || []).join(' ')).toLowerCase().includes(q)) { g.append(card(k, it)); n++; } w.append(g); if (!n) w.insertAdjacentHTML('beforeend', '<p class="muted">Nothing found. Try another word.</p>'); return; }
@@ -154,7 +158,7 @@ function article(w) {
   const fav = favs.some(f => f[0] === k && f[1] === n);
   const d = document.createElement('div'); d.className = 'art';
   d.innerHTML = `<div class="row"><button id="bk">‹ ${t.name}</button><span style="flex:1"></span><button id="fv">${fav ? '★ Favourite' : '☆ Add to favourites'}</button></div>
-    <div style="font-size:46px">${k === 'elements' ? `<span style="font:800 52px system-ui;color:${GROUPS[it[4].g][1]}">${it[1]}</span>` : it[1]}</div><h2>${esc(it[0])}</h2><div class="lead">${esc(it[2])}</div>${it[3] ? `<div class="facts">${it[3].map(f => `<div>${esc(f)}</div>`).join('')}</div>` : ''}`;
+    ${it[5] ? `<img src="${it[5]}" alt="" style="width:100%;max-height:340px;object-fit:cover;border-radius:12px;margin:6px 0 10px">` : ''}<div style="font-size:46px;${it[5] ? 'display:none' : ''}">${k === 'elements' ? `<span style="font:800 52px system-ui;color:${GROUPS[it[4].g][1]}">${it[1]}</span>` : it[1]}</div><h2>${esc(it[0])}</h2><div class="lead">${esc(it[2])}</div>${it[3] ? `<div class="facts">${it[3].map(f => `<div>${esc(f)}</div>`).join('')}</div>` : ''}`;
   w.append(d); $('#bk').onclick = () => { art = null; draw(); };
   $('#fv').onclick = () => { if (fav) favs = favs.filter(f => !(f[0] === k && f[1] === n)); else favs.push([k, n]); Store.set('trimangeepedia', { favs }); draw(); };
   const i = t.items.indexOf(it); const nav = document.createElement('div'); nav.className = 'row'; nav.style.marginTop = '14px';
@@ -166,9 +170,10 @@ function quiz(k) {   // "Which one is this?" from each article's own description
   const t = T[k]; let score = 0, n = 0; const w = $('#w');
   const ask = () => { if (n >= 8) { w.innerHTML = `<div class="art quiz"><h2>🎉 ${score} / 8</h2><p class="lead">${score >= 7 ? 'Brilliant!' : score >= 4 ? 'Good work — try again to beat it.' : 'Read a few articles and try again!'}</p><button class="pri" id="again">Play again</button> <button id="done">Back</button></div>`; $('#again').onclick = () => quiz(k); $('#done').onclick = draw; return; }
     const it = t.items[Math.floor(Math.random() * t.items.length)]; const others = t.items.filter(x => x !== it).sort(() => Math.random() - .5).slice(0, 3); const opts = [it, ...others].sort(() => Math.random() - .5);
+    const pic = k === 'clouds' && it[5] ? it[5] : null;
     let clue = k === 'elements' ? `Which element has atomic number ${it[4].z} and the symbol ${it[4].sym.replace(/./g, (c, i) => i ? '_' : c)}?` : it[2].replace(new RegExp(it[0].replace(/\s*\(.*\)/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '____');
     if (k === 'elements' && Math.random() < .5) clue = `What is the symbol of ${it[4].name}?`;
-    w.innerHTML = `<div class="art quiz"><div class="muted">${t.e} ${t.name} quiz · question ${n + 1} of 8 · score ${score}</div><p class="lead">${esc(clue)}</p><div id="opts"></div></div>`;
+    w.innerHTML = `<div class="art quiz"><div class="muted">${t.e} ${t.name} quiz · question ${n + 1} of 8 · score ${score}</div>${pic ? `<img src="${pic}" style="width:100%;max-height:300px;object-fit:cover;border-radius:12px;margin:8px 0"><p class="lead">Which cloud is this?</p>` : `<p class="lead">${esc(clue)}</p>`}<div id="opts"></div></div>`;
     opts.forEach(o => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = k === 'elements' && clue.startsWith('What is the symbol') ? o[4].sym : o[0]; b.onclick = () => { document.querySelectorAll('.opt').forEach(x => x.disabled = true); if (o === it) { score++; b.classList.add('ok'); } else { b.classList.add('no'); [...document.querySelectorAll('.opt')][opts.indexOf(it)].classList.add('ok'); } n++; setTimeout(ask, 1100); }; $('#opts').append(b); }); };
   ask();
 }

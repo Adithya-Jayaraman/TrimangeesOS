@@ -270,7 +270,7 @@
       function drawNav() {
         nav.innerHTML = '';
         nav.append(h('div', { class: 'navi' + (tab === 'today' ? ' on' : ''), html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.6A3.2 3.2 0 0 0 7 18z"/></svg>' + "Today's sky", onclick: () => { tab = 'today'; draw(); } }),
-          h('div', { class: 'navi' + (tab === 'log' ? ' on' : ''), html: I.U.pen + 'My sightings (' + log.length + ')', onclick: () => { tab = 'log'; draw(); } }), h('div', { class: 'navsep' }));
+          h('div', { class: 'navi' + (tab === 'log' ? ' on' : ''), html: I.U.pen + 'My sightings (' + log.length + ')', onclick: () => { tab = 'log'; draw(); } }), h('div', { class: 'navi' + (tab === 'quiz' ? ' on' : ''), html: '<span style="width:20px;text-align:center">🎯</span>Photo quiz', onclick: () => { tab = 'quiz'; draw(); } }), h('div', { class: 'navsep' }));
         CLOUDS.forEach((c, i) => { if (!i || CLOUDS[i - 1][6] !== c[6]) nav.append(h('div', { class: 'small muted', style: { padding: '10px 12px 2px', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.4px' }, text: c[6] })); nav.append(h('div', { class: 'navi' + (tab === 'guide' && sel === i ? ' on' : ''), text: c[0], onclick: () => { tab = 'guide'; sel = i; draw(); } })); });
       }
       async function draw() {
@@ -284,6 +284,19 @@
           if (f && f.list.length) main.append(h('div', { style: { display: 'flex', gap: '8px', marginTop: '14px', flexWrap: 'wrap' } }, f.list.slice(0, 3).map(c => h('button', { class: 'btn', html: I.U.plus + 'I saw ' + c.name, onclick: () => addLog(c.name) }))));
           main.append(h('div', { class: 'small muted', style: { marginTop: '14px', lineHeight: 1.6 }, text: 'How it works: the forecast gives cloud cover at three heights (low, middle, high), storm energy (CAPE), rain, mist and gusts for every hour. Each cloud type has its own rule — for example lots of high cloud with a clear low sky means cirrus. Real skies can still surprise you, which is why your sightings matter.' }));
           return;
+        }
+        if (tab === 'quiz') {   // 3.1: which cloud is in the photo?
+          let n = 0, score = 0; const best = Settings.get('atlasQuizBest') || 0;
+          const ask = () => { main.innerHTML = '';
+            if (n >= 10) { if (score > best) Settings.set('atlasQuizBest', score); main.append(h('h1', { class: 'pgtitle', text: `🎉 ${score} / 10` }), h('div', { class: 'muted', style: { marginBottom: '14px' }, text: score > best ? 'A new best score!' : 'Your best is ' + Math.max(best, score) + ' / 10.' }), h('button', { class: 'btn primary', text: 'Play again', onclick: () => draw() })); return; }
+            const pool = CLOUDS.filter(c => String(c[5]).startsWith('img:')); const right = pool[Math.floor(Math.random() * pool.length)];
+            const others = pool.filter(c => c !== right && c[6] !== right[6] || (c !== right && Math.random() < .3)).sort(() => Math.random() - .5).slice(0, 3); const opts = [right, ...others].sort(() => Math.random() - .5);
+            main.append(h('div', { class: 'muted', text: `Question ${n + 1} of 10 · score ${score}` }), h('div', { style: { width: 'min(560px, 100%)', height: '320px', borderRadius: '14px', overflow: 'hidden', margin: '10px 0 14px', boxShadow: 'var(--shadow)' }, html: cloudArt(right[5]) }), h('h2', { style: { margin: '0 0 10px' }, text: 'Which cloud is this?' }));
+            const g = h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 270px))', gap: '8px' } });
+            opts.forEach(o => g.append(h('button', { class: 'btn', style: { height: 'auto', padding: '10px 12px', justifyContent: 'flex-start' }, text: o[0], onclick: e => { g.querySelectorAll('button').forEach(b => b.disabled = true); const ok = o === right; if (ok) score++; e.target.style.background = ok ? '#1f7a44' : '#8a2a2a'; if (!ok) [...g.children].find(b => b.textContent === right[0]).style.background = '#1f7a44';
+              main.append(h('div', { class: 'card', style: { padding: '10px 14px', marginTop: '12px', maxWidth: '560px' }, html: `<b>${esc(right[0])}</b> — ${esc(right[2])}` })); setTimeout(() => { n++; ask(); }, ok ? 1400 : 2600); } })));
+            main.append(g); };
+          ask(); return;
         }
         if (tab === 'guide') {
           const c = CLOUDS[sel]; const seen = log.filter(l => l.cloud === c[0]).length;
