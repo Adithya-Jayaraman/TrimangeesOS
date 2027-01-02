@@ -1,5 +1,9 @@
 # TrimangeesOS Max — release notes
 
+## 3.0.4 — tidy-up
+- **PC games removed** from TrimangeesStore → PC programs (SuperTuxKart, Minetest, 0 A.D.). The cloud games (Cloud Climb, Hail Sweep, Cloud Quiz and the library games) stay.
+- **TriMeet removed.** Calls happen in Google Meet in Chrome: the 📞 button in ChatTrimangees now starts a Google Meet and tells the chat. TriMeet is taken off your taskbar and Start by itself.
+
 ## 3.0.3 — sound, PC programs, lock screen
 - **Settings → System → Sound** (PC edition): choose what plays the sound (speakers, headphones, HDMI, Bluetooth) and which microphone is used, with a volume slider for each; **volume for each app** (TrimangeesOS, Chrome, VLC …) with Mute; and **"Switch to Bluetooth headphones when they connect"** (on by itself).
 - **PC programs in "Open with"**: every installed PC program appears for the file types it says it opens — for example GIMP for pictures, VLC for videos and music, KiCad for its projects.

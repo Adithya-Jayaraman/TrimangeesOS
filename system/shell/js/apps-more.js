@@ -30,101 +30,7 @@
     watch(p, cb) { const es = new EventSource(fb.url(p)); const f = () => fb.get(p).then(cb).catch(() => {}); es.addEventListener('put', f); es.addEventListener('patch', f); return () => es.close(); }
   };
 
-  // =====================================================================================
-  // TriMeet — one-to-one video calls between Adithya, Tarun and Arjun (WebRTC, Firebase signalling)
-  // =====================================================================================
-  const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
-  const gathered = pc => new Promise(res => { if (pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, 4000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } }); });
-  let ringWatch = null, ringUser = null, ringing = null;
-  function watchIncoming() {
-    if (API.demo || !me() || ringUser === me()) return;
-    if (ringWatch) ringWatch(); ringUser = me();
-    try {
-      ringWatch = fb.watch('calls/' + me(), call => {
-        if (!call || !call.offer || Date.now() - call.t > 60000 || ringing === call.id) return;
-        ringing = call.id; Tri.sound('startup');
-        Notify.push({ app: 'TriMeet', icon: I.A.meet(), title: `${call.from} is calling`, body: call.video ? 'Video call' : 'Voice call', timeout: 30000,
-          actions: [{ label: 'Answer', primary: true, run: () => Apps.open('meet', { incoming: call }) }, { label: 'Decline', run: () => { fb.put('sessions/' + call.id, { declined: true }); fb.del('calls/' + me()); } }] });
-      });
-    } catch {}
-  }
-  setInterval(watchIncoming, 4000);
-  Apps.register('meet', {
-    name: 'TriMeet', keywords: 'meet video call voice call family webrtc', icon: () => I.A.meet(), width: 1000, height: 660,
-    launch(win, args) {
-      win.body.style.background = '#0b0e18';
-      let pc = null, local = null, sid = null, unwatch = null, timer = null, started = 0;
-      const remoteV = h('video', { autoplay: true, playsinline: true, style: { width: '100%', height: '100%', objectFit: 'cover', background: '#0b0e18' } });
-      const localV = h('video', { autoplay: true, playsinline: true, muted: true, style: { position: 'absolute', right: '16px', bottom: '86px', width: '220px', height: '140px', objectFit: 'cover', borderRadius: '12px', border: '2px solid rgba(255,255,255,.25)', background: '#1b1e2a', transform: 'scaleX(-1)', display: 'none' } });
-      localV.muted = true;
-      const statusEl = h('div', { style: { position: 'absolute', top: '16px', left: '50%', transform: 'translateX(-50%)', padding: '6px 14px', borderRadius: '16px', background: 'rgba(0,0,0,.5)', color: '#fff', fontSize: '13px' } });
-      const lobby = h('div', { style: { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '18px', color: '#fff', background: 'radial-gradient(ellipse at 50% 30%, rgba(43,212,201,.25), transparent 60%)' } });
-      const ctl = h('div', { style: { position: 'absolute', bottom: '18px', left: '50%', transform: 'translateX(-50%)', display: 'none', gap: '12px' } });
-      const stage = h('div', { style: { flex: 1, position: 'relative', overflow: 'hidden' } }, remoteV, lobby, localV, statusEl, ctl);
-      win.body.append(stage);
-      const round = (html, bg, fn, title) => h('button', { title, style: { width: '52px', height: '52px', borderRadius: '50%', border: 0, background: bg, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }, html: `<span style="width:22px;display:block">${html}</span>`, onclick: fn });
-      const micB = round(I.U.vol, 'rgba(255,255,255,.18)', () => { const t = local && local.getAudioTracks()[0]; if (t) { t.enabled = !t.enabled; micB.style.background = t.enabled ? 'rgba(255,255,255,.18)' : '#c4372b'; micB.firstChild.innerHTML = t.enabled ? I.U.vol : I.U.mute; } }, 'Microphone');
-      const camB = round(I.U.videos, 'rgba(255,255,255,.18)', () => { const t = local && local.getVideoTracks()[0]; if (t) { t.enabled = !t.enabled; camB.style.background = t.enabled ? 'rgba(255,255,255,.18)' : '#c4372b'; } }, 'Camera');
-      ctl.append(micB, camB, round(I.U.close, '#d93a2b', () => hangup(true), 'Hang up'));
-      const setStatus = t => { statusEl.textContent = t; statusEl.style.display = t ? '' : 'none'; };
-      function drawLobby() {
-        lobby.innerHTML = ''; lobby.style.display = 'flex'; ctl.style.display = 'none'; localV.style.display = 'none'; setStatus('');
-        lobby.append(h('div', { html: I.A.meet(), style: { width: '72px' } }), h('div', { style: { fontSize: '26px', fontWeight: 600 }, text: 'TriMeet' }), h('div', { style: { opacity: .7 }, text: 'Call your family — the other person needs TrimangeesOS Max open.' }));
-        const row = h('div', { style: { display: 'flex', gap: '16px', marginTop: '10px' } });
-        FAMILY.filter(f => f.name !== me()).forEach(f => row.append(h('div', { style: { width: '200px', padding: '20px', borderRadius: '16px', background: 'rgba(255,255,255,.07)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' } },
-          h('div', { class: 'avatar', style: { '--c': f.color, width: '72px', height: '72px', fontSize: '28px' }, text: f.name[0] }), h('b', { text: f.name }),
-          h('div', { style: { display: 'flex', gap: '8px' } }, h('button', { class: 'btn primary', html: I.U.videos + 'Video', onclick: () => call(f.name, true) }), h('button', { class: 'btn', html: I.U.vol + 'Voice', onclick: () => call(f.name, false) })))));
-        lobby.append(row);
-        if (API.demo) lobby.append(h('div', { class: 'small', style: { opacity: .6 }, text: 'Calls work in the TrimangeesOS Max app, not the web preview.' }));
-      }
-      async function media(video) {
-        local = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { width: 1280, height: 720 } : false });
-        localV.srcObject = local; localV.style.display = video ? 'block' : 'none';
-      }
-      function makePc() {
-        pc = new RTCPeerConnection(ICE);
-        local.getTracks().forEach(t => pc.addTrack(t, local));
-        pc.ontrack = e => { remoteV.srcObject = e.streams[0]; };
-        pc.onconnectionstatechange = () => {
-          if (pc.connectionState === 'connected') { started = Date.now(); lobby.style.display = 'none'; timer = setInterval(() => { const s = (Date.now() - started) / 1000 | 0; setStatus(`${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`); }, 1000); }
-          if (['failed', 'disconnected'].includes(pc.connectionState)) { setStatus('Connection lost'); setTimeout(() => hangup(false), 2500); }
-        };
-      }
-      function inCall(name, text) { lobby.innerHTML = ''; lobby.append(h('div', { class: 'avatar', style: { '--c': (FAMILY.find(f => f.name === name) || {}).color, width: '110px', height: '110px', fontSize: '44px' }, text: name[0] }), h('div', { style: { fontSize: '22px', fontWeight: 600 }, text: name }), h('div', { style: { opacity: .75 }, text })); ctl.style.display = 'flex'; WM.setTitle(win, 'TriMeet — ' + name); }
-      async function call(to, video) {
-        try { await media(video); } catch (e) { return Notify.push({ title: 'No camera or microphone', body: e.message }); }
-        makePc(); sid = me() + '-' + Date.now(); inCall(to, 'Calling…');
-        const offer = await pc.createOffer(); await pc.setLocalDescription(offer); await gathered(pc);
-        try { await fb.put('calls/' + to, { from: me(), id: sid, video, t: Date.now(), offer: pc.localDescription.sdp }); } catch { setStatus('No internet'); return; }
-        const giveUp = setTimeout(() => { if (pc && pc.connectionState !== 'connected') { inCall(to, 'No answer'); fb.del('calls/' + to); setTimeout(() => hangup(false), 2000); } }, 45000);
-        unwatch = fb.watch('sessions/' + sid, async s => {
-          if (!s || !pc) return;
-          if (s.declined) { clearTimeout(giveUp); inCall(to, 'Declined'); setTimeout(() => hangup(false), 2000); }
-          else if (s.hangup) { clearTimeout(giveUp); hangup(false); }
-          else if (s.answer && !pc.currentRemoteDescription) { clearTimeout(giveUp); inCall(to, 'Connecting…'); await pc.setRemoteDescription({ type: 'answer', sdp: s.answer }); }
-        });
-      }
-      async function answer(c) {
-        sid = c.id;
-        try { await media(c.video); } catch (e) { return Notify.push({ title: 'No camera or microphone', body: e.message }); }
-        makePc(); inCall(c.from, 'Connecting…');
-        await pc.setRemoteDescription({ type: 'offer', sdp: c.offer });
-        const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); await gathered(pc);
-        await fb.put('sessions/' + sid, { answer: pc.localDescription.sdp }); fb.del('calls/' + me());
-        unwatch = fb.watch('sessions/' + sid, s => { if (s && s.hangup) hangup(false); });
-      }
-      function hangup(tell) {
-        if (tell && sid) fb.put('sessions/' + sid + '/hangup', true).catch(() => {});
-        clearInterval(timer); if (unwatch) unwatch(); unwatch = null;
-        if (pc) pc.close(); pc = null; if (local) local.getTracks().forEach(t => t.stop()); local = null; remoteV.srcObject = null; sid = null;
-        WM.setTitle(win, 'TriMeet'); if (win.el.isConnected) drawLobby();
-      }
-      win.onclose = () => hangup(true);
-      win.onargs = a => { if (a.incoming) answer(a.incoming); else if (a.call) call(a.call, a.video !== false); };
-      drawLobby(); if (args.incoming) answer(args.incoming); else if (args.call) setTimeout(() => call(args.call, args.video !== false), 300);   // 2.9: ChatTrimangees starts calls
-    }
-  });
-
+  // (TriMeet was removed in 3.0.4 — video calls happen in Google Meet, in Chrome)
   // =====================================================================================
   // TriCode — HTML / CSS / JS editor with live preview
   // =====================================================================================
@@ -523,7 +429,7 @@
   });
 
   // put the new apps on Start once for every account
-  const NEW = ['meet', 'code', 'atlas', 'recorder', 'camera', 'hail', 'climb'];
+  const NEW = ['code', 'atlas', 'recorder', 'camera', 'hail', 'climb'];
   setInterval(() => {
     if (!Settings.user || Settings.data.v12apps) return;
     const sp = Settings.get('startPinned'); Settings.data.v12apps = true;

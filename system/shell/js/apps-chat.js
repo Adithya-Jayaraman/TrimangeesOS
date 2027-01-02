@@ -350,12 +350,12 @@
           <div class="t"><b>${esc(roomTitle(r))}</b><div>${other ? ({ on: 'Online', idle: 'Away', off: S.presence[other] ? 'Last seen ' + ago(S.presence[other].ts) : 'Offline' })[presenceOf(other)] : esc(r.topic || `${n} member${n === 1 ? '' : 's'}`)}</div></div>
           <button class="ct-ib" title="Search messages (Ctrl+F)" data-act="search">🔍</button>
           <button class="ct-ib" title="Pinned messages" data-act="pins">📌${Object.keys(r.pins || {}).length ? '<small style="font-size:10px">' + Object.keys(r.pins).length + '</small>' : ''}</button>
-          <button class="ct-ib" title="Call with TriMeet" data-act="call">📞</button>
+          <button class="ct-ib" title="Start a Google Meet" data-act="call">📞</button>
           <button class="ct-ib" title="Room info and members" data-act="info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></button>`;
         h.querySelector('[data-act=info]').onclick = () => { S.thread = null; root.classList.toggle('panel'); renderRight(); };
         h.querySelector('[data-act=search]').onclick = () => openSearch();
         h.querySelector('[data-act=pins]').onclick = e => { const pins = Object.entries(r.pins || {}).sort((a, b) => b[1] - a[1]); if (!pins.length) return Notify.push({ app: 'ChatTrimangees', title: 'No pinned messages', body: 'Hover a message and press 📌 to pin it.', silent: true, timeout: 3000 }); Tri.menu(e.clientX - 200, e.clientY + 16, pins.map(([id]) => { const m = S.msgs[id]; return { label: m ? nameOf(m.by) + ': ' + String(m.body || m.name || m.q || '').slice(0, 60) : '(an older message)', run: () => jump(id) }; })); };
-        h.querySelector('[data-act=call]').onclick = e => { const other = r.type === 'dm' ? Object.keys(r.members || {}).find(x => x !== ME) : null; const go = u => { Apps.open('meet', { call: nameOf(u), video: true }); post(S.active, { type: 'call', body: `📞 ${MYNAME} is calling ${nameOf(u)} on TriMeet` }); };
+        h.querySelector('[data-act=call]').onclick = e => { const other = r.type === 'dm' ? Object.keys(r.members || {}).find(x => x !== ME) : null; const go = u => { const url = 'https://meet.google.com/new'; if (window.TriNative && TriNative.iso) TriNative.run({ app: 'chrome', url }); else Apps.open('browser', { url }); post(S.active, { type: 'call', body: `📞 ${MYNAME} is starting a Google Meet — the link comes next` }); };   // 3.0.4: calls use Google Meet in Chrome
           if (other) return go(other); Tri.menu(e.clientX - 160, e.clientY + 16, Object.keys(r.members || {}).filter(u => u !== ME).map(u => ({ label: (presenceOf(u) === 'on' ? '🟢 ' : '⚪ ') + nameOf(u), run: () => go(u) }))); };
       }
 
@@ -402,7 +402,7 @@
         const th = e.target.closest('[data-thread]'); if (th) { S.thread = th.dataset.thread; root.classList.add('panel'); renderRight(); return; }
         const im = e.target.closest('.ct-img'); if (im && im.src) { const v = document.createElement('div'); v.className = 'ct-viewer'; v.innerHTML = `<img src="${im.src}">`; v.onclick = () => v.remove(); root.append(v); return; }
         const sv = e.target.closest('[data-save]'); if (sv) return saveFile(sv.dataset.save, sv.dataset.name);
-        const jn = e.target.closest('[data-join]'); if (jn) return Apps.open('meet', { call: nameOf(jn.dataset.join), video: true });
+        const jn = e.target.closest('[data-join]'); if (jn) return;
         const vo = e.target.closest('[data-vote]'); if (vo && m) { const i = vo.dataset.vote; const votes = m.votes || {}; const had = Object.keys(votes).find(k => (votes[k] || {})[ME]); if (had != null) fb.del(`messages/${S.active}/${id}/votes/${had}/${ME}`); if (had !== i) fb.put(`messages/${S.active}/${id}/votes/${i}/${ME}`, true); return; }
         if (!m) return;
         if (e.target.closest('[data-more]')) { const ta = $('.ct-box textarea'); S.reactTo = id; if (window.TriEmoji) { const hidden = document.createElement('input'); hidden.style.cssText = 'position:fixed;left:-50px;top:-50px;width:1px'; root.append(hidden); hidden.focus(); hidden.oninput = () => { const v = hidden.value.trim(); hidden.remove(); if (v) toggleReact(id, v); }; TriEmoji.open(); } return; }

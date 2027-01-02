@@ -48,3 +48,6 @@
   };
   new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.id === 'lock') setTimeout(() => chips(n), 50); }).observe(document.body, { childList: true });
 })();
+
+// ---- 3.0.4: TriMeet is gone (calls happen in Google Meet, in Chrome): take it off the taskbar and Start
+Tri.Bus.on('signedin', () => { const S = Tri.Settings; for (const k of ['pinned', 'startPinned', 'startupApps']) { const l = S.get(k) || []; if (l.includes('meet')) S.set(k, l.filter(x => x !== 'meet')); } });

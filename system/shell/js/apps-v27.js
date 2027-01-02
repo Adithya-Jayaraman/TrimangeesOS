@@ -167,7 +167,7 @@
   P.push(['privacy', 'Privacy & security', I.U.shield, async ({ main, title, sub, row, toggle, refresh }) => {
     title('Privacy & security');
     main.append(h('h3', { style: { margin: '0 0 8px' }, text: 'Camera and microphone' }));
-    main.append(row('📷', 'Let apps use the camera', 'Camera, TriMeet, the Snipping Tool…', toggle(Settings.get('camAllowed') !== false, v => Settings.set('camAllowed', v))),
+    main.append(row('📷', 'Let apps use the camera', 'Camera, Chrome, the Snipping Tool…', toggle(Settings.get('camAllowed') !== false, v => Settings.set('camAllowed', v))),
       row('🎤', 'Let apps use the microphone', 'Sound Recorder, screen recordings, voice messages…', toggle(Settings.get('micAllowed') !== false, v => Settings.set('micAllowed', v))),
       row('🟠', 'In use right now', [...live].length ? 'Something is using them — see the icon on the taskbar' : 'Nothing is using them', h('span')));
     main.append(h('h3', { style: { margin: '20px 0 8px' }, text: 'Firewall' }));
