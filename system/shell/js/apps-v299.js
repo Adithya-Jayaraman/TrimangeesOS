@@ -1,6 +1,6 @@
 // TrimangeesOS Max 2.9.9 — system tools (desktop side):
 //  Task Manager (real programs, performance graphs, startup apps), battery health, Disk Cleanup, 7-Zip archives,
-//  USB formatter, Scanner, saved snap layouts, magnifier lens, on-screen keyboard and game mode (Ctrl+Alt+G).
+//  USB formatter, Scanner, saved snap layouts, magnifier lens, on-screen keyboard and full-speed mode with the Performance panel (Ctrl+Alt+G).
 (function () {
   const { h, fmtSize, baseName, Settings, Bus, Notify, Apps, WM, confirmBox, dialog, menu } = Tri;
   const I = Icons; const me = () => Settings.user;
@@ -472,33 +472,27 @@
       Settings.set('focus', true); if (!game.eff) Settings.set('efficiency', true);
       await fetch('/api/hw/power-mode', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'performance' }) }).catch(() => {}); Bus.emit('power:mode', 'performance');
       await api('/api/v299/gamemode', { on: true }).catch(() => {});
-      document.body.append(game.badge = h('div', { class: 'tri-gamebadge', text: '🎮 Game mode' }));
-      Notify.push({ title: 'Game mode on', body: 'Notifications are quiet, the PC runs at full speed and scheduled scans and backups wait. Ctrl+Alt+G for the Game Bar.', silent: true, timeout: 4000 });
+      document.body.append(game.badge = h('div', { class: 'tri-gamebadge', text: '⚡ Full-speed mode' }));
+      Notify.push({ title: 'Full-speed mode on', body: 'Notifications are quiet, the PC runs at full speed and scheduled scans and backups wait. Ctrl+Alt+G for the Performance panel.', silent: true, timeout: 4000 });
     } else if (!on && game) {
       Settings.set('focus', !!game.focus); if (!game.eff) Settings.set('efficiency', false);
       await fetch('/api/hw/power-mode', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'balanced' }) }).catch(() => {}); Bus.emit('power:mode', 'balanced');
       await api('/api/v299/gamemode', { on: false }).catch(() => {}); game.badge && game.badge.remove(); game = null;
-      Notify.push({ title: 'Game mode off', silent: true, timeout: 2500 });
+      Notify.push({ title: 'Full-speed mode off', silent: true, timeout: 2500 });
     }
   }
   function gameBar(on = !bar) {
-    if (!on) { if (bar) { bar.remove(); clearInterval(bar._iv); cancelAnimationFrame(bar._raf); } bar = null; return; }
+    if (!on) { if (bar) { bar.remove(); clearInterval(bar._iv); } bar = null; return; }
     const perfP = h('div', { class: 'gp' }, h('h3', { text: '📊 Performance' }), h('div', { class: 'big', text: fps + ' fps' }), h('div', { class: 'rows' }));
-    const modeP = h('div', { class: 'gp' }, h('h3', { text: '🎮 Game mode' }), h('div', { class: 'small', style: { color: '#aab', marginBottom: '10px', maxWidth: '240px', lineHeight: 1.5 }, text: 'Quiet notifications, best performance, no glass effects, and scheduled scans, backups and updates wait until you finish.' }),
+    const modeP = h('div', { class: 'gp' }, h('h3', { text: '⚡ Full-speed mode' }), h('div', { class: 'small', style: { color: '#aab', marginBottom: '10px', maxWidth: '240px', lineHeight: 1.5 }, text: 'Quiet notifications, best performance, no glass effects, and scheduled scans, backups and updates wait until you finish.' }),
       h('button', { class: 'btn primary', text: game ? 'Turn off' : 'Turn on', onclick: async e => { await setGame(!game); e.target.textContent = game ? 'Turn off' : 'Turn on'; } }));
     const capP = h('div', { class: 'gp' }, h('h3', { text: '📸 Capture' }), h('div', { style: { display: 'flex', gap: '8px' } },
       h('button', { class: 'btn', text: 'Screenshot', onclick: () => { gameBar(false); setTimeout(() => window.TriSnip ? TriSnip.start('full') : Apps.open('snip'), 300); } }), h('button', { class: 'btn', text: 'Record', onclick: () => { gameBar(false); Apps.open('screenrec'); } })));
-    const padP = h('div', { class: 'gp' }, h('h3', { text: '🕹 Controller test' }), h('div', { class: 'pads small', style: { color: '#aab' }, text: 'Press a button on a controller…' }));
-    bar = h('div', { class: 'tri-game', onclick: e => { if (e.target === bar) gameBar(false); } }, perfP, modeP, capP, padP, h('button', { class: 'btn close', text: '✕  Esc', onclick: () => gameBar(false) }));
+    bar = h('div', { class: 'tri-game', onclick: e => { if (e.target === bar) gameBar(false); } }, perfP, modeP, capP, h('button', { class: 'btn close', text: '✕  Esc', onclick: () => gameBar(false) }));
     document.body.append(bar);
     const upd = async () => { const p = await perf(); perfP.querySelector('.big').textContent = fps + ' fps'; if (!p) return; const hot = p.temps.length ? Math.max(...p.temps.map(t => t.c)) : null;
       perfP.querySelector('.rows').innerHTML = [['CPU', p.cpu + '%'], ['Memory', Math.round((1 - p.mem.avail / p.mem.total) * 100) + '%'], ['Temperature', hot != null ? hot + ' °C' : '—'], ['Network', '↓ ' + rate(p.net.down)]].map(([a, b]) => `<div class="row2"><span>${a}</span><b>${b}</b></div>`).join(''); };
     upd(); bar._iv = setInterval(upd, 1000);
-    const padLoop = () => { if (!bar) return; const pads = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean); const box = padP.querySelector('.pads');
-      if (pads.length) { box.innerHTML = ''; for (const g of pads.slice(0, 2)) { box.append(h('div', { style: { color: '#eef', fontSize: '12px', margin: '6px 0 2px' }, text: g.id.slice(0, 40) }), h('div', { class: 'pad' }, g.buttons.slice(0, 16).map((b, i) => h('i', { class: b.pressed ? 'on' : '', text: i }))),
-        h('div', { class: 'axes' }, [0, 2].filter(a => g.axes.length > a + 1).map(a => h('div', { class: 'stick' }, h('b', { style: { left: (50 + g.axes[a] * 42) + '%', top: (50 + g.axes[a + 1] * 42) + '%' } }))))); } }
-      bar._raf = requestAnimationFrame(padLoop); };
-    padLoop();
   }
   window.TriGame = { bar: gameBar, set: setGame, get on() { return !!game; } };
 

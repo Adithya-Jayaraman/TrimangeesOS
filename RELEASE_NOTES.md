@@ -1,5 +1,10 @@
 # TrimangeesOS Max — release notes
 
+## 3.3.2 — small features, ready for your test
+- **Keyboard shortcuts list (Ctrl+/) brought up to date**: all the shortcuts that really work now, in groups (Everywhere, Windows, Tools, Seeing and hearing, In apps), including Alt+Space for TriAssistant, Win+Shift+R screen recording, emoji, quick note and the magnifier lens.
+- **Game mode is now "Full-speed mode"**: same thing (quiet notifications, full speed, scans and backups wait), Ctrl+Alt+G opens the Performance panel. The controller test is gone, as games are no longer part of TrimangeesOS.
+- **Checked before you test**: updating straight from 2.9.8 to 3.3.2 with real data works (all 78 apps and 36 Settings pages open with no errors, all 599 system files match), the layout check passes in light and dark, and nothing clashes.
+
 ## 3.3.1 — small features
 - **Cloud of the day**: every day a different cloud from Cloud Atlas (with its photo) is at the top of Trimangees Sky and under the clock on the lock screen. Click it in Trimangees Sky to open that cloud in Cloud Atlas.
 - **Fix: lock-screen storm chip** — the storm outlook chip added in 3.0.3 never actually showed up on the lock screen. It does now.
