@@ -51,3 +51,20 @@
 
 // ---- 3.0.4: TriMeet is gone (calls happen in Google Meet, in Chrome): take it off the taskbar and Start
 Tri.Bus.on('signedin', () => { const S = Tri.Settings; for (const k of ['pinned', 'startPinned', 'startupApps']) { const l = S.get(k) || []; if (l.includes('meet')) S.set(k, l.filter(x => x !== 'meet')); } });
+
+// ---- 3.2.9.1: "Welcome to TrimangeesOS Max 3" — once per account, the first time you sign in on 3.x
+(function () {
+  const { h, Settings, Bus, Apps, dialog } = Tri;
+  const show = async () => {
+    const items = [['⚙️', 'Settings in groups', 'Find a setting finds single settings too', () => Apps.open('settings')], ['✨', 'TriAssistant — Alt+Space', 'Find anything, do things in plain English, ask Gemini', () => window.TriAssistant && TriAssistant.open()],
+      ['⛅', 'Trimangees Sky', 'Storm outlook, rain soon, sightings and Storm Chase mode', () => Apps.open('skyhub')], ['📝', 'Word, Excel, PowerPoint', 'Open and save .docx .xlsx .pptx in TriWrite, TriGrid and TriSlides', () => Apps.open('explorer', { path: `/Users/${Settings.user}/Documents` })],
+      ['📑', 'PDF Tools', 'Merge, split, rotate, fill in and sign PDFs', () => Apps.open('pdftools')], ['🔎', 'Search inside files', 'Files and Start find words inside documents and PDFs', () => Apps.open('explorer')],
+      ['🧩', 'App Maker', 'Make your own app from a template', () => Apps.open('appmaker')], ['☁️', 'Cloud Atlas photo quiz', '39 clouds from your chart', () => Apps.open('atlas', { tab: 'quiz' })]];
+    const grid = h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 260px))', gap: '8px', marginTop: '6px' } });
+    let close = null;
+    items.forEach(([e, t, d, run]) => grid.append(h('div', { class: 'card', style: { padding: '10px 12px', cursor: 'default' }, onclick: () => { document.querySelector('.dialog .btn.primary')?.click(); setTimeout(run, 150); } }, h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, h('span', { style: { fontSize: '20px' }, text: e }), h('b', { text: t })), h('div', { class: 'small muted', style: { marginTop: '4px' }, text: d }))));
+    await dialog({ title: 'Welcome to TrimangeesOS Max 3', body: h('div', {}, h('div', { class: 'muted', text: 'The biggest update yet. Click anything to try it — everything is also in Settings → Update & recovery → Update history.' }), grid), buttons: [{ label: 'Got it', value: true, primary: true }] });
+  };
+  Bus.on('signedin', () => setTimeout(() => { if (Settings.get('welcome3')) return; Settings.set('welcome3', true); show(); }, 4500));
+  window.TriWelcome3 = show;
+})();

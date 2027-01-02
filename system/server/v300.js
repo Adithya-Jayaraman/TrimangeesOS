@@ -53,12 +53,12 @@ module.exports = function ({ json, dataRoot, resolve, routes }) {
   async function build() {
     if (building) return building;
     return building = (async () => {
-      const root = dataRoot(); if (!root) return; const seen = new Set(); let changed = 0;
+      const root = dataRoot(); if (!root) return; const seen = new Set(); let changed = 0; let total = 0; for (const v of idx.values()) total += (v.t || '').length;
       await walk(path.join(root, 'Users'), async full => {
         const name = path.basename(full); if (!TEXT.test(name) && !OFFICE.test(name) && !/\.pdf$/i.test(name)) return;
         let st; try { st = await fsp.stat(full); } catch { return; } if (st.size > 40e6) return;
         const k = rel(full); seen.add(k); const old = idx.get(k); if (old && old.m === st.mtimeMs && old.s === st.size) return;
-        let t = null; try { t = await extract(full); } catch {} idx.set(k, { m: st.mtimeMs, s: st.size, t: (t || '').slice(0, 300000) }); changed++;
+        let t = null; if (total < 80e6) { try { t = await extract(full); } catch {} } t = (t || '').slice(0, 100000); total += t.length; idx.set(k, { m: st.mtimeMs, s: st.size, t }); changed++;   // each file keeps up to 100k characters; the whole index stays under about 80 MB
         if (changed % 50 === 0) await new Promise(r => setImmediate(r));
       });
       for (const k of [...idx.keys()]) if (!seen.has(k)) { idx.delete(k); changed++; }

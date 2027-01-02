@@ -1,5 +1,10 @@
 # TrimangeesOS Max — release notes
 
+## 3.2.9.1 — the ultimate final sweep
+- **Tested the two ways you'll get 3.x**: a brand-new pendrive (first sign-in makes the accounts and folders) and updating straight from **2.9.8** with real files and apps. In both, all 78 apps and 36 Settings pages open without errors, and after the update every system file matches its fingerprint.
+- **Search index kept small**: each file keeps at most 100,000 characters of its text in the index and the whole index stays under about 80 MB, so a pendrive with lots of big documents can't fill up with it.
+- **Welcome to TrimangeesOS Max 3**: the first time each account signs in on 3.x, a short window shows the new things (Settings groups, TriAssistant, Trimangees Sky, Office files, PDF Tools, search inside files, App Maker, the photo quiz) — click one to try it.
+
 ## 3.2.9 — the big sweep
 A check of the whole OS, like the one before 3.0, plus clean-up:
 - **Every app and Settings page** opened in dark and light, normal and maximised, checked for things sticking out of windows, cut-off buttons and stray scrollbars, and looked over in screenshots — nothing wrong found apart from the fix below.
