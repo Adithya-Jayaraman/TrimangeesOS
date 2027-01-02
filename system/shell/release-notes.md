@@ -1,5 +1,11 @@
 # TrimangeesOS Max — release notes
 
+## 3.0.2 — Trimangees Sky
+- **Trimangees Sky** (pinned to Start): one home for the sky — the temperature and cloud now, the 24-hour **storm outlook** with its best window, **rain in the next 2 hours**, your latest **sightings**, **clouds to look for**, and every sky app one click away (Weather, Cloud Atlas, Sky ID, StormWatch, The Cloud Book, Night Sky, Sky Journal, Sky Events, Cloud Quiz, CBLab).
+- **Storm Chase mode** (the ⚡ button): a full-screen dark map with the moving **radar**, **where you are** (from your city, or GPS / Wi-Fi when the PC allows it), the storm score and window, a clock, and **one-tap sighting logs** (anvil, shelf cloud, mammatus, congestus, hail, lightning, virga, rainbow). Esc leaves.
+- TriAssistant's weather answer now includes the storm outlook.
+- CBLab is unchanged (it comes in GOOGOL).
+
 ## 3.0.1 — TriAssistant
 - **TriAssistant**: press **Alt+Space** anywhere (or open it from Start). One box that:
   - finds **apps**, **settings** and **files** — including words inside Word, Excel, PowerPoint and PDF files;

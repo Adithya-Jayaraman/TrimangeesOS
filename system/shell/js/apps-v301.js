@@ -39,7 +39,7 @@
     const c = w.current, d = w.daily || {}; const city = (Settings.get('city') || {}).name || 'your city';
     let t = `${city}: ${Math.round(c.temperature_2m)} °C now, wind ${Math.round(c.wind_speed_10m)} km/h.`;
     if (d.temperature_2m_max) t += ` Today ${Math.round(d.temperature_2m_min[0])}–${Math.round(d.temperature_2m_max[0])} °C` + (d.precipitation_probability_max ? `, ${d.precipitation_probability_max[0]}% chance of rain.` : '.');
-    if (window.TriStorm && TriStorm.window) { try { const s = TriStorm.window(w); if (s && s.level) t += ` Storm outlook: ${s.level}.`; } catch {} }
+    if (window.TriStorm && TriStorm.data) { try { const x = TriStorm.hour(TriStorm.nowIndex(TriStorm.data), TriStorm.data); if (x && x.level) t += ` Storm outlook: ${x.level} (${x.score}/100).`; } catch {} }
     return t;
   }
 
