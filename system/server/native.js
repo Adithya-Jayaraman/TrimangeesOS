@@ -36,9 +36,10 @@ function desktopFiles() {
     const get = k => (sec.match(new RegExp('^' + k + '=(.*)$', 'm')) || [])[1];
     if (get('NoDisplay') === 'true' || get('Type') !== 'Application') continue;
     const exec = get('Exec') || ''; const isWine = /wine/i.test(exec) || f.includes('/wine/'); const isChrome = /google-chrome/.test(exec);
-    if (!isWine && !isChrome) continue;   // only the programs people installed, not system tools
+    let fromStore = false; try { const st = JSON.parse(fs.readFileSync('/opt/trimangees/store-installed.json', 'utf8')); const ids = new Set(Object.values(st).flatMap(x => [].concat(x.desktop || [])).filter(Boolean)); fromStore = ids.has(path.basename(f)); } catch {}
+    if (!isWine && !isChrome && !fromStore) continue;   // only the programs people installed, not system tools
     if (isWine && /uninstall/i.test(get('Name') || '')) continue;
-    apps.push({ id: path.basename(f, '.desktop').replace(/[^a-z0-9]+/gi, '-').toLowerCase(), file: f, name: get('Name') || path.basename(f, '.desktop'), icon: get('Icon') || '', kind: isChrome ? 'chrome' : 'windows' });
+    apps.push({ id: path.basename(f, '.desktop').replace(/[^a-z0-9]+/gi, '-').toLowerCase(), file: f, name: get('Name') || path.basename(f, '.desktop'), icon: get('Icon') || '', kind: isChrome ? 'chrome' : fromStore && !isWine ? 'linux' : 'windows' });
   }
   return apps;
 }
@@ -46,6 +47,7 @@ function iconFile(name) {
   if (!name) return null; if (name.startsWith('/') && fs.existsSync(name)) return name;
   const bases = [HOME + '/.local/share/icons/hicolor', '/usr/share/icons/hicolor', '/opt/google/chrome'];
   for (const sz of ['256x256', '128x128', '64x64', '48x48', '32x32']) for (const b of bases.slice(0, 2)) { const p = `${b}/${sz}/apps/${name}.png`; if (fs.existsSync(p)) return p; }
+  for (const p of [`/usr/share/pixmaps/${name}.png`, `/usr/share/pixmaps/${name}.xpm`, `/usr/share/icons/hicolor/512x512/apps/${name}.png`]) if (p.endsWith('.png') && fs.existsSync(p)) return p;
   for (const p of [`/opt/google/chrome/product_logo_256.png`, `/opt/google/chrome/product_logo_128.png`]) if (name === 'google-chrome' && fs.existsSync(p)) return p;
   return null;
 }

@@ -34,6 +34,7 @@
 
   // ================= 1. window previews (used by the taskbar and Alt+Tab) =================
   preview.n = 0;
+  window.TriPreview = (w, W, H) => preview(w, W, H);
   function preview(win, W = 208, H = 130) {
     const box = h('div', { class: 'thumb-box' });
     try {
@@ -107,6 +108,7 @@
   (async function listen() {
     if (!window.TriNative || !TriNative.iso) { setTimeout(listen, 5000); return; }
     try { const r = await get('/api/shell/wait'); const ev = r && r.ev;
+      if (ev) Bus.emit('shellev', ev);   // 2.9: every event from the PC (keys, gestures, sleep…) for the other modules
       if (ev && ev.type === 'key' && ev.k.startsWith('alttab')) { altTab(ev.k === 'alttab-back' ? -1 : 1); clearTimeout(listen.t); listen.t = setTimeout(() => { if (at) endAltTab(); }, 2500); }
     } catch { await new Promise(r => setTimeout(r, 3000)); }
     listen();
@@ -123,7 +125,7 @@
     B.info = b; B.mode = mode;
     const el = document.getElementById('tray-bat'); if (!el) return;
     if (!b) { el.innerHTML = ''; return; }
-    el.innerHTML = batIcon(b.level, b.charging) + (Settings.get('batPct') === false ? '' : `<span>${b.level}%</span>`);
+    { const v = batIcon(b.level, b.charging) + (Settings.get('batPct') === false ? '' : `<span>${b.level}%</span>`); if (el.__v !== v) { el.__v = v; el.innerHTML = v; } }
     el.title = `Battery ${b.level}%${b.charging ? ' — charging' : ''}${timeText(b) ? ' — ' + timeText(b) : ''}`;
     if (!el.dataset.v25) { el.dataset.v25 = 1; el.addEventListener('click', e => { e.stopPropagation(); powerFly(el); }); }
     // warnings and automatic battery saver

@@ -67,8 +67,8 @@
   const ICON = () => `<svg viewBox="0 0 48 48"><defs><linearGradient id="ctg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0dbd8b"/><stop offset="1" stop-color="#2a7fff"/></linearGradient></defs><rect x="4" y="4" width="40" height="40" rx="11" fill="url(#ctg)"/><path d="M14 15h20a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H22l-7 5v-5h-1a4 4 0 0 1-4-4V19a4 4 0 0 1 4-4z" fill="#fff"/><path d="M19 22h10M19 26.5h6" stroke="#0dbd8b" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 
   const CHAT_CSS = `
-  .ct{position:absolute;inset:0;display:flex;background:#15191e;color:#e6e9ee;font:14px/1.45 Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}
-  .ct *{box-sizing:border-box}
+  .ct-app{position:absolute;inset:0;display:flex;background:#15191e;color:#e6e9ee;font:14px/1.45 Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+  .ct-app *{box-sizing:border-box}
   .ct-side{width:250px;flex:none;background:#1c2128;display:flex;flex-direction:column;border-right:1px solid #262c34}
   .ct-me{display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
   .ct-me b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -98,6 +98,22 @@
   .ct-day{display:flex;align-items:center;gap:10px;color:#8d97a5;font-size:12px;margin:14px 20px 6px}
   .ct-day:before,.ct-day:after{content:"";flex:1;height:1px;background:#262c34}
   .ct-msg{display:flex;gap:12px;padding:3px 20px 3px 16px;position:relative}
+  .ct-img{max-width:min(420px,100%);max-height:320px;border-radius:8px;margin-top:4px;cursor:zoom-in;display:block;background:#22272e;min-width:80px;min-height:60px}
+  .ct-file{display:inline-flex;gap:10px;align-items:center;background:#22272e;border:1px solid #30363d;border-radius:8px;padding:8px 12px;margin-top:4px;font-size:13px}.ct-file b{display:block}.ct-file small{color:#8d97a5}
+  .ct-audio{margin-top:4px;height:36px;max-width:340px}
+  .ct-poll{background:#22272e;border:1px solid #30363d;border-radius:10px;padding:10px 12px;margin-top:4px;max-width:420px}.ct-poll b{display:block;margin-bottom:6px}.ct-opt{position:relative;border:1px solid #30363d;border-radius:6px;padding:6px 10px;margin-top:5px;cursor:pointer;overflow:hidden;font-size:13px}.ct-opt i{position:absolute;left:0;top:0;bottom:0;background:#3d9bff33}.ct-opt span{position:relative}.ct-opt.mine{border-color:#3d9bff}.ct-opt em{position:relative;float:right;font-style:normal;color:#8d97a5}
+  .ct-ann{background:linear-gradient(135deg,#3b2a12,#4a1f2a);border:1px solid #ff8a3d66;border-radius:10px;padding:10px 14px;margin-top:4px}.ct-ann b{color:#ffb36b}
+  .ct-bot{background:#1a2333;border-left:3px solid #3d9bff;border-radius:6px;padding:6px 10px;margin-top:3px;white-space:pre-wrap}
+  .ct-call{display:inline-flex;gap:10px;align-items:center;background:#15332a;border:1px solid #36c98e66;border-radius:10px;padding:8px 12px;margin-top:4px}
+  .ct-thr{display:inline-block;margin-top:4px;color:#58a6ff;font-size:12.5px;cursor:pointer}.ct-thr:hover{text-decoration:underline}
+  .ct-msg.pending{opacity:.55}.ct-msg.pending .tm::after{content:' · waiting for the internet 🕓'}
+  .ct-pinbar{display:flex;gap:6px;align-items:center;padding:4px 16px;font-size:12px;color:#d7dae0;background:#1f2a36;border-bottom:1px solid #30363d;cursor:pointer}
+  .ct-sbar{display:flex;gap:6px;padding:6px 12px;border-bottom:1px solid #30363d;background:#161b22}.ct-sbar input{flex:1;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:5px 8px;font:inherit}
+  .ct-sres{padding:6px 10px;border-bottom:1px solid #21262d;cursor:pointer;font-size:13px}.ct-sres:hover{background:#1c2128}.ct-sres small{color:#8d97a5;display:block}
+  .ct-rec{color:#ff6b6b !important;animation:ctblink 1s infinite}@keyframes ctblink{50%{opacity:.4}}
+  .ct-drop{position:absolute;inset:0;background:#3d9bff22;border:3px dashed #3d9bff;z-index:30;display:grid;place-items:center;font-size:18px;color:#fff;pointer-events:none}
+  .ct-right .ct-thread{display:flex;flex-direction:column;height:100%}.ct-thread .list{flex:1;overflow:auto}.ct-thread textarea{width:100%;background:#0d1117;border:1px solid #30363d;border-radius:8px;color:#e6edf3;padding:8px;font:inherit;resize:none}
+  .ct-viewer{position:absolute;inset:0;background:#000d;z-index:40;display:grid;place-items:center;cursor:zoom-out}.ct-viewer img{max-width:94%;max-height:94%}
   .ct-msg:hover{background:#1c2128}
   .ct-msg.cont{padding-top:0}.ct-msg.cont .ct-av{visibility:hidden;height:0}
   .ct-msg .bd{flex:1;min-width:0}
@@ -141,7 +157,7 @@
   .ct-ac .it code{color:#7fdc8f;font-family:"Cascadia Mono","DejaVu Sans Mono",monospace;font-size:12.5px}
   .ct-ac .it span{color:#8d97a5;font-size:12.5px}
   .ct-right{width:270px;flex:none;border-left:1px solid #262c34;background:#1a1f25;overflow:auto;padding:16px;display:none}
-  .ct.panel .ct-right{display:block}
+  .ct-app.panel .ct-right{display:block}
   .ct-right h3{margin:0 0 4px;font-size:16px}.ct-right .sub{color:#8d97a5;font-size:12.5px;margin-bottom:14px}
   .ct-mem{display:flex;align-items:center;gap:10px;padding:6px 4px}
   .ct-mem .nm{flex:1}.ct-mem small{color:#8d97a5}
@@ -171,12 +187,35 @@
     ['highlight message from <name>', "Spotlight someone's last message"], ['unhighlight last message', 'Remove the spotlight'], ['rename room to <name>', 'Rename this room'],
     ['set topic to <text>', 'Change the topic'], ['promote <name>', 'Make someone an admin'], ['demote <name>', 'Make an admin a member'], ['lock room', 'Only admins can write'],
     ['unlock room', 'Everyone can write again'], ['status', 'A system readout for this room'], ['self-destruct <10s|5m|1h>', 'Your next message deletes itself'],
-    ['cancel self-destruct', 'Disarm it'], ['matrix', 'Wake up, Neo'], ['whoami', 'Who you are here'], ['help', 'List sudo commands'],
+    ['cancel self-destruct', 'Disarm it'], ['poll "Question?" A, B, C', 'Start a poll anyone can vote in'], ['announce <text>', 'Announcement everyone is notified about'], ['slowmode <30s|off>', 'Members can send one message every …'], ['matrix', 'Wake up, Neo'], ['whoami', 'Who you are here'], ['help', 'List sudo commands'],
   ];
 
   function beep(kind) { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination);
     o.frequency.value = kind === 'mention' ? 880 : 620; g.gain.setValueAtTime(.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(.12, a.currentTime + .02); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + (kind === 'mention' ? .35 : .18));
     o.start(); o.stop(a.currentTime + .4); if (kind === 'mention') { const o2 = a.createOscillator(); o2.connect(g); o2.frequency.value = 1175; o2.start(a.currentTime + .12); o2.stop(a.currentTime + .4); } } catch {} }
+
+  // 2.9: built-in bots — anyone's ChatTrimangees answers "!" commands, so they work with no server
+  const QUIZ = [['Which cloud makes thunderstorms?', 'cumulonimbus'], ['What is the flat top of a storm cloud called?', 'anvil'], ['Which gas makes up most of the air?', 'nitrogen'], ['What do you call a spinning storm over the sea near India?', 'cyclone'], ['How many legs does an insect have?', '6'], ['Which planet has the Great Red Spot?', 'jupiter'], ['What does ESP32 use to talk to Wi-Fi: a radio or a cable?', 'radio'], ['What unit measures air pressure on a weather map?', 'hpa']];
+  async function bot(cmd, arg, me) {
+    const c = cmd.toLowerCase();
+    if (c === 'help' || c === 'bot') return 'I am TrimBot 🤖  Try:\n!weather — the weather in Whitefield now\n!time — the time\n!remind 10m stretch — a reminder just for you\n!quiz — a question (answer with !answer …)\n!define cumulus — what a word means\n!wiki lightning — a short Wikipedia summary\n!roll 2d6, !coin';
+    if (c === 'time') return '🕒 ' + new Date().toLocaleString([], { weekday: 'long', hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'long' });
+    if (c === 'coin') return '🪙 ' + (Math.random() < .5 ? 'Heads' : 'Tails');
+    if (c === 'roll') { const m = /^(\d*)d(\d+)$/i.exec(arg || 'd6') || [0, 1, 6]; const n = Math.min(20, +m[1] || 1), sd = Math.min(1000, +m[2]); const rs = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * sd)); return `🎲 ${rs.join(' + ')}${n > 1 ? ' = ' + rs.reduce((a, b) => a + b, 0) : ''}`; }
+    if (c === 'weather') { const city = Settings.get('city') || { lat: 12.9698, lon: 77.75, name: 'Whitefield' }; const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,precipitation&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`)).json(); const cu = j.current, d = j.daily;
+      const W = { 0: '☀️ clear', 1: '🌤 mostly clear', 2: '⛅ partly cloudy', 3: '☁️ overcast', 45: '🌫 fog', 51: '🌦 drizzle', 61: '🌧 rain', 63: '🌧 rain', 65: '🌧 heavy rain', 80: '🌦 showers', 81: '🌧 showers', 82: '⛈ violent showers', 95: '⛈ thunderstorm', 96: '⛈ thunderstorm with hail', 99: '⛈ thunderstorm with hail' };
+      return `${W[cu.weather_code] || '🌡'} in ${city.name}: ${cu.temperature_2m}°C, humidity ${cu.relative_humidity_2m}%, wind ${cu.wind_speed_10m} km/h\nToday ${d.temperature_2m_min[0]}–${d.temperature_2m_max[0]}°C, rain chance ${d.precipitation_probability_max[0]}%`; }
+    if (c === 'remind') { const m = /^(\d+)\s*(s|m|h)\s+(.+)$/i.exec(arg || ''); if (!m) return 'Usage: !remind 10m drink water'; const ms = +m[1] * { s: 1e3, m: 6e4, h: 36e5 }[m[2].toLowerCase()]; setTimeout(() => { Notify.push({ app: 'TrimBot', title: '⏰ Reminder', body: m[3], timeout: 0 }); Tri.sound && Tri.sound('notify'); }, ms); return `⏰ OK ${me}, I will remind you in ${m[1]}${m[2]}: "${m[3]}" (keep TrimangeesOS on)`; }
+    if (c === 'quiz') { const q = QUIZ[Math.floor(Math.random() * QUIZ.length)]; bot.q = q; return '❓ ' + q[0] + '\nAnswer with !answer …'; }
+    if (c === 'answer') { if (!bot.q) return 'Ask for a question first: !quiz'; const ok = (arg || '').toLowerCase().includes(bot.q[1]); const a = bot.q[1]; if (ok) bot.q = null; return ok ? `✅ Correct, ${me}! It's ${a}.` : `❌ Not quite — try again, or !quiz for another.`; }
+    if (c === 'define') { if (!arg) return 'Usage: !define word'; const j = await (await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(arg))).json(); const d = j[0] && j[0].meanings && j[0].meanings[0]; return d ? `📖 ${arg} (${d.partOfSpeech}): ${d.definitions[0].definition}` : `I don't know "${arg}".`; }
+    if (c === 'wiki') { if (!arg) return 'Usage: !wiki topic'; const j = await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(arg.replace(/ /g, '_')))).json(); return j.extract ? `📚 ${j.title}: ${j.extract.slice(0, 600)}` : `Nothing on Wikipedia for "${arg}".`; }
+    return null;
+  }
+  // shrink pictures before sending (keeps chat fast and the database small)
+  async function shrink(blob, max = 1600) { const url = URL.createObjectURL(blob); const im = new Image(); await new Promise((r, j) => { im.onload = r; im.onerror = j; im.src = url; }); const sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); return new Promise(r => c.toBlob(r, 'image/jpeg', .85)); }
+  const toB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result)); f.readAsDataURL(b); });
+  const fileCache = {};
 
   let cssDone = false;
   Apps.register('chattrimangees', {
@@ -186,7 +225,7 @@
       const ME = uidOf(meName()), MYNAME = meName();
       const S = { rooms: {}, users: {}, presence: {}, reads: {}, typing: {}, msgs: {}, active: null, want: Settings.get('ctActive') || null, filter: '', replyTo: null, editing: null, boom: 0, clearedAt: Settings.get('ctCleared') || {}, myReads: Settings.get('ctReads') || {}, online: true, ac: null, seenKeys: new Set(), first: true };
       const muted = () => Settings.get('ctMuted') || [];
-      const root = document.createElement('div'); root.className = 'ct'; win.body.style.position = 'relative'; win.body.append(root);
+      const root = document.createElement('div'); root.className = 'ct-app'; /* 2.9: was "ct", which also styled the taskbar clock's time (the black box) */ win.body.style.position = 'relative'; win.body.append(root);
       root.innerHTML = `
         <aside class="ct-side">
           <div class="ct-me"><div class="ct-av" style="background:${colorOf(ME)}">${esc(MYNAME[0].toUpperCase())}<span class="dot on"></span></div><b>${esc(MYNAME)}</b></div>
@@ -219,7 +258,7 @@
         await fb.put('rooms/roboholics', { name: 'roboholics', topic: 'RoboHolics@GIS — robots, patents and builds 🤖', type: 'room', createdBy: 'adithya', created: now, members: { adithya: true, tarun: true, arjun: true, [ME]: true }, admins: { adithya: true } });
         await post('general', { type: 'notice', body: 'Welcome to ChatTrimangees! Type / for commands, @ to mention someone, and $sudo help for admin commands.' });
       }
-      function setOnline(on) { if (S.online === on) return; S.online = on; const b = $('.ct-off'); if (b) b.remove(); if (!on && main.querySelector('.ct-head')) main.insertAdjacentHTML('beforeend', '<div class="ct-off">No connection to ChatTrimangees — reconnecting…</div>'); }
+      function setOnline(on) { if (S.online === on) return; S.online = on; if (on) setTimeout(() => flushQueue(), 500); const b = $('.ct-off'); if (b) b.remove(); if (!on && main.querySelector('.ct-head')) main.insertAdjacentHTML('beforeend', '<div class="ct-off">No connection to ChatTrimangees — reconnecting…</div>'); }
 
       // ---------- live data ----------
       stops.push(live('rooms', '', t => { S.rooms = t || {}; if (S.active && (!room(S.active) || !(room(S.active).members || {})[ME] || (room(S.active).banned || {})[ME])) S.active = null; if (!S.active) { const vis = visibleRooms(); const f = vis.find(r => r.id === S.want) || vis.sort((a, b) => (b.last?.ts || 0) - (a.last?.ts || 0))[0]; S.want = null; if (f) openRoom(f.id, true); } renderList(); renderHead(); if (root.classList.contains('panel')) renderRight(); notifyFromRooms(); }));
@@ -239,8 +278,11 @@
           S.seenKeys.add(key);
           const mentioned = new RegExp('@' + MYNAME + '\\b', 'i').test(l.preview || '') || r.type === 'dm';
           const here = r.id === S.active && (WM.active === win) && !document.hidden;
-          if (!here) { beep(mentioned ? 'mention' : 'msg');
-            if (mentioned || r.type === 'dm') Notify.push({ app: 'ChatTrimangees', title: (r.type === 'dm' ? '' : '#' + r.name + ' · ') + nameOf(l.by), body: l.preview, timeout: 7000, actions: [{ label: 'Open', primary: true, run: () => { WM.focus(win); openRoom(r.id); } }] }); }
+          const mode = (Settings.get('ctNotif') || {})[r.id] || (r.type === 'dm' ? 'all' : 'mentions');   // 2.9: per-room: all / mentions / off
+          const ann = /^📢/.test(l.preview || '');
+          if (mode === 'off' && !ann) continue;
+          if (!here) { beep(mentioned || ann ? 'mention' : 'msg');
+            if (mentioned || ann || mode === 'all') Notify.push({ app: 'ChatTrimangees', title: (r.type === 'dm' ? '' : '#' + r.name + ' · ') + nameOf(l.by), body: l.preview, timeout: 7000, actions: [{ label: 'Open', primary: true, run: () => { WM.focus(win); openRoom(r.id); } }] }); }
         }
         S.first = false;
       }
@@ -276,7 +318,7 @@
         main.innerHTML = `<div class="ct-head"></div><div class="ct-tl"><div class="ct-empty" style="height:100%">Loading messages…</div></div><div class="ct-seen"></div><div class="ct-typing"></div><div class="ct-comp"></div>`;
         if (!S.online) setOnline(false);
         renderHead(); renderComposer(); renderList();
-        stopMsgs = live(`messages/${id}`, '?orderBy="$key"&limitToLast=400', t => { S.msgs = t || {}; cleanupBoom(); renderTimeline(); markRead(); });
+        stopMsgs = live(`messages/${id}`, '?orderBy="$key"&limitToLast=400', t => { const pend = Object.fromEntries(Object.entries(S.msgs).filter(([k]) => k.startsWith('pending-'))); S.msgs = { ...(t || {}), ...pend }; cleanupBoom(); renderTimeline(); markRead(); if (S.thread && root.classList.contains('panel')) renderRight(); });
         // typing and read receipts share one live stream per room (browsers allow only 6 connections to one server)
         stopTyping = live(`meta/${id}`, '', t => { S.typing = (t && t.typing) || {}; S.reads[id] = (t && t.reads) || {}; renderTyping(); renderSeen(); });
         if (root.classList.contains('panel')) renderRight();
@@ -303,8 +345,15 @@
         const other = r.type === 'dm' ? Object.keys(r.members || {}).find(x => x !== ME) || ME : null;
         h.innerHTML = `${other ? av(other, '', true) : `<div class="ct-hash" style="width:32px;height:32px;font-size:16px">${r.locked ? '🔒' : '#'}</div>`}
           <div class="t"><b>${esc(roomTitle(r))}</b><div>${other ? ({ on: 'Online', idle: 'Away', off: S.presence[other] ? 'Last seen ' + ago(S.presence[other].ts) : 'Offline' })[presenceOf(other)] : esc(r.topic || `${n} member${n === 1 ? '' : 's'}`)}</div></div>
+          <button class="ct-ib" title="Search messages (Ctrl+F)" data-act="search">🔍</button>
+          <button class="ct-ib" title="Pinned messages" data-act="pins">📌${Object.keys(r.pins || {}).length ? '<small style="font-size:10px">' + Object.keys(r.pins).length + '</small>' : ''}</button>
+          <button class="ct-ib" title="Call with TriMeet" data-act="call">📞</button>
           <button class="ct-ib" title="Room info and members" data-act="info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></button>`;
-        h.querySelector('[data-act=info]').onclick = () => { root.classList.toggle('panel'); renderRight(); };
+        h.querySelector('[data-act=info]').onclick = () => { S.thread = null; root.classList.toggle('panel'); renderRight(); };
+        h.querySelector('[data-act=search]').onclick = () => openSearch();
+        h.querySelector('[data-act=pins]').onclick = e => { const pins = Object.entries(r.pins || {}).sort((a, b) => b[1] - a[1]); if (!pins.length) return Notify.push({ app: 'ChatTrimangees', title: 'No pinned messages', body: 'Hover a message and press 📌 to pin it.', silent: true, timeout: 3000 }); Tri.menu(e.clientX - 200, e.clientY + 16, pins.map(([id]) => { const m = S.msgs[id]; return { label: m ? nameOf(m.by) + ': ' + String(m.body || m.name || m.q || '').slice(0, 60) : '(an older message)', run: () => jump(id) }; })); };
+        h.querySelector('[data-act=call]').onclick = e => { const other = r.type === 'dm' ? Object.keys(r.members || {}).find(x => x !== ME) : null; const go = u => { Apps.open('meet', { call: nameOf(u), video: true }); post(S.active, { type: 'call', body: `📞 ${MYNAME} is calling ${nameOf(u)} on TriMeet` }); };
+          if (other) return go(other); Tri.menu(e.clientX - 160, e.clientY + 16, Object.keys(r.members || {}).filter(u => u !== ME).map(u => ({ label: (presenceOf(u) === 'on' ? '🟢 ' : '⚪ ') + nameOf(u), run: () => go(u) }))); };
       }
 
       // ---------- timeline ----------
@@ -312,26 +361,34 @@
       function renderTimeline() {
         const tl = $('.ct-tl'); if (!tl) return;
         const atBottom = tl.scrollHeight - tl.scrollTop - tl.clientHeight < 80;
-        const ms = visibleMsgs();
+        const all = visibleMsgs(); const ms = all.filter(m => !m.thread);
+        const thr = {}; all.forEach(m => { if (m.thread) thr[m.thread] = (thr[m.thread] || 0) + 1; });
         if (!ms.length) { tl.innerHTML = `<div class="ct-empty" style="height:100%"><div><div style="font-size:40px">💬</div><b>No messages yet</b><div>Say hello! Type <code class="ct-code">/</code> for commands or <code class="ct-code">$sudo help</code>.</div></div></div>`; renderSeen(); return; }
         let html = '', lastDay = '', prev = null;
         for (const m of ms) {
           const day = dayOf(m.ts); if (day !== lastDay) { html += `<div class="ct-day">${day}</div>`; lastDay = day; prev = null; }
           const cont = prev && prev.by === m.by && m.type !== 'sudo' && prev.type !== 'sudo' && m.ts - prev.ts < 5 * 60e3 && !m.replyTo;
           const mentioned = m.by !== ME && new RegExp('@' + MYNAME + '\\b', 'i').test(m.body || '');
-          const cls = ['ct-msg', cont ? 'cont' : '', m.highlight ? 'hl' : '', mentioned ? 'mentioned' : '', m.type === 'notice' ? 'notice' : '', m.type === 'emote' ? 'emote' : '', m.destructAt ? 'boom' : ''].join(' ');
+          const cls = ['ct-msg', String(m.id).startsWith('pending-') ? 'pending' : '', cont ? 'cont' : '', m.highlight ? 'hl' : '', mentioned ? 'mentioned' : '', m.type === 'notice' ? 'notice' : '', m.type === 'emote' ? 'emote' : '', m.destructAt ? 'boom' : ''].join(' ');
           let body;
           if (m.type === 'sudo') body = `<div class="ct-sudo"><span class="p">root@chattrimangees:~$ sudo ${esc(m.cmd || '')}</span>\n${esc(m.body)}</div>`;
           else if (m.type === 'emote') body = `<div class="tx">* ${esc(nameOf(m.by))} ${fmt(m.body)}</div>`;
+          else if (m.type === 'file') body = (m.body ? `<div class="tx">${fmt(m.body)}</div>` : '') + (m.kind === 'image' ? `<img class="ct-img" data-file="${esc(m.fileId)}" data-name="${esc(m.name)}" alt="${esc(m.name)}">` : m.kind === 'audio' ? `<audio class="ct-audio" controls data-file="${esc(m.fileId)}" preload="none"></audio>` : `<div class="ct-file">📄<div><b>${esc(m.name)}</b><small>${(m.size / 1024).toFixed(0)} KB</small></div><button class="ct-btn" data-save="${esc(m.fileId)}" data-name="${esc(m.name)}">Save</button></div>`);
+          else if (m.type === 'poll') { const votes = m.votes || {}; const tot = Object.values(votes).reduce((a, v) => a + Object.keys(v || {}).length, 0); body = `<div class="ct-poll"><b>📊 ${esc(m.q)}</b>${(m.opts || []).map((o, i) => { const n = Object.keys(votes[i] || {}).length; return `<div class="ct-opt${(votes[i] || {})[ME] ? ' mine' : ''}" data-vote="${i}"><i style="width:${tot ? n / tot * 100 : 0}%"></i><span>${esc(o)}</span><em>${n}</em></div>`; }).join('')}<small style="color:#8d97a5">${tot} vote${tot === 1 ? '' : 's'} · click to vote</small></div>`; }
+          else if (m.type === 'announce') body = `<div class="ct-ann"><b>📢 Announcement</b><div class="tx">${fmt(m.body.replace(/^📢\s*/, ''))}</div></div>`;
+          else if (m.type === 'bot') body = `<div class="ct-bot">${fmt(m.body)}</div>`;
+          else if (m.type === 'call') body = `<div class="ct-call">📞 <span>${esc(m.body.replace(/^📞\s*/, ''))}</span>${m.by !== ME ? `<button class="ct-btn pri" data-join="${esc(m.by)}">Call back</button>` : ''}</div>`;
           else body = `<div class="tx">${fmt(m.body)}${m.edited ? '<span class="ed">(edited)</span>' : ''}</div>`;
+          if (thr[m.id]) body += `<div class="ct-thr" data-thread="${esc(m.id)}">💬 ${thr[m.id]} repl${thr[m.id] === 1 ? 'y' : 'ies'} in the thread</div>`;
           const q = m.replyTo && S.msgs[m.replyTo] ? `<div class="ct-quote" data-jump="${esc(m.replyTo)}"><b>${esc(nameOf(S.msgs[m.replyTo].by))}</b> ${esc(String(S.msgs[m.replyTo].body || '').slice(0, 120))}</div>` : (m.replyTo ? '<div class="ct-quote">(a deleted message)</div>' : '');
           const reacts = Object.entries(m.reactions || {}).filter(([, us]) => us && Object.keys(us).length).map(([e, us]) => `<span class="ct-react${us[ME] ? ' mine' : ''}" data-react="${esc(e)}" title="${esc(Object.keys(us).map(nameOf).join(', '))}">${esc(e)} ${Object.keys(us).length}</span>`).join('');
           const mine = m.by === ME, r = room(S.active);
-          const acts = m.type === 'sudo' ? '' : `<div class="ct-acts">${QUICK.slice(0, 4).map(e => `<button data-qr="${e}" title="React">${e}</button>`).join('')}<button data-reply title="Reply">↩</button>${mine && m.type !== 'notice' ? '<button data-edit title="Edit">✏️</button>' : ''}${mine || isAdmin(r) ? '<button data-del title="Delete">🗑</button>' : ''}</div>`;
+          const acts = m.type === 'sudo' ? '' : `<div class="ct-acts">${QUICK.slice(0, 4).map(e => `<button data-qr="${e}" title="React">${e}</button>`).join('')}<button data-more title="More emoji">＋</button><button data-reply title="Reply">↩</button><button data-thread="${esc(m.id)}" title="Reply in a thread">🧵</button><button data-pin title="${(r.pins || {})[m.id] ? 'Unpin' : 'Pin'}">📌</button>${mine && m.type !== 'notice' ? '<button data-edit title="Edit">✏️</button>' : ''}${mine || isAdmin(r) ? '<button data-del title="Delete">🗑</button>' : ''}</div>`;
           html += `<div class="${cls}" data-id="${esc(m.id)}">${m.type === 'sudo' ? av('root').replace(/>[^<]*</, '>#<') : av(m.by)}<div class="bd">${cont ? '' : `<span class="who" style="color:${colorOf(m.by)}">${m.type === 'sudo' ? 'root' : esc(nameOf(m.by))}</span><span class="tm">${timeOf(m.ts)}</span>`}${q}${body}${reacts ? `<div class="ct-reacts">${reacts}</div>` : ''}</div>${acts}</div>`;
           prev = m;
         }
         tl.innerHTML = html;
+        loadFiles(tl);
         if (atBottom || S.first || S.scrollDown) { tl.scrollTop = tl.scrollHeight; S.scrollDown = false; }
         renderSeen();
       }
@@ -339,7 +396,14 @@
         const a = e.target.closest('.ct-link'); if (a) { e.preventDefault(); Apps.open('browser', { url: a.dataset.url }); return; }
         const msgEl = e.target.closest('.ct-msg'); const id = msgEl && msgEl.dataset.id; const m = id && S.msgs[id];
         const j = e.target.closest('[data-jump]'); if (j) { const t = main.querySelector(`.ct-msg[data-id="${CSS.escape(j.dataset.jump)}"]`); if (t) { t.scrollIntoView({ block: 'center' }); t.style.background = '#264b7a55'; setTimeout(() => t.style.background = '', 1500); } return; }
+        const th = e.target.closest('[data-thread]'); if (th) { S.thread = th.dataset.thread; root.classList.add('panel'); renderRight(); return; }
+        const im = e.target.closest('.ct-img'); if (im && im.src) { const v = document.createElement('div'); v.className = 'ct-viewer'; v.innerHTML = `<img src="${im.src}">`; v.onclick = () => v.remove(); root.append(v); return; }
+        const sv = e.target.closest('[data-save]'); if (sv) return saveFile(sv.dataset.save, sv.dataset.name);
+        const jn = e.target.closest('[data-join]'); if (jn) return Apps.open('meet', { call: nameOf(jn.dataset.join), video: true });
+        const vo = e.target.closest('[data-vote]'); if (vo && m) { const i = vo.dataset.vote; const votes = m.votes || {}; const had = Object.keys(votes).find(k => (votes[k] || {})[ME]); if (had != null) fb.del(`messages/${S.active}/${id}/votes/${had}/${ME}`); if (had !== i) fb.put(`messages/${S.active}/${id}/votes/${i}/${ME}`, true); return; }
         if (!m) return;
+        if (e.target.closest('[data-more]')) { const ta = $('.ct-box textarea'); S.reactTo = id; if (window.TriEmoji) { const hidden = document.createElement('input'); hidden.style.cssText = 'position:fixed;left:-50px;top:-50px;width:1px'; root.append(hidden); hidden.focus(); hidden.oninput = () => { const v = hidden.value.trim(); hidden.remove(); if (v) toggleReact(id, v); }; TriEmoji.open(); } return; }
+        if (e.target.closest('[data-pin]')) { const r = room(S.active); const on = (r.pins || {})[id]; (on ? fb.del(`rooms/${S.active}/pins/${id}`) : fb.put(`rooms/${S.active}/pins/${id}`, Date.now())); if (!on) post(S.active, { type: 'notice', body: `📌 ${MYNAME} pinned a message` }); return; }
         const rc = e.target.closest('[data-react]'); if (rc) return toggleReact(id, rc.dataset.react);
         const qr = e.target.closest('[data-qr]'); if (qr) return toggleReact(id, qr.dataset.qr);
         if (e.target.closest('[data-reply]')) { S.replyTo = id; S.editing = null; renderComposer(); $('.ct-box textarea').focus(); return; }
@@ -371,10 +435,13 @@
         const locked = r && r.locked && !isAdmin(r);
         const rep = S.replyTo && S.msgs[S.replyTo] ? `<div class="ct-reply">↩ Replying to <b>${esc(nameOf(S.msgs[S.replyTo].by))}</b><span>${esc(S.msgs[S.replyTo].body)}</span><button class="ct-ib" data-x>✕</button></div>`
           : S.editing ? `<div class="ct-reply">✏️ Editing your message<span></span><button class="ct-ib" data-x>✕</button></div>` : '';
-        c.innerHTML = `${rep}<div class="ct-box"><button class="ct-ib" data-emoji title="Emoji"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.5s1.5 2 4 2 4-2 4-2M9 9.5v.01M15 9.5v.01"/></svg></button><textarea rows="1" placeholder="${locked ? 'This room is locked — only admins can write ($sudo still works)' : r ? `Message ${r.type === 'dm' ? esc(roomTitle(r)) : '#' + esc(r.name)}${S.boom ? ' (self-destructs 💣)' : ''}` : ''}"></textarea><button class="ct-send" title="Send (Enter)">➤</button></div>`;
+        c.innerHTML = `${rep}<div class="ct-box"><button class="ct-ib" data-emoji title="Emoji"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 14.5s1.5 2 4 2 4-2 4-2M9 9.5v.01M15 9.5v.01"/></svg></button><button class="ct-ib" data-attach title="Send a picture or file">📎</button><button class="ct-ib" data-voice title="Voice message (click to start and stop)">🎤</button><textarea rows="1" placeholder="${locked ? 'This room is locked — only admins can write ($sudo still works)' : r ? `Message ${r.type === 'dm' ? esc(roomTitle(r)) : '#' + esc(r.name)}${S.boom ? ' (self-destructs 💣)' : ''}` : ''}"></textarea><button class="ct-send" title="Send (Enter)">➤</button></div>`;
         const ta = c.querySelector('textarea'); ta.value = text; autosize(ta);
         c.querySelector('[data-x]') && (c.querySelector('[data-x]').onclick = () => { S.replyTo = null; S.editing = null; renderComposer(); });
-        c.querySelector('[data-emoji]').onclick = e => { const pick = Object.entries(SHORT).slice(0, 24); Tri.menu(e.clientX, e.clientY - 240, pick.map(([k, v]) => ({ label: `${v}  :${k}:`, run: () => { ta.value += v; ta.focus(); } }))); };
+        c.querySelector('[data-emoji]').onclick = e => { ta.focus(); if (window.TriEmoji) return TriEmoji.open(); const pick = Object.entries(SHORT).slice(0, 24); Tri.menu(e.clientX, e.clientY - 240, pick.map(([k, v]) => ({ label: `${v}  :${k}:`, run: () => { ta.value += v; ta.focus(); } }))); };
+        c.querySelector('[data-attach]').onclick = async () => { const choice = await Tri.dialog({ title: 'Send a file', body: 'From your TrimangeesOS files, or from the computer?', buttons: [{ label: 'My files', primary: true, value: 'tri' }, { label: 'This computer', value: 'pc' }, { label: 'Cancel', value: null }] }); if (choice === 'tri') { const p = await Tri.filePicker({ mode: 'open' }); if (p) { const b = await (await fetch(API.url(p))).blob(); sendFile(new File([b], Tri.baseName(p), { type: b.type })); } } else if (choice === 'pc') { const f = document.createElement('input'); f.type = 'file'; f.multiple = true; f.onchange = () => [...f.files].forEach(sendFile); f.click(); } };
+        c.querySelector('[data-voice]').onclick = e => voice(e.currentTarget);
+        ta.addEventListener('paste', e => { const f = [...(e.clipboardData || {}).items || []].find(i => i.kind === 'file'); if (f) { e.preventDefault(); sendFile(f.getAsFile()); } });
         c.querySelector('.ct-send').onclick = () => send(ta);
         ta.addEventListener('input', () => { autosize(ta); updateAC(ta); if (Date.now() - typingSent > 3000 && ta.value.trim() && !ta.value.startsWith('/') && !ta.value.startsWith('$')) { typingSent = Date.now(); fb.put(`meta/${S.active}/typing/${ME}`, Date.now()); } });
         ta.addEventListener('keydown', e => {
@@ -417,10 +484,61 @@
       // ---------- sending ----------
       async function post(roomId, msg) {
         const id = newId(); const m = { by: ME, ts: Date.now(), ...msg };
-        await fb.put(`messages/${roomId}/${id}`, m);
+        // 2.9: no internet? keep it and send it later (shown greyed with 🕓)
+        const r0 = await fb.put(`messages/${roomId}/${id}`, m).catch(() => null);
+        if (!r0 || !r0.ok) { const q = JSON.parse(localStorage.getItem('ctQueue') || '[]'); q.push({ roomId, id, m }); localStorage.setItem('ctQueue', JSON.stringify(q)); if (roomId === S.active) { S.msgs['pending-' + id] = m; renderTimeline(); } setOnline(false); return id; }
         if (m.type !== 'sudo') fb.put(`rooms/${roomId}/last`, { ts: m.ts, by: ME, preview: String(m.type === 'emote' ? '* ' + MYNAME + ' ' + m.body : m.body).slice(0, 140) });
         return id;
       }
+      async function flushQueue() {
+        const q = JSON.parse(localStorage.getItem('ctQueue') || '[]'); if (!q.length) return; const left = [];
+        for (const x of q) { const r1 = await fb.put(`messages/${x.roomId}/${x.id}`, x.m).catch(() => null); if (r1 && r1.ok) { delete S.msgs['pending-' + x.id]; if (x.m.type !== 'sudo') fb.put(`rooms/${x.roomId}/last`, { ts: x.m.ts, by: ME, preview: String(x.m.body || x.m.name || '').slice(0, 140) }); } else left.push(x); }
+        localStorage.setItem('ctQueue', JSON.stringify(left)); if (left.length < q.length) { setOnline(true); renderTimeline(); Notify.push({ app: 'ChatTrimangees', title: `Sent ${q.length - left.length} waiting message(s)`, silent: true, timeout: 2500 }); }
+      }
+      const qTimer = setInterval(flushQueue, 10000); addEventListener('online', flushQueue);
+      // pictures, files, voice
+      async function sendFile(file) {
+        if (!S.active || !file) return; let blob = file, kind = /^image\//.test(file.type) ? 'image' : /^audio\//.test(file.type) ? 'audio' : 'file';
+        if (kind === 'image' && !/gif|svg/.test(file.type)) blob = await shrink(file).catch(() => file);
+        if (blob.size > 3e6) return Notify.push({ app: 'ChatTrimangees', title: 'That file is too big', body: 'Files up to 3 MB can be sent (pictures are shrunk automatically). Share bigger ones with Cloud sync.' });
+        const fileId = newId(); const data = await toB64(blob);
+        Notify.push({ app: 'ChatTrimangees', title: 'Sending ' + file.name + '…', silent: true, timeout: 2000 });
+        const ok = await fb.put(`files/${S.active}/${fileId}`, { d: data, n: file.name, t: blob.type }).then(r2 => r2.ok).catch(() => false);
+        if (!ok) return Notify.push({ app: 'ChatTrimangees', title: 'Not sent', body: 'No connection. Try again when you are online.' });
+        fileCache[fileId] = data; await post(S.active, { type: 'file', kind, name: file.name.replace(/\.(png|heic|webp|bmp)$/i, kind === 'image' ? '.jpg' : '$&'), size: blob.size, mime: blob.type, fileId, body: kind === 'image' ? '' : '' });
+      }
+      async function getFile(fid) { if (fileCache[fid]) return fileCache[fid]; const j = await fb.get(`files/${S.active}/${fid}`).catch(() => null); if (j && j.d) fileCache[fid] = j.d; return j && j.d; }
+      function loadFiles(tl) { tl.querySelectorAll('[data-file]').forEach(async el => { if (el.src) return; const d = await getFile(el.dataset.file); if (d) { el.src = d; if (el.tagName === 'IMG') el.onload = () => { if (S.scrollDown !== false) {} }; } }); }
+      async function saveFile(fid, name) { const d = await getFile(fid); if (!d) return; const b = await (await fetch(d)).blob(); const dir = `/Users/${Settings.user}/Downloads`; await API.write(dir + '/' + name, b); Tri.Bus.emit('fs:changed', dir); Notify.push({ app: 'ChatTrimangees', title: 'Saved to Downloads', body: name, actions: [{ label: 'Open', run: () => Tri.openFile(dir + '/' + name) }] }); }
+      let recorder = null;
+      async function voice(btn) {
+        if (recorder) { recorder.stop(); return; }
+        let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return Notify.push({ app: 'ChatTrimangees', title: 'No microphone', body: e.message }); }
+        const ch = []; recorder = new MediaRecorder(st, { mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm', audioBitsPerSecond: 32000 }); const t0 = Date.now();
+        btn.classList.add('ct-rec'); btn.title = 'Recording — click to send'; const auto = setTimeout(() => recorder && recorder.stop(), 120000);
+        recorder.ondataavailable = e => e.data.size && ch.push(e.data);
+        recorder.onstop = () => { clearTimeout(auto); st.getTracks().forEach(t => t.stop()); btn.classList.remove('ct-rec'); recorder = null; const secs = Math.round((Date.now() - t0) / 1000); if (secs < 1) return; sendFile(new File([new Blob(ch, { type: 'audio/webm' })], `Voice message ${secs}s.webm`, { type: 'audio/webm' })); };
+        recorder.start();
+      }
+      main.addEventListener('dragover', e => { if (!e.dataTransfer.types.includes('Files') && !e.dataTransfer.types.includes('text/tri-path')) return; e.preventDefault(); if (!main.querySelector('.ct-drop')) main.insertAdjacentHTML('beforeend', '<div class="ct-drop">Drop to send</div>'); });
+      main.addEventListener('dragleave', e => { if (e.target === main || !main.contains(e.relatedTarget)) { const d = main.querySelector('.ct-drop'); d && d.remove(); } });
+      main.addEventListener('drop', async e => { const d = main.querySelector('.ct-drop'); d && d.remove(); e.preventDefault(); e.stopPropagation(); if (e.dataTransfer.files.length) return [...e.dataTransfer.files].forEach(sendFile); const p = e.dataTransfer.getData('text/tri-path'); if (p) { const b = await (await fetch(API.url(p))).blob(); sendFile(new File([b], Tri.baseName(p), { type: b.type })); } });
+      // search in this room, or all rooms
+      function jump(id) { const t = main.querySelector(`.ct-msg[data-id="${CSS.escape(id)}"]`); if (t) { t.scrollIntoView({ block: 'center' }); t.style.background = '#264b7a55'; setTimeout(() => t.style.background = '', 1600); } else if (S.msgs[id] && S.msgs[id].thread) { S.thread = S.msgs[id].thread; root.classList.add('panel'); renderRight(); } }
+      function openSearch() {
+        let bar = main.querySelector('.ct-sbar'); if (bar) { bar.remove(); main.querySelector('.ct-sresults') && main.querySelector('.ct-sresults').remove(); return; }
+        bar = document.createElement('div'); bar.className = 'ct-sbar'; bar.innerHTML = '<input placeholder="Search messages"><label style="font-size:12px;color:#8d97a5;display:flex;gap:4px;align-items:center"><input type="checkbox" style="width:auto"> all rooms</label>';
+        main.querySelector('.ct-head').after(bar); const inp = bar.querySelector('input'), allR = bar.querySelectorAll('input')[1]; inp.focus();
+        const res = document.createElement('div'); res.className = 'ct-sresults'; res.style.cssText = 'max-height:45%;overflow:auto;border-bottom:1px solid #30363d'; bar.after(res);
+        const run = async () => { const q = inp.value.trim().toLowerCase(); res.innerHTML = ''; if (q.length < 2) return;
+          const found = []; const add = (rid, id, m) => { const t = String(m.body || m.name || m.q || ''); if (t.toLowerCase().includes(q)) found.push({ rid, id, m }); };
+          Object.entries(S.msgs).forEach(([id, m]) => m && add(S.active, id, m));
+          if (allR.checked) for (const r2 of visibleRooms()) { if (r2.id === S.active) continue; const ms = await fb.get(`messages/${r2.id}`).catch(() => null) || {}; Object.entries(ms).forEach(([id, m]) => m && add(r2.id, id, m)); }
+          found.sort((a, b) => b.m.ts - a.m.ts).slice(0, 80).forEach(f => { const d = document.createElement('div'); d.className = 'ct-sres'; const t = String(f.m.body || f.m.name || f.m.q || ''); const i = t.toLowerCase().indexOf(q); d.innerHTML = `<small>${f.rid === S.active ? '' : '#' + esc(roomTitle(room(f.rid) || { name: f.rid })) + ' · '}${esc(nameOf(f.m.by))} · ${dayOf(f.m.ts)} ${timeOf(f.m.ts)}</small>${esc(t.slice(Math.max(0, i - 40), i))}<mark>${esc(t.slice(i, i + q.length))}</mark>${esc(t.slice(i + q.length, i + q.length + 80))}`; d.onclick = () => { if (f.rid !== S.active) { openRoom(f.rid); setTimeout(() => jump(f.id), 1500); } else jump(f.id); }; res.append(d); });
+          if (!found.length) res.innerHTML = '<div class="ct-sres"><small>No messages found.</small></div>'; };
+        inp.addEventListener('input', Tri.debounce(run, 300)); allR.onchange = run; inp.addEventListener('keydown', e => { if (e.key === 'Escape') openSearch(); });
+      }
+      win.el.addEventListener('keydown', e => { if (e.ctrlKey && (e.key === 'f' || e.key === 'F') && S.active) { e.preventDefault(); openSearch(); } });
       const localNote = (cmd, lines) => { const id = 'local-' + newId(); S.msgs[id] = { by: 'root', type: 'sudo', cmd, body: lines.join('\n'), ts: Date.now() }; S.scrollDown = true; renderTimeline(); };
       async function send(ta) {
         const text = ta.value.trim(); if (!text || !S.active) return;
@@ -428,6 +546,8 @@
         if (/^\$sudo\b/i.test(text)) { ta.value = ''; autosize(ta); return sudo(text.replace(/^\$sudo\s*/i, '')); }
         if (text.startsWith('/') && !text.startsWith('//')) { ta.value = ''; autosize(ta); return slash(text); }
         if (r.locked && !isAdmin(r)) return Notify.push({ app: 'ChatTrimangees', title: 'Room locked', body: 'Only admins can write here right now.', timeout: 4000 });
+        if (r.slowmode && !isAdmin(r) && !S.editing) { const lastMine = Math.max(0, ...visibleMsgs().filter(m => m.by === ME).map(m => m.ts)); const wait = lastMine + r.slowmode - Date.now(); if (wait > 0) return Notify.push({ app: 'ChatTrimangees', title: 'Slow mode is on', body: `You can send again in ${Math.ceil(wait / 1000)} s.`, timeout: 3000, silent: true }); }
+        if (/^![a-z]/i.test(text)) { const [, bc, barg = ''] = /^!(\S+)\s*([\s\S]*)$/.exec(text); ta.value = ''; autosize(ta); await post(S.active, { body: text }); try { const reply = await bot(bc, barg.trim(), MYNAME); if (reply) await post(S.active, { type: 'bot', by: 'trimbot', body: reply }); } catch (err) { await post(S.active, { type: 'bot', by: 'trimbot', body: '🤖 I could not get that right now (' + err.message + ').' }); } return; }
         ta.value = ''; autosize(ta);
         if (S.editing) { const id = S.editing; S.editing = null; renderComposer(); fb.patch(`messages/${S.active}/${id}`, { body: text.replace(/^\/\//, '/'), edited: Date.now() }); return; }
         const msg = { body: text.replace(/^\/\//, '/') };
@@ -463,7 +583,7 @@
       async function sudo(raw) {
         const r = room(S.active); const cmd = raw.trim(); const low = cmd.toLowerCase(); const out = []; let mt;
         const say = async () => post(S.active, { type: 'sudo', cmd, body: out.join('\n') });
-        const adminOnly = ['delete', 'ban', 'unban', 'highlight', 'unhighlight', 'rename', 'set topic', 'promote', 'demote', 'lock', 'unlock'];
+        const adminOnly = ['delete', 'ban', 'unban', 'highlight', 'unhighlight', 'rename', 'set topic', 'promote', 'demote', 'lock', 'unlock', 'announce', 'slowmode'];
         if (adminOnly.some(a => low.startsWith(a)) && !isAdmin(r) && !low.startsWith('delete last message')) { out.push(`sudo: ${MYNAME} is not an admin of this room. This incident will be reported. 🙂`); return localNote(cmd, out); }
         const recent = () => visibleMsgs().filter(m => m.type !== 'sudo' && !m.id.startsWith('local-'));
         if (low === 'delete last message' || low === 'delete the last message') {
@@ -506,9 +626,18 @@
           const ms = parseDur(mt[1]); if (!ms || ms > 24 * 36e5) { out.push('Usage: $sudo self-destruct 10s | 5m | 1h  (up to 24 hours)'); return localNote(cmd, out); }
           S.boom = ms; renderComposer(); out.push(`Armed 💣 Your next message deletes itself ${mt[1].trim()} after sending.`); return localNote(cmd, out);
         } else if (/^(cancel|disarm) self-?destruct$/.test(low)) { S.boom = 0; renderComposer(); out.push('Self-destruct disarmed.'); return localNote(cmd, out);
+        } else if ((mt = /^poll\s+(?:"([^"]+)"|(.+?\?))\s*(.+)$/i.exec(cmd))) {
+          const q = (mt[1] || mt[2]).trim(); const opts = mt[3].split(/,|\|/).map(x => x.trim()).filter(Boolean).slice(0, 10);
+          if (opts.length < 2) { out.push('Usage: $sudo poll "Which robot first?" MyBuddy, SAVIOR, Both'); return localNote(cmd, out); }
+          await post(S.active, { type: 'poll', q, opts, body: '📊 ' + q }); return;
+        } else if ((mt = /^announce\s+([\s\S]+)$/i.exec(cmd))) {
+          const id = await post(S.active, { type: 'announce', body: '📢 ' + mt[1].trim() }); await fb.put(`rooms/${S.active}/pins/${id}`, Date.now()); return;
+        } else if ((mt = /^slow-?mode\s+(.+)$/i.exec(cmd))) {
+          if (/^(off|0)$/i.test(mt[1].trim())) { await fb.del(`rooms/${S.active}/slowmode`); out.push('Slow mode is off.'); }
+          else { const ms = parseDur(mt[1]); if (!ms || ms > 36e5) { out.push('Usage: $sudo slowmode 30s | 2m | off'); return localNote(cmd, out); } await fb.put(`rooms/${S.active}/slowmode`, ms); out.push(`Slow mode on: members can send one message every ${mt[1].trim()}. Admins are not limited.`); }
         } else if (low === 'matrix') { matrix(); out.push('Wake up, ' + MYNAME + '…'); return localNote(cmd, out);
         } else if (low === 'whoami') { out.push(`${MYNAME} (${ME}) — ${isAdmin(r) ? 'admin' : 'member'} of ${r.type === 'dm' ? 'this conversation' : '#' + r.name}.`); return localNote(cmd, out);
-        } else if (low === 'help' || !low) { out.push(...SUDO.map(s => s[0].padEnd(32) + s[1]), '', 'Admin commands need you to be an admin of the room. mute, matrix and self-destruct work for everyone.'); return localNote(cmd, out);
+        } else if (low === 'help' || !low) { out.push(...SUDO.map(s => s[0].padEnd(32) + s[1]), '', 'Admin commands need you to be an admin of the room. mute, poll, matrix and self-destruct work for everyone.', 'Bots: type !help'); return localNote(cmd, out);
         } else { out.push(`sudo: command not recognised: "${cmd}"`, 'Try $sudo help.'); return localNote(cmd, out); }
         await say();
       }
@@ -535,17 +664,29 @@
       // ---------- right panel: room info ----------
       function renderRight() {
         const r = room(S.active); if (!r) { right.innerHTML = ''; return; }
+        if (S.thread && S.msgs[S.thread]) {   // 2.9: a thread
+          const root0 = S.msgs[S.thread]; const reps = Object.entries(S.msgs).map(([id, m]) => ({ id, ...m })).filter(m => m.thread === S.thread).sort((a, b) => a.ts - b.ts);
+          const item = m => `<div class="ct-msg" data-id="${esc(m.id)}">${av(m.by)}<div class="bd"><span class="who" style="color:${colorOf(m.by)}">${esc(nameOf(m.by))}</span><span class="tm">${timeOf(m.ts)}</span><div class="tx">${fmt(m.body || m.name || '')}</div></div></div>`;
+          right.innerHTML = `<div class="ct-thread"><div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1;margin:0">🧵 Thread</h3><button class="ct-ib" data-close>✕</button></div><div class="list">${item({ id: S.thread, ...root0 })}<div class="ct-sec" style="padding-left:0">${reps.length} repl${reps.length === 1 ? 'y' : 'ies'}</div>${reps.map(item).join('')}</div><textarea rows="2" placeholder="Reply in the thread (Enter to send)"></textarea></div>`;
+          right.querySelector('[data-close]').onclick = () => { S.thread = null; root.classList.remove('panel'); };
+          const ta = right.querySelector('textarea'); ta.focus(); ta.onkeydown = async e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const t = ta.value.trim(); if (!t) return; ta.value = ''; await post(S.active, { body: t, thread: S.thread }); } };
+          const l = right.querySelector('.list'); l.scrollTop = l.scrollHeight; return;
+        }
         const mem = Object.keys(r.members || {}).sort((a, b) => (presenceOf(a) === 'off') - (presenceOf(b) === 'off') || nameOf(a).localeCompare(nameOf(b)));
         right.innerHTML = `<h3>${r.type === 'dm' ? esc(roomTitle(r)) : '#' + esc(r.name)}</h3><div class="sub">${esc(r.topic || (r.type === 'dm' ? 'Direct message' : 'No topic'))}</div>
           <div class="ct-sec" style="padding-left:0">Members · ${mem.length}</div>
           ${mem.map(u => `<div class="ct-mem">${av(u, 's', true)}<span class="nm">${esc(nameOf(u))}${u === ME ? ' <small>(you)</small>' : ''}</span>${isAdmin(r, u) ? '<span class="ct-tag adm">Admin</span>' : ''}${muted().includes(u) ? '<span class="ct-tag">Muted</span>' : ''}</div>`).join('')}
           ${Object.keys(r.banned || {}).length ? `<div class="ct-sec" style="padding-left:0">Banned</div>${Object.keys(r.banned).map(u => `<div class="ct-mem">${av(u, 's')}<span class="nm">${esc(nameOf(u))}</span>${isAdmin(r) ? `<button class="ct-btn" data-unban="${esc(u)}">Unban</button>` : ''}</div>`).join('')}` : ''}
           ${muted().length ? `<div class="ct-sec" style="padding-left:0">Muted (only for you)</div>${muted().map(u => `<div class="ct-mem">${av(u, 's')}<span class="nm">${esc(nameOf(u))}</span><button class="ct-btn" data-unmute="${esc(u)}">Unmute</button></div>`).join('')}` : ''}
+          <div class="ct-sec" style="padding-left:0">Notifications</div>
+          <select data-notif style="width:100%;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:6px">${[['all', 'Every message'], ['mentions', 'Only when I am mentioned'], ['off', 'Off (announcements still come)']].map(([k, l]) => `<option value="${k}" ${((Settings.get('ctNotif') || {})[S.active] || (r.type === 'dm' ? 'all' : 'mentions')) === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          ${r.slowmode ? `<div class="sub" style="margin-top:8px">🐢 Slow mode: one message every ${Math.round(r.slowmode / 1000)} s</div>` : ''}
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
             ${r.type !== 'dm' && isAdmin(r) ? '<button class="ct-btn" data-add>Add people</button>' : ''}
             ${r.type !== 'dm' ? '<button class="ct-btn" data-leave>Leave room</button>' : ''}
           </div>`;
         right.querySelectorAll('[data-unban]').forEach(b => b.onclick = () => sudo('unban ' + nameOf(b.dataset.unban)));
+        const ns = right.querySelector('[data-notif]'); ns && (ns.onchange = () => Settings.set('ctNotif', { ...(Settings.get('ctNotif') || {}), [S.active]: ns.value }));
         right.querySelectorAll('[data-unmute]').forEach(b => b.onclick = () => { Settings.set('ctMuted', muted().filter(x => x !== b.dataset.unmute)); renderRight(); renderTimeline(); });
         const add = right.querySelector('[data-add]'); add && (add.onclick = () => pickPeople('Add people to #' + r.name, Object.keys(r.members || {}), async us => { for (const u of us) await fb.put(`rooms/${S.active}/members/${u}`, true); if (us.length) post(S.active, { type: 'notice', body: `${MYNAME} added ${us.map(nameOf).join(', ')}` }); }));
         const lv = right.querySelector('[data-leave]'); lv && (lv.onclick = async () => { if (!await Tri.confirmBox('Leave #' + r.name + '?', 'You can be added back by an admin.', undefined, 'Leave')) return; await post(S.active, { type: 'notice', body: `${MYNAME} left the room` }); await fb.del(`rooms/${S.active}/members/${ME}`); root.classList.remove('panel'); S.active = null; });
@@ -580,7 +721,7 @@
       }
 
       renderList();
-      win.onclose = () => { stops.forEach(f => f()); stopMsgs && stopMsgs(); stopTyping && stopTyping(); clearInterval(hb); clearInterval(presTimer); clearInterval(focusCheck); clearInterval(typingTimer); document.removeEventListener('visibilitychange', markRead); offDraft(); fb.put(`presence/${ME}`, { name: MYNAME, ts: Date.now() - 100e3 }); };
+      win.onclose = () => { stops.forEach(f => f()); stopMsgs && stopMsgs(); stopTyping && stopTyping(); clearInterval(hb); clearInterval(presTimer); clearInterval(focusCheck); clearInterval(typingTimer); clearInterval(qTimer); document.removeEventListener('visibilitychange', markRead); offDraft(); fb.put(`presence/${ME}`, { name: MYNAME, ts: Date.now() - 100e3 }); };
     },
   });
 

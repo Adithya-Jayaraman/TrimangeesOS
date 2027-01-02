@@ -110,10 +110,10 @@
   }
   async function refreshApps() {
     if (!N.iso) return; let apps = []; try { apps = await api('/api/native/apps'); } catch { return; }
-    for (const a of apps.filter(x => x.kind === 'windows')) {
+    for (const a of apps.filter(x => x.kind === 'windows' || x.kind === 'linux')) {
       const id = 'native-' + a.id; if (Apps.get(id)) continue;
       const ic = a.icon ? (await api(a.icon).catch(() => ({}))).data : null;
-      Apps.register(id, { name: a.name, keywords: 'windows program ' + a.name, width: 400, height: 200, icon: () => ic ? `<img src="${ic}" style="width:100%;height:100%;object-fit:contain">` : WIN_ICON(),
+      Apps.register(id, { name: a.name, keywords: (a.kind === 'linux' ? 'pc program ' : 'windows program ') + a.name, width: 400, height: 200, icon: () => ic ? `<img src="${ic}" style="width:100%;height:100%;object-fit:contain">` : WIN_ICON(),
         async launch(win) { win.el.style.display = 'none'; Tri.WM.close(win); const r = await N.run({ desktop: a.id }); if (!r.ok) Notify.push({ title: 'Could not start ' + a.name, body: r.error }); } });
     }
     Bus.emit('apps'); Bus.emit('native:apps');
@@ -124,18 +124,19 @@
   async function pollWins() {
     if (!N.iso || !me() || document.hidden) return;
     try { wins = await api('/api/native/windows'); } catch { wins = []; }
-    N.windows = wins;
+    N.windows = wins; Bus.emit('native:wins', wins);
     drawWins();
   }
   function drawWins() {
     const c = document.getElementById('tb-center'); if (!c) return;
     let box = c.querySelector('.tb-native'); if (!box) { box = h('div', { class: 'tb-native' }); c.append(box); }
-    const sig = JSON.stringify(wins.map(w => [w.id, w.title, w.active])); if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.innerHTML = '';
-    for (const w of wins.slice(0, 8)) {
+    const mine = wins.filter(w => !window.TriDesks || TriDesks.onDesk(w.id));   // 2.9: only this virtual desktop's windows
+    const sig = JSON.stringify([Tri.WM.desk, mine.map(w => [w.id, w.title, w.active])]); if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.innerHTML = '';
+    for (const w of mine.slice(0, 10)) {
       const isChrome = /chrome/i.test(w.cls);
       box.append(h('button', { class: 'tbtn app running native' + (w.active ? ' active' : ''), title: w.title, html: (isChrome ? CHROME_ICON() : WIN_ICON()),
         onclick: () => api('/api/native/window', { id: w.id, action: w.active ? 'minimize' : 'activate' }).then(() => setTimeout(pollWins, 250)),
-        oncontextmenu: e => { e.preventDefault(); Tri.menu(e.clientX, e.clientY - 10, [{ label: w.title.slice(0, 40), icon: isChrome ? CHROME_ICON() : WIN_ICON(), run: () => api('/api/native/window', { id: w.id, action: 'activate' }) }, '-', { label: 'Maximise', icon: I.U.max || I.U.open, run: () => api('/api/native/window', { id: w.id, action: 'maximize' }) }, { label: 'Close window', icon: I.U.close, run: () => api('/api/native/window', { id: w.id, action: 'close' }).then(() => setTimeout(pollWins, 400)) }]); } }));
+        oncontextmenu: e => { e.preventDefault(); Tri.menu(e.clientX, e.clientY - 10, [{ label: w.title.slice(0, 40), icon: isChrome ? CHROME_ICON() : WIN_ICON(), run: () => api('/api/native/window', { id: w.id, action: 'activate' }) }, '-', { label: 'Maximise', icon: I.U.max || I.U.open, run: () => api('/api/native/window', { id: w.id, action: 'maximize' }) }, ...(window.TriDesks ? TriDesks.nativeMenu(w) : []), { label: 'Close window', icon: I.U.close, run: () => api('/api/native/window', { id: w.id, action: 'close' }).then(() => setTimeout(pollWins, 400)) }]); } }));
     }
   }
   new MutationObserver(() => { const c = document.getElementById('tb-center'); if (c && N.iso && !c.querySelector('.tb-native')) { const b = h('div', { class: 'tb-native' }); c.append(b); drawWins(); } }).observe(document.body, { childList: true, subtree: true });

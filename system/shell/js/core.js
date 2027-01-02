@@ -65,9 +65,12 @@
         return;
       }
       const notes = { notify: [[880, 0], [1318, .09]], startup: [[392, 0], [523, .14], [659, .28], [988, .44]], error: [[220, 0], [196, .12]], lock: [[660, 0], [440, .1]], logon: [[523, 0], [784, .12]] }[kind] || [[700, 0]];
+      // 2.9: sound schemes (Settings → Themes → Sounds)
+      const sc = { classic: [1, 'sine', 1], soft: [.75, 'triangle', .75], chime: [1.5, 'sine', 1], retro: [1, 'square', .3], low: [.5, 'sine', 1.2] }[Settings.get('soundScheme') || 'classic'] || [1, 'sine', 1];
+      if (Settings.get('soundScheme') === 'quiet' && kind === 'notify') return;
       notes.forEach(([f, t]) => {
-        const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f;
-        g.gain.setValueAtTime(0, actx.currentTime + t); g.gain.linearRampToValueAtTime(.12, actx.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + t + (kind === 'startup' ? .9 : .4));
+        const o = actx.createOscillator(), g = actx.createGain(); o.type = sc[1]; o.frequency.value = f * sc[0];
+        g.gain.setValueAtTime(0, actx.currentTime + t); g.gain.linearRampToValueAtTime(.12 * sc[2], actx.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + t + (kind === 'startup' ? .9 : .4));
         o.connect(g).connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + 1);
       });
     } catch {}
@@ -346,11 +349,30 @@
     }
   };
 
+  // 2.9: which apps can open which files — used by Open with, default apps and jump lists. Apps add themselves with Tri.fileApps.add().
+  const IMG = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'], AUD = ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'opus', 'aac'], VID = ['mp4', 'webm', 'mkv', 'mov'];
+  const TXT = ['txt', 'md', 'log', 'csv', 'json', 'xml', 'yml', 'yaml', 'ini', 'cfg', 'conf', 'js', 'ts', 'css', 'html', 'htm', 'py', 'c', 'h', 'cpp', 'hpp', 'java', 'ino', 'sh', 'bat', 'ps1', 'rs', 'go', 'lua', 'svg', 'tsv', 'vcf', 'ics', 'toml'];
+  const fileApps = {
+    list: [],
+    add(app, exts, o = {}) {   // same app + key again: its file types are added to the ones it already has
+      const key = o.key || app, ex = this.list.find(x => x.app === app && x.key === key);
+      if (ex) { if (exts === '*' || ex.exts === '*') ex.exts = '*'; else ex.exts = [...new Set([...ex.exts, ...exts])]; if (o.label) ex.label = o.label; if (o.open) ex.open = o.open; if (o.primary) ex.primary = true; return; }
+      this.list.push({ app, exts: exts === '*' ? '*' : [...exts], key, label: o.label, open: o.open, primary: !!o.primary }); },
+    for(e) { e = (e || '').toLowerCase(); return this.list.filter(x => Apps.get(x.app) && (x.exts === '*' || x.exts.includes(e))); },
+    run(entry, path) { Settings.addRecent(path); if (entry.open) return entry.open(path); return Apps.open(entry.app, { path }); }
+  };
+  fileApps.add('notepad', TXT); fileApps.add('code', TXT.filter(x => !['csv', 'vcf', 'ics', 'log'].includes(x)));
+  fileApps.add('write', ['tridoc', 'txt', 'md', 'html', 'htm']); fileApps.add('grid', ['csv', 'tsv', 'trigrid']);
+  fileApps.add('photos', IMG); fileApps.add('paint', ['png', 'jpg', 'jpeg', 'webp', 'bmp']); fileApps.add('media', [...AUD, ...VID]);
+  fileApps.add('browser', ['html', 'htm', 'pdf', 'svg', ...IMG, 'txt', 'json', 'xml'], { open: p => Apps.open('browser', { url: API.url(p), title: baseName(p) }) });
+  function appForFile(path) { const e = ext(path); const d = (Settings.get('defaultApps') || {})[e]; const all = fileApps.for(e); return (d && all.find(x => x.key === d)) || all.find(x => x.primary) || null; }
+
   // file associations
   function openFile(path, isDir) {
     if (isDir) return Apps.open('explorer', { path });
     const e = ext(path);
     Settings.addRecent(path);
+    { const f = appForFile(path); if (f) return fileApps.run(f, path); }
     if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'].includes(e)) return Apps.open('photos', { path });
     if (['mp3', 'wav', 'ogg', 'm4a', 'flac', 'mp4', 'webm', 'mkv', 'mov'].includes(e)) return Apps.open('media', { path });
     if (['html', 'htm', 'pdf'].includes(e)) return Apps.open('browser', { url: API.url(path), title: baseName(path) });
@@ -397,5 +419,5 @@
     }
   }, 250));
 
-  window.Tri = { $, $$, h, esc, fmtSize, fmtDate, ext, joinPath, parentPath, baseName, debounce, serial, Settings, Bus, Notify, menu, closeMenu, dialog, confirmBox, promptBox, filePicker, WM, Apps, openFile, sound };
+  window.Tri = { $, $$, h, esc, fmtSize, fmtDate, ext, joinPath, parentPath, baseName, debounce, serial, Settings, Bus, Notify, menu, closeMenu, dialog, confirmBox, promptBox, filePicker, WM, Apps, openFile, sound, fileApps, appForFile };
 })();

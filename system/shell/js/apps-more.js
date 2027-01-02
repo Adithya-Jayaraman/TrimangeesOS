@@ -120,8 +120,8 @@
         WM.setTitle(win, 'TriMeet'); if (win.el.isConnected) drawLobby();
       }
       win.onclose = () => hangup(true);
-      win.onargs = a => a.incoming && answer(a.incoming);
-      drawLobby(); if (args.incoming) answer(args.incoming);
+      win.onargs = a => { if (a.incoming) answer(a.incoming); else if (a.call) call(a.call, a.video !== false); };
+      drawLobby(); if (args.incoming) answer(args.incoming); else if (args.call) setTimeout(() => call(args.call, args.video !== false), 300);   // 2.9: ChatTrimangees starts calls
     }
   });
 

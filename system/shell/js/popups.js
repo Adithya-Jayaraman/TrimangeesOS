@@ -5,40 +5,40 @@
 (function () {
   if (window.__triPopups) return; window.__triPopups = true;
   const css = `
-  .tp-pop { position: fixed; z-index: 2147483000; background: var(--panel-solid, #1b1e2a); color: var(--text, #f3f4f8);
+  .tpop-pop { position: fixed; z-index: 2147483000; background: var(--panel-solid, #1b1e2a); color: var(--text, #f3f4f8);
     border: 1px solid var(--border-2, rgba(255,255,255,.14)); border-radius: 8px; box-shadow: 0 12px 32px rgba(0,0,0,.45);
     font: 13px/1.3 'Segoe UI Variable', 'Segoe UI', Inter, system-ui, sans-serif; padding: 4px; animation: tpIn .08s ease-out; user-select: none; }
   @keyframes tpIn { from { opacity: 0; transform: translateY(-3px); } }
-  .tp-list { overflow-y: auto; }
-  .tp-opt { padding: 7px 12px; border-radius: 5px; white-space: nowrap; cursor: default; display: flex; align-items: center; gap: 8px; }
-  .tp-opt.sel::before { content: ''; width: 3px; height: 14px; border-radius: 2px; background: var(--accent, #ff8a3d); margin-left: -8px; margin-right: 2px; }
-  .tp-opt.hi { background: var(--panel-3, rgba(255,255,255,.09)); }
-  .tp-opt.dis { opacity: .4; pointer-events: none; }
-  .tp-grp { padding: 8px 12px 4px; font-size: 11px; font-weight: 600; opacity: .55; text-transform: uppercase; letter-spacing: .04em; }
-  .tp-cal { padding: 8px; width: 260px; }
-  .tp-cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-weight: 600; }
-  .tp-btn { background: none; border: 0; color: inherit; font: inherit; border-radius: 5px; padding: 5px 9px; cursor: default; }
-  .tp-btn:hover { background: var(--panel-3, rgba(255,255,255,.09)); }
-  .tp-btn.pri { background: var(--accent, #ff8a3d); color: #fff; }
-  .tp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
-  .tp-grid .dn { font-size: 11px; opacity: .5; padding: 4px 0; }
-  .tp-grid .d { padding: 6px 0; border-radius: 50%; cursor: default; }
-  .tp-grid .d:hover { background: var(--panel-3, rgba(255,255,255,.09)); }
-  .tp-grid .d.out { opacity: .35; } .tp-grid .d.dis { opacity: .2; pointer-events: none; }
-  .tp-grid .d.today { box-shadow: inset 0 0 0 1px var(--accent, #ff8a3d); }
-  .tp-grid .d.sel { background: var(--accent, #ff8a3d); color: #fff; }
-  .tp-foot { display: flex; justify-content: space-between; gap: 6px; margin-top: 8px; }
-  .tp-time { display: flex; gap: 4px; }
-  .tp-col { height: 210px; overflow-y: auto; width: 58px; scrollbar-width: thin; }
-  .tp-col .tp-opt { justify-content: center; padding: 6px 0; }
-  .tp-col .tp-opt.sel { background: var(--accent, #ff8a3d); color: #fff; } .tp-col .tp-opt.sel::before { display: none; }
-  .tp-sw { display: grid; grid-template-columns: repeat(8, 24px); gap: 5px; padding: 6px; }
-  .tp-sw i { width: 24px; height: 24px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); cursor: default; }
-  .tp-sw i:hover { transform: scale(1.12); }
-  .tp-hex { display: flex; gap: 6px; align-items: center; padding: 4px 6px 6px; }
-  .tp-hex input[type=text] { flex: 1; background: rgba(127,127,127,.15); border: 1px solid rgba(127,127,127,.3); color: inherit; border-radius: 5px; padding: 5px 8px; font: inherit; }
-  .tp-hex .prev { width: 28px; height: 28px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
-  .tp-tip { position: fixed; z-index: 2147483001; pointer-events: none; background: var(--panel-solid, #1b1e2a); color: var(--text, #f3f4f8);
+  .tpop-list { overflow-y: auto; }
+  .tpop-opt { padding: 7px 12px; border-radius: 5px; white-space: nowrap; cursor: default; display: flex; align-items: center; gap: 8px; }
+  .tpop-opt.sel::before { content: ''; width: 3px; height: 14px; border-radius: 2px; background: var(--accent, #ff8a3d); margin-left: -8px; margin-right: 2px; }
+  .tpop-opt.hi { background: var(--panel-3, rgba(255,255,255,.09)); }
+  .tpop-opt.dis { opacity: .4; pointer-events: none; }
+  .tpop-grp { padding: 8px 12px 4px; font-size: 11px; font-weight: 600; opacity: .55; text-transform: uppercase; letter-spacing: .04em; }
+  .tpop-cal { padding: 8px; width: 260px; }
+  .tpop-cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-weight: 600; }
+  .tpop-btn { background: none; border: 0; color: inherit; font: inherit; border-radius: 5px; padding: 5px 9px; cursor: default; }
+  .tpop-btn:hover { background: var(--panel-3, rgba(255,255,255,.09)); }
+  .tpop-btn.pri { background: var(--accent, #ff8a3d); color: #fff; }
+  .tpop-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .tpop-grid .dn { font-size: 11px; opacity: .5; padding: 4px 0; }
+  .tpop-grid .d { padding: 6px 0; border-radius: 50%; cursor: default; }
+  .tpop-grid .d:hover { background: var(--panel-3, rgba(255,255,255,.09)); }
+  .tpop-grid .d.out { opacity: .35; } .tpop-grid .d.dis { opacity: .2; pointer-events: none; }
+  .tpop-grid .d.today { box-shadow: inset 0 0 0 1px var(--accent, #ff8a3d); }
+  .tpop-grid .d.sel { background: var(--accent, #ff8a3d); color: #fff; }
+  .tpop-foot { display: flex; justify-content: space-between; gap: 6px; margin-top: 8px; }
+  .tpop-time { display: flex; gap: 4px; }
+  .tpop-col { height: 210px; overflow-y: auto; width: 58px; scrollbar-width: thin; }
+  .tpop-col .tpop-opt { justify-content: center; padding: 6px 0; }
+  .tpop-col .tpop-opt.sel { background: var(--accent, #ff8a3d); color: #fff; } .tpop-col .tpop-opt.sel::before { display: none; }
+  .tpop-sw { display: grid; grid-template-columns: repeat(8, 24px); gap: 5px; padding: 6px; }
+  .tpop-sw i { width: 24px; height: 24px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); cursor: default; }
+  .tpop-sw i:hover { transform: scale(1.12); }
+  .tpop-hex { display: flex; gap: 6px; align-items: center; padding: 4px 6px 6px; }
+  .tpop-hex input[type=text] { flex: 1; background: rgba(127,127,127,.15); border: 1px solid rgba(127,127,127,.3); color: inherit; border-radius: 5px; padding: 5px 8px; font: inherit; }
+  .tpop-hex .prev { width: 28px; height: 28px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .tpop-tip { position: fixed; z-index: 2147483001; pointer-events: none; background: var(--panel-solid, #1b1e2a); color: var(--text, #f3f4f8);
     border: 1px solid var(--border-2, rgba(255,255,255,.14)); border-radius: 5px; padding: 5px 9px; max-width: 360px; white-space: pre-wrap;
     font: 12px/1.35 'Segoe UI Variable', 'Segoe UI', Inter, system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.35); animation: tpIn .1s; }
   input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-calendar-picker-indicator,
@@ -56,7 +56,7 @@
   function close() { if (!cur) return; const c = cur; cur = null; c.pop.remove(); document.removeEventListener('keydown', c.key, true); if (c.onClose) c.onClose(); }
   function open(anchor, pop, key, onClose) {
     close();
-    pop.classList.add('tp-pop'); pop.style.visibility = 'hidden'; document.body.appendChild(pop);
+    pop.classList.add('tpop-pop'); pop.style.visibility = 'hidden'; document.body.appendChild(pop);
     const r = anchor.getBoundingClientRect(), W = innerWidth, H = innerHeight;
     pop.style.minWidth = Math.max(r.width, 0) + 'px';
     const pw = pop.offsetWidth, ph = pop.offsetHeight;
@@ -73,16 +73,16 @@
   // ---------- dropdowns (<select>) ----------
   function openSelect(s) {
     if (s.disabled) return;
-    const pop = el('div'), list = el('div', 'tp-list'); pop.appendChild(list);
+    const pop = el('div'), list = el('div', 'tpop-list'); pop.appendChild(list);
     const rows = [];
     const addOpt = (o) => {
-      const r = el('div', 'tp-opt' + (o.disabled ? ' dis' : '') + (o.selected ? ' sel' : ''), o.label || o.text);
+      const r = el('div', 'tpop-opt' + (o.disabled ? ' dis' : '') + (o.selected ? ' sel' : ''), o.label || o.text);
       r.addEventListener('mouseenter', () => hi(rows.indexOf(r)));
       r.addEventListener('mouseup', () => pick(o)); r.addEventListener('click', () => pick(o));
       rows.push(r); r._o = o; list.appendChild(r);
     };
     for (const c of s.children) {
-      if (c.tagName === 'OPTGROUP') { list.appendChild(el('div', 'tp-grp', c.label)); for (const o of c.children) if (o.tagName === 'OPTION' && !o.hidden) addOpt(o); }
+      if (c.tagName === 'OPTGROUP') { list.appendChild(el('div', 'tpop-grp', c.label)); for (const o of c.children) if (o.tagName === 'OPTION' && !o.hidden) addOpt(o); }
       else if (c.tagName === 'OPTION' && !c.hidden) addOpt(c);
     }
     list.style.maxHeight = Math.min(360, innerHeight - 40) + 'px';
@@ -138,23 +138,23 @@
       else out = date ? `${ymd(date)}T${pad(hh)}:${pad(mm)}` : '';
       close(); if (inp.value !== out) { inp.value = out; fire(inp); } inp.focus();
     };
-    const wrap = el('div', 'tp-cal'); pop.appendChild(wrap);
+    const wrap = el('div', 'tpop-cal'); pop.appendChild(wrap);
     if (type === 'time') wrap.style.width = 'auto';
     function drawCal(box) {
       box.innerHTML = '';
-      const head = el('div', 'tp-cal-h'), prev = el('button', 'tp-btn', '‹'), next = el('button', 'tp-btn', '›');
+      const head = el('div', 'tpop-cal-h'), prev = el('button', 'tpop-btn', '‹'), next = el('button', 'tpop-btn', '›');
       const title = el('span', null, type === 'month' ? String(view.getFullYear()) : `${MONTHS[view.getMonth()]} ${view.getFullYear()}`);
       prev.onclick = () => { type === 'month' ? view.setFullYear(view.getFullYear() - 1) : view.setMonth(view.getMonth() - 1); drawCal(box); };
       next.onclick = () => { type === 'month' ? view.setFullYear(view.getFullYear() + 1) : view.setMonth(view.getMonth() + 1); drawCal(box); };
       head.append(prev, title, next); box.appendChild(head);
       if (type === 'month') {
-        const g = el('div', 'tp-grid'); g.style.gridTemplateColumns = 'repeat(3, 1fr)';
+        const g = el('div', 'tpop-grid'); g.style.gridTemplateColumns = 'repeat(3, 1fr)';
         MONTHS.forEach((m, i) => { const d = el('div', 'd', m.slice(0, 3)); d.style.borderRadius = '6px'; d.style.padding = '10px 0';
           if (date && date.getFullYear() === view.getFullYear() && date.getMonth() === i) d.classList.add('sel');
           d.onclick = () => { date = new Date(view.getFullYear(), i, 1); commit(); }; g.appendChild(d); });
         box.appendChild(g); return;
       }
-      const g = el('div', 'tp-grid'); ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach(n => g.appendChild(el('div', 'dn', n)));
+      const g = el('div', 'tpop-grid'); ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach(n => g.appendChild(el('div', 'dn', n)));
       const first = new Date(view); const off = (first.getDay() + 6) % 7; first.setDate(1 - off);
       const today = ymd(new Date());
       for (let i = 0; i < 42; i++) {
@@ -170,24 +170,24 @@
       box.appendChild(g);
     }
     function timeCols() {
-      const t = el('div', 'tp-time');
+      const t = el('div', 'tpop-time');
       const col = (n, step, getv, setv) => {
-        const c = el('div', 'tp-col tp-list');
-        for (let i = 0; i < n; i += step) { const o = el('div', 'tp-opt' + (i === getv() ? ' sel' : ''), pad(i)); o.onclick = () => { setv(i); c.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); o.classList.add('sel'); }; c.appendChild(o); }
+        const c = el('div', 'tpop-col tpop-list');
+        for (let i = 0; i < n; i += step) { const o = el('div', 'tpop-opt' + (i === getv() ? ' sel' : ''), pad(i)); o.onclick = () => { setv(i); c.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); o.classList.add('sel'); }; c.appendChild(o); }
         return c;
       };
       const ch = col(24, 1, () => hh, x => hh = x), cm = col(60, stepMin, () => mm, x => mm = x);
       t.append(ch, cm); setTimeout(() => [ch, cm].forEach(c => { const s = c.querySelector('.sel'); if (s) c.scrollTop = s.offsetTop - 90; }));
       return t;
     }
-    const foot = el('div', 'tp-foot'), left = el('div'), right = el('div');
+    const foot = el('div', 'tpop-foot'), left = el('div'), right = el('div');
     if (type !== 'time') { const cal = el('div'); wrap.appendChild(cal); drawCal(cal); }
     if (type === 'time' || type === 'datetime-local') { const tc = timeCols(); if (type === 'datetime-local') { tc.style.marginTop = '8px'; tc.style.justifyContent = 'center'; } wrap.appendChild(tc); }
-    const now = el('button', 'tp-btn', type === 'time' ? 'Now' : 'Today');
+    const now = el('button', 'tpop-btn', type === 'time' ? 'Now' : 'Today');
     now.onclick = () => { const n = new Date(); if (type !== 'time') date = new Date(n.getFullYear(), n.getMonth(), n.getDate()); if (type === 'time' || type === 'datetime-local') { hh = n.getHours(); mm = n.getMinutes(); } commit(); };
     left.appendChild(now);
-    if (!inp.required) { const clr = el('button', 'tp-btn', 'Clear'); clr.onclick = () => { close(); if (inp.value) { inp.value = ''; fire(inp); } inp.focus(); }; left.appendChild(clr); }
-    if (type !== 'date' && type !== 'month') { const ok = el('button', 'tp-btn pri', 'OK'); ok.onclick = commit; right.appendChild(ok); }
+    if (!inp.required) { const clr = el('button', 'tpop-btn', 'Clear'); clr.onclick = () => { close(); if (inp.value) { inp.value = ''; fire(inp); } inp.focus(); }; left.appendChild(clr); }
+    if (type !== 'date' && type !== 'month') { const ok = el('button', 'tpop-btn pri', 'OK'); ok.onclick = commit; right.appendChild(ok); }
     foot.append(left, right); wrap.appendChild(foot);
     open(inp, pop, e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); inp.focus(); } else if (e.key === 'Enter' && type !== 'date') { e.preventDefault(); e.stopPropagation(); commit(); } });
   }
@@ -206,7 +206,7 @@
   function openColor(inp) {
     if (inp.disabled) return;
     let val = inp.value || '#000000';
-    const pop = el('div'), sw = el('div', 'tp-sw'), row = el('div', 'tp-hex'), prev = el('div', 'prev'), txt = el('input'), ok = el('button', 'tp-btn pri', 'OK');
+    const pop = el('div'), sw = el('div', 'tpop-sw'), row = el('div', 'tpop-hex'), prev = el('div', 'prev'), txt = el('input'), ok = el('button', 'tpop-btn pri', 'OK');
     txt.type = 'text'; txt.value = val; txt.spellcheck = false; prev.style.background = val;
     const set = c => { val = c; txt.value = c; prev.style.background = c; };
     SW.forEach(c => { const i = el('i'); i.style.background = c; i.title = c; i.onclick = () => { set(c); commit(); }; sw.appendChild(i); });
@@ -237,7 +237,7 @@
     tipEl = t; const x = e.clientX, y = e.clientY;
     tipT = setTimeout(() => {
       if (tipEl !== t || !t.isConnected) return;
-      tip = el('div', 'tp-tip', text); tip.style.visibility = 'hidden'; document.body.appendChild(tip);
+      tip = el('div', 'tpop-tip', text); tip.style.visibility = 'hidden'; document.body.appendChild(tip);
       const w = tip.offsetWidth, hgt = tip.offsetHeight;
       let left = Math.min(x + 4, innerWidth - w - 6), top = y + 22; if (top + hgt > innerHeight - 6) top = y - hgt - 10;
       tip.style.left = Math.max(6, left) + 'px'; tip.style.top = Math.max(6, top) + 'px'; tip.style.visibility = '';

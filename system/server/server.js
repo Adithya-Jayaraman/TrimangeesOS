@@ -11,7 +11,7 @@ const crypto = require('crypto');
 const { spawn, execFile } = require('child_process');
 
 const MIME = {
-  '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/plain; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.bmp': 'image/bmp', '.mp3': 'audio/mpeg',
@@ -228,6 +228,8 @@ exports.start = function start(opts) {
       const root = dataRoot(), next = path.join(root, 'System.new'), cur = updRoot(), old = path.join(root, 'System.old');
       await fsp.rm(next, { recursive: true, force: true });
       await copyRecursive(work, next);
+      // 2.9: a restore point of the version that is running now (the newest 3 are kept)
+      if (global.__triMakeRestorePoint) await global.__triMakeRestorePoint(cur, sys.version).catch(e => console.error('[restore point]', e.message));
       await fsp.rm(old, { recursive: true, force: true }).catch(() => {});
       // 2.0.7: Windows (the pendrive in VirtualBox) refuses to rename a folder while any file in it is open.
       // Stop a running Chrome/Windows-apps install first, try a few times, and if it still refuses, update in place.
@@ -255,7 +257,7 @@ exports.start = function start(opts) {
       let pending = [];
       if (root) try { pending = (await fsp.readdir(path.join(root, 'Updates'))).filter(f => f.endsWith('.triupdate')); } catch {}
       return {
-        product: 'TrimangeesOS Max', version: sys.version, systemFrom: sys.from, safeMode: !!sys.safeMode,
+        product: 'TrimangeesOS Max', version: sys.version, systemFrom: sys.from, safeMode: !!sys.safeMode, safeBoot: !!global.__triSafeBoot,
         drive: { ok: drive.ok, guest, root, source: drive.source || null, reason: drive.reason || null, ...(root ? diskInfo() : {}) },
         hostname: os.hostname(), platform: process.platform, host: process.env.TRI_HOST || (isLinux ? 'vm' : 'folder'), pendingUpdates: pending, currentUser
       };
@@ -309,7 +311,7 @@ exports.start = function start(opts) {
     // 2.5: the file picker for Chrome and other programs hands them real paths on the drive
     'GET /api/fs/real': async (req, u) => ({ path: resolve(u.searchParams.get('path') || '/') }),
     'GET /api/fs/fromreal': async (req, u) => { const root = dataRoot(); const r = path.resolve(u.searchParams.get('real') || ''); if (!root || !(r + path.sep).startsWith(path.resolve(root) + path.sep)) return { path: null }; return { path: '/' + path.relative(root, r).split(path.sep).join('/') }; },
-    'POST /api/fs/write': async (req, u) => { const f = resolve(u.searchParams.get('path')); await fsp.mkdir(path.dirname(f), { recursive: true }); await safeWrite(f, await readBody(req)); return { ok: true }; },
+    'POST /api/fs/write': async (req, u) => { const f = resolve(u.searchParams.get('path')); await fsp.mkdir(path.dirname(f), { recursive: true }); const body = await readBody(req); if (global.__triKeepVersion && fs.existsSync(f)) await global.__triKeepVersion(f); await safeWrite(f, body); return { ok: true }; },
     'POST /api/fs/mkdir': async (req) => { const { path: p } = await json(req); const f = await uniqueName(resolve(p)); await fsp.mkdir(f, { recursive: true }); return { ok: true, name: path.basename(f) }; },
     'POST /api/fs/rename': async (req) => { const { from, to } = await json(req); const t = resolve(to); if (fs.existsSync(t)) return { ok: false, error: 'An item with that name already exists.' }; await moveAny(resolve(from), t); return { ok: true }; },
     'POST /api/fs/move': async (req) => { const { from, toDir } = await json(req); const src = resolve(from); const dst = await uniqueName(path.join(resolve(toDir), path.basename(src))); await moveAny(src, dst); return { ok: true }; },
@@ -575,6 +577,7 @@ exports.start = function start(opts) {
   try { Object.assign(routes, require('./display.js')({ json })); } catch (e) { console.error('[display]', e.message); }
   let triPicker = { onLogin() {} }; try { triPicker = require('./picker.js')({ dataRoot }); } catch (e) { console.error('[picker]', e.message); }
   try { Object.assign(routes, require('./v25.js')({ json, dataRoot })); } catch (e) { console.error('[v25]', e.message); }
+  try { Object.assign(routes, require('./v29.js')({ json, dataRoot, resolve, routes, deps: { copyRecursive, updRoot, restartSoon, sys } })); } catch (e) { console.error('[v29]', e.message); }
   let linuxTerm = null; try { linuxTerm = require('./term.js')({ json, resolve }); Object.assign(routes, linuxTerm.routes); } catch (e) { console.error('[term]', e.message); }
 
   const server = http.createServer(async (req, res) => {
@@ -585,6 +588,7 @@ exports.start = function start(opts) {
     try {
       const key = req.method + ' ' + u.pathname;
       if (linuxTerm && req.method === 'GET' && u.pathname === '/api/term/stream') return linuxTerm.stream(req, res, u);
+      if (req.method === 'GET' && u.pathname === '/api/v29/serial/stream' && global.__triSerialStream) return global.__triSerialStream(req, res, u);
       if (routes[key]) return send(res, 200, await routes[key](req, u));
       if (req.method === 'GET' && u.pathname === '/api/fs/read') return serveFile(req, res, resolve(u.searchParams.get('path')), u.searchParams.get('download') === '1');
       if (req.method === 'GET' && u.pathname.startsWith('/apps/')) return serveFile(req, res, resolve('/Apps/' + decodeURIComponent(u.pathname.slice(6))));

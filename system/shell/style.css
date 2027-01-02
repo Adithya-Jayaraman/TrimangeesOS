@@ -938,3 +938,13 @@ body.iso-lite .win { border: 1px solid var(--border); }
 /* 2.0.6: the TriHub map lines stand still in light mode (they redrew the screen non-stop) */
 body.iso-lite .hub-map-svg line.spoke, body.iso-lite .hub-map-svg path.arc { animation: none !important; }
 .window.dragging { transition: none !important; animation: none !important; }
+
+/* 2.9: desktop icon sizes */
+#icons.isz-small { grid-template-rows: repeat(auto-fill, 82px); grid-auto-columns: 66px; }
+#icons.isz-small .dicon { width: 66px; height: 80px; } #icons.isz-small .dicon .ic, #icons.isz-small .dicon .ic svg, #icons.isz-small .dicon .ic img { width: 32px; height: 32px; } #icons.isz-small .dicon .lbl { font-size: 11px; }
+#icons.isz-large { grid-template-rows: repeat(auto-fill, 130px); grid-auto-columns: 112px; }
+#icons.isz-large .dicon { width: 112px; height: 128px; } #icons.isz-large .dicon .ic, #icons.isz-large .dicon .ic svg, #icons.isz-large .dicon .ic img { width: 64px; height: 64px; } #icons.isz-large .dicon .lbl { font-size: 13px; }
+/* 2.9: Files dual pane — compact toolbars, address bar shows the end of the path */
+.ftab-page.fdual .toolbar .tbb { font-size: 0; gap: 0; padding: 0 7px; } .ftab-page.fdual .toolbar .tbb svg { margin: 0; }
+.ftab-page.fdual .toolbar input.input[placeholder="Search"] { width: 120px !important; }
+.fpane .toolbar .input > * { flex-shrink: 0; } .ftab-page.fdual .toolbar .input { justify-content: flex-end; }

@@ -7,8 +7,11 @@
 
   // ============================ FILE EXPLORER ============================
   Apps.register('explorer', {
-    name: 'Files', keywords: 'explorer folder files pendrive drive', icon: () => I.A.explorer(), width: 1040, height: 640,
-    launch(win, args) {
+    name: 'Files', keywords: 'explorer folder files pendrive drive tabs dual pane', icon: () => I.A.explorer(), width: 1120, height: 680,
+    launch(win, args) { return window.TriFilesTabs ? TriFilesTabs.mount(win, args, filesPane) : filesPane(win, args); }
+  });
+  function filesPane(win, args) {
+    {
       let cwd = args.path || `/Users/${me()}`, hist = [cwd], hi = 0, view = Settings.get('explorerView') || 'grid', sel = new Set(), items = [], sortBy = 'name', filterQ = '';
       const homeOf = f => `/Users/${me()}/${f}`;
       const places = [
@@ -55,8 +58,17 @@
         if (p[3]) n.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); menu(e.clientX, e.clientY, [{ label: 'Unpin from Quick access', icon: I.U.pin, run: () => { Settings.set('quickAccess', pins().filter(x => x !== p[2])); drawNav(); render(); } }]); });
         nav.append(n);
         }
+        if (window.TriFiles) TriFiles.navTags(nav, t => showTag(t));
       }
       drawNav();
+      const offTags = Bus.on('tags', () => { drawNav(); if (win.el.isConnected) render(); });
+      async function showTag(t) {
+        const list = TriFiles.filesWithTag(t); main.innerHTML = '';
+        main.append(h('div', { class: 'sec-title', style: { padding: '12px 14px 4px' }, html: `<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${TriFiles.tagColor(t)};margin-right:6px"></i>Tagged "${esc(TriFiles.tagName(t))}"` }));
+        if (!list.length) main.append(h('div', { class: 'empty', text: 'No files have this tag yet. Right-click a file → Tags.' }));
+        list.forEach(p => main.append(h('div', { class: 'sitem', style: { margin: '0 8px' }, html: I.fileIcon(p, false) + `<div><b>${esc(baseName(p))}</b><small>${esc(parentPath(p))}</small></div>`, onclick: () => openFile(p), oncontextmenu: e => { e.preventDefault(); menu(e.clientX, e.clientY, [{ label: 'Open', icon: I.U.open, run: () => openFile(p) }, { label: 'Open file location', icon: I.A.explorer(), run: () => go(parentPath(p)) }, { label: 'Remove this tag', icon: I.U.x, run: () => { TriFiles.setTag([p], t, false); showTag(t); } }]); } })));
+        WM.setTitle(win, 'Tag: ' + TriFiles.tagName(t));
+      }
       const isBin = () => cwd.startsWith('/RecycleBin');
       const isRoot = () => cwd === '/';
       function setView(v) { view = v; Settings.set('explorerView', v); render(); }
@@ -126,8 +138,9 @@
         if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'].includes(e)) { box.append(h('img', { src: url, alt: '' })); return; }
         if (['mp3', 'wav', 'ogg', 'm4a', 'flac'].includes(e)) { box.innerHTML = I.fileIcon(it.name); box.classList.add('icon'); meta.append(h('audio', { src: url, controls: true, style: { width: '100%', marginTop: '10px' } })); return; }
         if (['mp4', 'webm', 'mov', 'mkv'].includes(e)) { box.append(h('video', { src: url, controls: true, style: { width: '100%' } })); return; }
-        if (e === 'pdf' || e === 'html' || e === 'htm') { box.append(h('iframe', { src: e === 'pdf' ? url : 'about:blank', sandbox: '', class: 'xp-frame' })); if (e !== 'pdf') { const t = await API.readText(p).catch(() => ''); if (tok === prevToken) box.firstChild.srcdoc = t.slice(0, 400000); } return; }
+        if (e === 'html' || e === 'htm') { box.append(h('iframe', { src: 'about:blank', sandbox: '', class: 'xp-frame' })); if (e !== 'pdf') { const t = await API.readText(p).catch(() => ''); if (tok === prevToken) box.firstChild.srcdoc = t.slice(0, 400000); } return; }
         if (e === 'tridoc') { const t = await API.readText(p).catch(() => ''); if (tok !== prevToken) return; box.append(h('iframe', { sandbox: '', class: 'xp-frame', srcdoc: '<style>body{font-family:sans-serif;font-size:12px;margin:10px;color:#222;background:#fff}img{max-width:100%}</style>' + t.slice(0, 400000) })); return; }
+        if (window.TriFiles) { const done = await TriFiles.preview(e, p, it, box, meta, btns, () => tok === prevToken); if (done) return; }
         if (e === 'zip') { box.innerHTML = I.fileIcon(it.name); box.classList.add('icon'); try { const en = await TriZip.read(await (await fetch(url)).arrayBuffer()); if (tok !== prevToken) return; meta.insertBefore(h('div', { class: 'muted small', text: `${en.filter(x => !x.dir).length} files inside` }), btns); btns.append(h('button', { class: 'btn', text: 'Extract all', onclick: () => TriZip.extract(p).then(() => load()) })); } catch {} return; }
         if (it.size < 2e6 && !['exe', 'msi', 'triupdate', 'docx', 'xlsx', 'pptx', '7z', 'rar'].includes(e)) {
           const t = await API.readText(p).catch(() => null); if (tok !== prevToken || t == null) return;
@@ -143,6 +156,7 @@
         const el = grid ? h('div', { class: 'fitem', title: it.name }, h('div', { class: 'fi', html: icon }), h('div', { class: 'fn', text: display(it.name) }), view === 'tiles' ? h('div', { class: 'ft', text: it.dir ? 'Folder' : `${(ext(it.name).toUpperCase() || 'File')} · ${fmtSize(it.size)}` }) : null)
           : h('tr', { class: 'frow' }, h('td', { html: icon + `<span>${esc(display(it.name))}</span>` }), h('td', { class: 'muted', text: fmtDate(it.mtime) }), h('td', { class: 'muted', text: it.dir ? 'Folder' : (ext(it.name).toUpperCase() || 'File') + ' file' }), h('td', { class: 'muted', text: it.dir ? '' : fmtSize(it.size) }));
         el.dataset.path = p; if (sel.has(p)) el.classList.add('sel');
+        if (window.TriFiles) { const tg = TriFiles.tagsOf(p); if (tg.length) { const dots = h('span', { class: 'ftags' }, tg.map(t => h('i', { style: { background: TriFiles.tagColor(t) }, title: TriFiles.tagName(t) }))); (grid ? el : el.firstChild).append(dots); } }
         el.addEventListener('mousedown', e => {
           if (e.button === 2 && sel.has(p)) return;
           if (e.ctrlKey) sel.has(p) ? sel.delete(p) : sel.add(p); else if (!sel.has(p) || e.button === 0) { sel.clear(); sel.add(p); }
@@ -160,7 +174,7 @@
         if (isBin()) return menu(e.clientX, e.clientY, [{ label: 'Restore', icon: I.U.restart, run: restore }, { label: 'Delete permanently', icon: I.U.trash, run: () => del(true) }]);
         menu(e.clientX, e.clientY, [
           { label: 'Open', icon: I.U.open, run: () => openItem(it, p) },
-          !it.dir ? { label: 'Open with', icon: I.U.apps, sub: [{ label: 'TriPad', icon: I.A.notepad(), run: () => Apps.open('notepad', { path: p }) }, { label: 'TriCode', icon: Apps.icon('code'), run: () => Apps.open('code', { path: p }) }, { label: 'TriWrite', icon: Apps.icon('write'), run: () => Apps.open('write', { path: p }) }, { label: 'TriGrid', icon: Apps.icon('grid'), run: () => Apps.open('grid', { path: p }) }, { label: 'Trimangees Browser', icon: I.A.browser(), run: () => Apps.open('browser', { url: API.url(p), title: it.name }) }, { label: 'Photos', icon: I.A.photos(), run: () => Apps.open('photos', { path: p }) }, { label: 'TriPaint', icon: I.A.paint(), run: () => Apps.open('paint', { path: p }) }, { label: 'Media Player', icon: I.A.media(), run: () => Apps.open('media', { path: p }) }] } : null,
+          !it.dir ? { label: 'Open with', icon: I.U.apps, sub: window.TriFiles ? TriFiles.openWithItems(p) : [] } : null,
           ex === 'zip' ? { label: 'Extract all', icon: I.U.zip, run: () => TriZip.extract(p).then(() => load()) } : { label: 'Compress to ZIP file', icon: I.U.zip, run: () => TriZip.compress(sel.has(p) ? [...sel] : [p], cwd, win.body).then(() => load()) },
           it.dir ? { label: pins().includes(p) ? 'Unpin from Quick access' : 'Pin to Quick access', icon: I.U.pin, run: () => { Settings.set('quickAccess', pins().includes(p) ? pins().filter(x => x !== p) : [...pins(), p]); drawNav(); render(); } } : null,
           ['html', 'htm'].includes(ex) ? { label: 'Install as app', icon: I.A.store(), run: () => Apps.open('store', { install: p }) } : null,
@@ -169,6 +183,9 @@
           '-', { label: 'Cut', icon: I.U.cut, key: 'Ctrl+X', run: () => setClip('cut') }, { label: 'Copy', icon: I.U.copy, key: 'Ctrl+C', run: () => setClip('copy') },
           { label: 'Duplicate', icon: I.U.copy, key: 'Ctrl+D', run: () => API.copy(p, cwd).then(changed) }, { label: 'Copy path', icon: I.U.link || I.U.copy, run: () => navigator.clipboard.writeText('TRIMANGEES' + p.replace(/\//g, '\\')).then(() => Notify.push({ title: 'Path copied', body: 'TRIMANGEES' + p.replace(/\//g, '\\'), silent: true, timeout: 2500 })) },
           { label: 'Rename', icon: I.U.rename, key: 'F2', run: () => rename(p) }, { label: 'Delete', icon: I.U.trash, key: 'Del', run: () => del() },
+          window.TriFiles ? { label: 'Tags', icon: I.U.flag, sub: TriFiles.tagItems(sel.has(p) ? [...sel] : [p], () => render()) } : null,
+          !it.dir && window.TriFiles ? { label: 'Version history', icon: I.U.clockU || I.U.restart, run: () => TriFiles.versions(p, win.body, changed) } : null,
+          !it.dir && window.TriPrint ? { label: 'Print', icon: I.U.doc, key: 'Ctrl+P', run: () => TriPrint.file(p) } : null,
           '-', { label: 'Properties', icon: I.U.info, run: () => props(it, p) }]);
       }
       async function props(it, p) {
@@ -201,6 +218,7 @@
       async function newFolder() { const n = await promptBox('New folder', 'New folder', win.body); if (n) { await API.mkdir(joinPath(cwd, n)); changed(); } }
       async function newFile(def, content = '') { const n = await promptBox('New file', def, win.body); if (n) { if (await API.exists(joinPath(cwd, n))) return Notify.push({ title: 'That name is taken' }); await API.write(joinPath(cwd, n), content); changed(); } }
       async function rename(p) {
+        if ((!p || sel.has(p)) && sel.size > 1 && window.TriFiles) return TriFiles.batchRename([...sel], win.body, changed);
         p = p || [...sel][0]; if (!p) return; const old = baseName(p);
         const n = await promptBox('Rename', old, win.body); if (!n || n === old) return;
         if (/[\\/:*?"<>|]/.test(n)) return Notify.push({ title: 'Names can\'t contain  \\ / : * ? " < > |' });
@@ -221,12 +239,13 @@
       }
       function changed() { load(); Bus.emit('fs:changed', cwd); }
       const off = Bus.on('fs:changed', d => { if (d !== cwd && win.el.isConnected) load(); });
-      win.onclose = () => { off(); };
+      win.onclose = () => { off(); offTags(); };
       search.addEventListener('input', Tri.debounce(async () => {
         const q = search.value.trim().toLowerCase();
         if (!q) { filterQ = ''; return render(); }
         if (q.length < 3) { filterQ = q; return render(); }
-        const res = await API.search(cwd, q); filterQ = '';
+        const [res, inside] = await Promise.all([API.search(cwd, q), API.grep(cwd, q).catch(() => [])]); filterQ = '';
+        if (window.TriFiles) return TriFiles.searchResults(main, { q: search.value, where: baseName(cwd) || 'TRIMANGEES', names: res, inside, go, openFile });
         main.innerHTML = ''; main.append(h('div', { class: 'sec-title', style: { padding: '12px 14px 4px' }, text: `Results for "${search.value}" in ${baseName(cwd) || 'TRIMANGEES'}` }));
         if (!res.length) main.append(h('div', { class: 'empty', text: 'Nothing found.' }));
         res.forEach(r => main.append(h('div', { class: 'sitem', style: { margin: '0 8px' }, html: I.fileIcon(r.name, r.dir) + `<div><b>${esc(r.name)}</b><small>${esc(r.path)}</small></div>`, ondblclick: () => r.dir ? go(r.path) : openFile(r.path), onclick: () => r.dir ? go(r.path) : openFile(r.path) })));
@@ -250,9 +269,11 @@
         if (e.key === 'Enter' && sel.size === 1) { const p = [...sel][0]; const it = items.find(i => joinPath(cwd, i.name) === p); if (it) openItem(it, p); }
       });
       win.el.tabIndex = -1;
+      // 2.9: what the tabs / dual pane need to know about this pane
+      win.pane = { get cwd() { return cwd; }, go: p => go(p), focusSearch: () => search.focus(), selected: () => [...sel], reload: () => load(), batchRename: () => sel.size > 1 && TriFiles.batchRename([...sel], win.body, changed) };
       load();
     }
-  });
+  }
 
   // ============================ TRIPAD (text editor) ============================
   Apps.register('notepad', {

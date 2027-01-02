@@ -66,6 +66,7 @@ module.exports = function ({ json, dataRoot }) {
   // ---------- server → desktop events (long-poll) ----------
   let waiters = [], queue = [];
   const push = ev => { if (waiters.length) { waiters.splice(0).forEach(w => w(ev)); } else { queue.push(ev); queue = queue.slice(-20); } };
+  global.__triPush = push;
   const raiseDesktop = () => { if (linux) cp.execFile('runuser', ['-u', 'tri', '--', 'env', 'DISPLAY=:0', 'XAUTHORITY=/home/tri/.Xauthority', 'wmctrl', '-x', '-a', 'trimangeesos-max-host'], () => {}); };
 
   // on a real PC, openbox catches Alt+Tab before TrimangeesOS sees it: let it hand the key to TrimangeesOS instead

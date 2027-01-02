@@ -141,9 +141,22 @@
       addEventListener('mousemove', mm); addEventListener('mouseup', mu);
     });
     // drop files from the host computer onto the desktop (works in the browser preview and Electron)
-    desk.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+    desk.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files') || (e.dataTransfer.types.includes('text/tri-deskicon') && !e.target.closest('.window'))) e.preventDefault(); });
+    desk.addEventListener('drop', e => {
+      const n = e.dataTransfer.getData('text/tri-deskicon'); if (!n || e.target.closest('.window')) return;
+      const tgt = e.target.closest('.dicon'); if (tgt && tgt.dataset.name !== n && tgt.dataset.path) return;   // dropped on a folder: that folder handles it
+      e.preventDefault();
+      const box = $('#icons'); const r = box.getBoundingClientRect(); const sz = { small: [70, 84], medium: [90, 104], large: [116, 132] }[Settings.get('deskIconSize') || 'medium'];
+      const col = Math.max(0, Math.floor((e.clientX - r.left) / sz[0])), row = Math.max(0, Math.floor((e.clientY - r.top) / sz[1]));
+      const pos = { ...(Settings.get('deskPos') || {}) };
+      // fill in where every icon is now, so the others stay put
+      for (const el of box.children) if (!pos[el.dataset.name]) { const b = el.getBoundingClientRect(); pos[el.dataset.name] = [Math.round((b.left - r.left) / sz[0]), Math.round((b.top - r.top) / sz[1])]; }
+      const taken = Object.entries(pos).find(([k, v]) => k !== n && v[0] === col && v[1] === row);
+      if (taken) pos[taken[0]] = pos[n] || [col, row + 1];
+      pos[n] = [col, row]; Settings.set('deskAuto', false); Settings.set('deskPos', pos); renderIcons();
+    });
     desk.addEventListener('drop', async e => {
-      if (!e.dataTransfer.files.length) return; e.preventDefault();
+      if (!e.dataTransfer.files.length || e.target.closest('.window')) return; e.preventDefault();   // 2.9: a file dropped on a window belongs to that window only
       for (const f of e.dataTransfer.files) {
         if (f.name.endsWith('.triupdate')) { Apps.open('update', { blob: f, name: f.name }); continue; }
         await API.write(`/Users/${user.name}/Desktop/${f.name}`, f);
@@ -158,7 +171,9 @@
       { name: 'TrimangeesStore', icon: I.A.store(), run: () => Apps.open('store') }, { name: 'Trimangees Browser', icon: I.A.browser(), run: () => Apps.open('browser') }];
     try { const bin = await API.list('/RecycleBin/' + user.name); if (bin.filter(b => !b.name.startsWith('.')).length) sys[1].icon = I.A.recycleFull(); } catch {}
     let items = []; try { items = (await API.list(deskPath())).filter(i => !i.name.startsWith('.')); } catch {}
-    items.sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name));
+    { const by = Settings.get('deskSort') || 'name'; const cmp = { name: (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }), date: (a, b) => b.mtime - a.mtime, size: (a, b) => b.size - a.size, type: (a, b) => (a.name.split('.').pop()).localeCompare(b.name.split('.').pop()) || a.name.localeCompare(b.name) }[by] || ((a, b) => a.name.localeCompare(b.name));
+      items.sort((a, b) => (b.dir - a.dir) || cmp(a, b)); }
+    box.className = 'isz-' + (Settings.get('deskIconSize') || 'medium');
     const mkIcon = (name, icon, run, ctx, path) => {
       const d = h('div', { class: 'dicon', tabindex: 0 }, h('div', { class: 'ic', html: icon }), h('div', { class: 'lbl', text: name }));
       d.addEventListener('mousedown', e => { if (!e.ctrlKey) $$('.dicon.sel').forEach(x => x !== d && x.classList.remove('sel')); d.classList.add('sel'); });
@@ -167,7 +182,7 @@
       if (path) { d.draggable = true; d.addEventListener('dragstart', e => e.dataTransfer.setData('text/tri-path', path)); }
       return d;
     };
-    for (const s of sys) box.append(mkIcon(s.name, s.icon, s.run, [{ label: 'Open', icon: I.U.open, run: s.run }, s.bin ? { label: 'Empty Recycle Bin', icon: I.U.trash, run: emptyBin } : null]));
+    for (const s of sys) { const el = mkIcon(s.name, s.icon, s.run, [{ label: 'Open', icon: I.U.open, run: s.run }, s.bin ? { label: 'Empty Recycle Bin', icon: I.U.trash, run: emptyBin } : null]); el.dataset.name = ':' + s.name; el.draggable = true; el.addEventListener('dragstart', e => e.dataTransfer.setData('text/tri-deskicon', el.dataset.name)); box.append(el); }
     for (const it of items) {
       const p = joinPath(deskPath(), it.name);
       const isImg = /\.(png|jpe?g|gif|webp)$/i.test(it.name);
@@ -177,10 +192,13 @@
         { label: 'Rename', icon: I.U.rename, key: 'F2', run: async () => { const n = await Tri.promptBox('Rename', it.name); if (n && n !== it.name) { const r = await API.rename(p, joinPath(deskPath(), n)); if (r.ok === false) Notify.push({ title: r.error }); renderIcons(); } } },
         { label: 'Delete', icon: I.U.trash, key: 'Del', run: async () => { await API.trash(p, user.name); renderIcons(); } },
         { label: 'Show in Files', icon: I.A.explorer(), run: () => Apps.open('explorer', { path: deskPath() }) }]);
-      el.dataset.path = p;
+      el.dataset.path = p; el.dataset.name = it.name;
       if (it.dir) { el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('sel'); }); el.addEventListener('dragleave', () => el.classList.remove('sel')); el.addEventListener('drop', async e => { e.preventDefault(); e.stopPropagation(); const src = e.dataTransfer.getData('text/tri-path'); if (src && src !== p) { await API.move(src, p); renderIcons(); } }); }
+      el.addEventListener('dragstart', e => e.dataTransfer.setData('text/tri-deskicon', it.name));
       box.append(el);
     }
+    // 2.9: icons you moved stay where you put them (unless "Auto arrange" is on)
+    if (!Settings.get('deskAuto')) { const pos = Settings.get('deskPos') || {}; for (const el of box.children) { const q = pos[el.dataset.name]; if (q) { el.style.gridColumn = q[0] + 1; el.style.gridRow = q[1] + 1; } } }
   }
   renderIcons = Tri.serial(renderIcons);
   Bus.on('fs:changed', dir => { if (!dir || dir === deskPath() || dir.startsWith('/RecycleBin')) renderIcons(); });
@@ -191,7 +209,12 @@
   }
   function desktopMenu(x, y) {
     menu(x, y, [
-      { label: 'View', icon: I.U.grid, sub: [{ label: 'Show desktop icons', checked: Settings.get('desktopIcons'), run: () => Settings.set('desktopIcons', !Settings.get('desktopIcons')) }] },
+      { label: 'View', icon: I.U.grid, sub: [
+        ...[['large', 'Large icons'], ['medium', 'Medium icons'], ['small', 'Small icons']].map(([k, l]) => ({ label: l, checked: (Settings.get('deskIconSize') || 'medium') === k, run: () => { Settings.set('deskIconSize', k); renderIcons(); } })), '-',
+        { label: 'Auto arrange icons', checked: !!Settings.get('deskAuto'), run: () => { Settings.set('deskAuto', !Settings.get('deskAuto')); if (Settings.get('deskAuto')) Settings.set('deskPos', {}); renderIcons(); } },
+        '-',
+        { label: 'Show desktop icons', checked: Settings.get('desktopIcons'), run: () => Settings.set('desktopIcons', !Settings.get('desktopIcons')) }] },
+      { label: 'Sort by', icon: I.U.sort, sub: [['name', 'Name'], ['size', 'Size'], ['type', 'Item type'], ['date', 'Date modified']].map(([k, l]) => ({ label: l, checked: (Settings.get('deskSort') || 'name') === k, run: () => { Settings.set('deskSort', k); Settings.set('deskPos', {}); renderIcons(); } })) },
       { label: 'Refresh', icon: I.U.refresh, run: renderIcons },
       { label: 'New', icon: I.U.plus, sub: [
         { label: 'Sticky note', icon: I.U.newfile, run: () => window.TriStickies && TriStickies.add() },
@@ -220,15 +243,17 @@
   }
   function tickClock() {
     const c = $('#tb-clock'); if (!c) return; const d = new Date();
-    c.querySelector('.ct').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: Settings.get('showSeconds') ? '2-digit' : undefined, hour12: !Settings.get('clock24') });
-    c.querySelector('.cd').textContent = d.toLocaleDateString([], { day: '2-digit', month: '2-digit', year: 'numeric' });
+    // 2.9: only touch the clock when its text really changes (redrawing it every second could flash black on some graphics chips)
+    const put = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+    put(c.querySelector('.ct'), d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: Settings.get('showSeconds') ? '2-digit' : undefined, hour12: !Settings.get('clock24') }));
+    put(c.querySelector('.cd'), d.toLocaleDateString([], { day: '2-digit', month: '2-digit', year: 'numeric' }));
     let b = c.querySelector('.badge'); const n = Notify.list.length;
-    if (n && !b) c.append(b = h('div', { class: 'badge' })); if (b) { if (n) b.textContent = n > 9 ? '9+' : n; else b.remove(); }
+    if (n && !b) c.append(b = h('div', { class: 'badge' })); if (b) { if (n) put(b, n > 9 ? '9+' : String(n)); else b.remove(); }
   }
   Bus.on('notify', tickClock);
   async function updateTray() {
-    try { const n = await API.net(); $('#tray-net').innerHTML = n.connected && navigator.onLine ? (n.interfaces.some(i => /^w/.test(i.name)) ? I.U.wifi : I.U.ethernet) : I.U.nonet; } catch {}
-    try { const s = await API.sys(); if (!window.TriBattery) $('#tray-bat').innerHTML = s.battery ? I.U.battery : ''; window.__lastSys = s; } catch {}
+    try { const n = await API.net(); { const v = n.connected && navigator.onLine ? (n.interfaces.some(i => /^w/.test(i.name)) ? I.U.wifi : I.U.ethernet) : I.U.nonet; const t = $('#tray-net'); if (t.__v !== v) { t.__v = v; t.innerHTML = v; } } } catch {}
+    try { const s = await API.sys(); if (!window.TriBattery) { const t = $('#tray-bat'), v = s.battery ? I.U.battery : ''; if (t.__v !== v) { t.__v = v; t.innerHTML = v; } } window.__lastSys = s; } catch {}
     try {
       status = await API.status(); const d = status.drive, el = $('#tb-drive'); if (!el) return;
       const pct = d.total ? d.free / d.total : 1; el.classList.toggle('warn', pct < .1 && pct >= .03); el.classList.toggle('bad', pct < .03 || !d.ok);
@@ -298,8 +323,12 @@
         if (wins.length === 1) { const w = wins[0]; if (WM.active === w && w.state !== 'min') WM.minimize(w); else WM.focus(w); return; }
         const top = wins.find(w => w === WM.active); WM.focus(top ? wins[(wins.indexOf(top) + 1) % wins.length] : wins[0]);
       };
-      b.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); const pin = Settings.get('pinned').includes(id); menu(e.clientX, e.clientY - 10, [
-        { label: Apps.get(id).name, icon: Apps.icon(id), run: () => Apps.open(id) }, '-',
+      b.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); const pin = Settings.get('pinned').includes(id);
+        // 2.9: jump list — pinned and recent files for this app, like Windows
+        const jl = window.TriJump ? TriJump.items(id) : [];
+        menu(e.clientX, e.clientY - 10, [
+        ...jl, jl.length ? '-' : null,
+        { label: Apps.get(id).name, icon: Apps.icon(id), run: () => Apps.open(id) }, wins.length && !Apps.get(id).single ? { label: 'New window', icon: I.U.plus, run: () => Apps.open(id) } : null, '-',
         { label: pin ? 'Unpin from taskbar' : 'Pin to taskbar', icon: I.U.pin, run: () => Settings.set('pinned', pin ? Settings.get('pinned').filter(x => x !== id) : [...Settings.get('pinned'), id]) },
         wins.length ? { label: wins.length > 1 ? 'Close all windows' : 'Close window', icon: I.U.close, run: () => wins.forEach(w => WM.close(w)) } : null]); };
       if (pinned.includes(id)) {
@@ -311,6 +340,10 @@
         b.ondrop = e => { e.preventDefault(); const from = e.dataTransfer.getData('text/tri-pin'); if (!from || from === id) return; const r = b.getBoundingClientRect(); const right = e.clientX > r.left + r.width / 2;
           const l = Settings.get('pinned').filter(x => x !== from); let i = l.indexOf(id); if (right) i++; l.splice(i, 0, from); Settings.set('pinned', l); };
       }
+      { let hoverT = 0; b.addEventListener('dragenter', e => { if (!e.dataTransfer.types.includes('text/tri-path')) return; clearTimeout(hoverT); hoverT = setTimeout(() => { if (wins.length) WM.focus(wins[0]); }, 650); });
+        b.addEventListener('dragleave', () => clearTimeout(hoverT));
+        b.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('text/tri-path')) e.preventDefault(); });
+        b.addEventListener('drop', e => { const p = e.dataTransfer.getData('text/tri-path'); if (!p) return; e.preventDefault(); e.stopPropagation(); clearTimeout(hoverT); Apps.open(id, { path: p }); Settings.addRecent(p); }); }
       let pvT; b.onmouseenter = () => { if (!wins.length) return; pvT = setTimeout(() => showPreview(b, id), 450); };
       b.onmouseleave = () => { clearTimeout(pvT); setTimeout(() => { const p = $('.tb-preview'); if (p && !p.matches(':hover')) p.remove(); }, 200); };
       c.append(b);
@@ -363,7 +396,8 @@
       const ids = [...Settings.get('startPinned').filter(id => Apps.get(id)), ...Object.keys(Apps.list).filter(k => Apps.list[k].installed && !Settings.get('startPinned').includes(k))];
       for (const id of ids) {
         const a = Apps.get(id);
-        const it = h('div', { class: 'pin-app', html: Apps.icon(id) + `<span>${esc(a.name)}</span>`, onclick: () => { closeFlyouts(); Apps.open(id); } });
+        const it = h('div', { class: 'pin-app', draggable: true, html: Apps.icon(id) + `<span>${esc(a.name)}</span>`, onclick: () => { closeFlyouts(); Apps.open(id); } });
+        it.ondragstart = e => { e.dataTransfer.setData('text/tri-app', id); e.dataTransfer.effectAllowed = 'copy'; };
         it.oncontextmenu = e => { e.preventDefault(); const tp = Settings.get('pinned').includes(id); const sp = Settings.get('startPinned').includes(id); menu(e.clientX, e.clientY, [
           { label: 'Open', icon: I.U.open, run: () => { closeFlyouts(); Apps.open(id); } },
           sp ? { label: 'Move to front', icon: I.U.up, run: () => Settings.set('startPinned', [id, ...Settings.get('startPinned').filter(x => x !== id)]) } : null,
@@ -381,7 +415,7 @@
     } else {
       body.append(h('div', { class: 's-head' }, h('span', { text: 'All apps' }), h('button', { html: I.U.chevL + ' Back', onclick: () => { startMode = 'pinned'; renderStart(); } })));
       const list = h('div', { class: 'allapps' }); let last = '';
-      for (const a of Apps.all()) { const L = a.name[0].toUpperCase(); if (L !== last) { list.append(h('div', { class: 'letter', text: L })); last = L; } list.append(h('div', { class: 'row', html: Apps.icon(a.id) + `<span>${esc(a.name)}</span>`, onclick: () => { closeFlyouts(); Apps.open(a.id); } })); }
+      for (const a of Apps.all()) { const L = a.name[0].toUpperCase(); if (L !== last) { list.append(h('div', { class: 'letter', text: L })); last = L; } list.append(h('div', { class: 'row', draggable: true, ondragstart: e => e.dataTransfer.setData('text/tri-app', a.id), html: Apps.icon(a.id) + `<span>${esc(a.name)}</span>`, onclick: () => { closeFlyouts(); Apps.open(a.id); } })); }
       body.append(list);
     }
     s.append(h('div', { class: 's-foot' },
@@ -614,13 +648,33 @@
       const wins = h('div', { class: 'tv-wins', onclick: e => { if (e.target === wins) toggleTaskView(); } });
       const mine = WM.wins.filter(w => w.desk === WM.desk);
       if (!mine.length) wins.append(h('div', { style: { color: '#fff', opacity: .7 }, text: 'No open windows on this desktop' }));
-      for (const w of mine) wins.append(h('div', { class: 'tv-card', onclick: () => { toggleTaskView(); WM.focus(w); } },
+      // 2.9: live previews, Chrome and Windows programs too, and drag a window onto another desktop
+      for (const w of mine) { const card = h('div', { class: 'tv-card', draggable: true, onclick: () => { toggleTaskView(); WM.focus(w); } },
         h('div', { class: 'ph', html: w.icon + `<span>${esc(w.title)}</span>` }, h('button', { class: 'iconbtn', style: { color: '#fff', width: '26px', height: '26px' }, html: I.U.x, onclick: e => { e.stopPropagation(); WM.close(w); draw(); } })),
-        h('div', { class: 'thumb' }, h('div', { class: 'bar2' }), h('div', { class: 'ico', html: w.icon }))));
+        window.TriPreview ? (() => { const t = h('div', { class: 'thumb live' }); t.append(TriPreview(w, 240, 150)); return t; })() : h('div', { class: 'thumb' }, h('div', { class: 'bar2' }), h('div', { class: 'ico', html: w.icon })));
+        card.ondragstart = e => e.dataTransfer.setData('text/tri-win', w.id); wins.append(card); }
+      const nat = (window.TriNative && TriNative.iso && TriNative.windows || []).filter(w => !window.TriDesks || TriDesks.onDesk(w.id));
+      for (const w of nat) { const card = h('div', { class: 'tv-card', draggable: true, onclick: () => { toggleTaskView(); fetch('/api/native/window', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: w.id, action: 'activate' }) }); } },
+        h('div', { class: 'ph', html: (/chrome/i.test(w.cls) ? Apps.icon('chrome') : I.U.apps) + `<span>${esc(w.title)}</span>` }), h('div', { class: 'thumb' }, h('div', { class: 'bar2' }), h('div', { class: 'ico', html: /chrome/i.test(w.cls) ? Apps.icon('chrome') : I.U.apps })));
+        card.ondragstart = e => e.dataTransfer.setData('text/tri-nwin', w.id); wins.append(card); }
+      if (mine.length || nat.length) wins.querySelector('.empty-tv') && wins.querySelector('.empty-tv').remove();
       const desks = h('div', { class: 'tv-desks' });
-      const wallStyle = wallCSS(Settings.get('wallpaper'));
-      for (let i = 0; i < WM.desks; i++) desks.append(h('div', { class: 'desk' + (i === WM.desk ? ' cur' : ''), onclick: () => { WM.switchDesk(i); draw(); } },
-        h('div', { class: 'dthumb', style: wallStyle.startsWith('url') ? { backgroundImage: wallStyle } : { background: wallStyle } }, WM.desks > 1 ? h('button', { class: 'dx', html: I.U.x, onclick: e => { e.stopPropagation(); WM.removeDesk(i); draw(); } }) : null), 'Desktop ' + (i + 1)));
+      const walls = Settings.get('deskWalls') || {};
+      const dname = i => window.TriDesks ? TriDesks.name(i) : 'Desktop ' + (i + 1);
+      for (let i = 0; i < WM.desks; i++) {
+        const ws = wallCSS(walls[i] ?? (i === WM.desk ? Settings.get('wallpaper') : walls[0] ?? Settings.get('wallpaper')));
+        const nm = h('span', { class: 'dname', text: dname(i) });
+        const d = h('div', { class: 'desk' + (i === WM.desk ? ' cur' : ''), onclick: e => { if (nm.isContentEditable) return; WM.switchDesk(i); draw(); } },
+          h('div', { class: 'dthumb', style: ws.startsWith('url') ? { backgroundImage: ws } : { background: ws } }, WM.desks > 1 ? h('button', { class: 'dx', html: I.U.x, onclick: e => { e.stopPropagation(); WM.removeDesk(i); draw(); } }) : null), nm);
+        const rename = () => { nm.contentEditable = 'true'; nm.focus(); document.getSelection().selectAllChildren(nm); nm.onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); nm.blur(); } e.stopPropagation(); }; nm.onblur = () => { nm.contentEditable = 'false'; const v = nm.textContent.trim(); if (window.TriDesks && v) TriDesks.rename(i, v); draw(); }; };
+        nm.ondblclick = e => { e.stopPropagation(); rename(); };
+        d.oncontextmenu = e => { e.preventDefault(); menu(e.clientX, e.clientY, [{ label: 'Rename', icon: I.U.rename, run: rename }, { label: 'Choose background', icon: I.U.pics, run: () => { WM.switchDesk(i); toggleTaskView(); Apps.open('settings', { page: 'personal' }); } }, WM.desks > 1 ? { label: 'Close', icon: I.U.close, key: 'Win+Ctrl+F4', run: () => { WM.removeDesk(i); draw(); } } : null]); };
+        d.ondragover = e => { if (e.dataTransfer.types.includes('text/tri-win') || e.dataTransfer.types.includes('text/tri-nwin')) { e.preventDefault(); d.classList.add('dropping'); } };
+        d.ondragleave = () => d.classList.remove('dropping');
+        d.ondrop = e => { e.preventDefault(); d.classList.remove('dropping'); const id = e.dataTransfer.getData('text/tri-win'), nid = e.dataTransfer.getData('text/tri-nwin');
+          if (id) { const w = WM.wins.find(x => x.id === id); if (w) { w.desk = i; WM.applyDesk(); } } if (nid && window.TriDesks) { TriDesks.map[nid] = i; TriDesks.sync(); } draw(); };
+        desks.append(d);
+      }
       desks.append(h('div', { class: 'desk new', onclick: () => { WM.addDesk(); draw(); } }, h('div', { class: 'dthumb', text: '+' }), 'New desktop'));
       tv.append(wins, desks);
     };

@@ -1,5 +1,40 @@
 # TrimangeesOS Max — release notes
 
+## 2.9.0 — everything from 2.6 to 2.9 in one update
+**Fixed:** the black box on the taskbar clock. ChatTrimangees' styling leaked onto the clock after the chat had been opened; it no longer does. Files dropped from the PC onto a window no longer also land on the desktop.
+
+**Desktop and windows (2.6)**
+- Virtual desktops: names, a background for each, Chrome and Windows programs move with them, drag windows between desktops in Task View, live previews, Win+Ctrl+F4 closes a desktop.
+- Snap assist: after snapping, the other windows are offered for the free space (Chrome too). Win+arrows snap Chrome and Windows programs on the PC edition. Right-click their taskbar button → Snap / Move to desktop.
+- Jump lists (pinned and recent files when you right-click a taskbar button), drag a file onto a taskbar button to open it there, drag apps from Start to pin them.
+- Desktop icons: large / medium / small, sort by, auto-arrange, and icons stay where you drag them.
+- Open with: every app that can open a file, "Choose another app", "Always use this app", Settings → Default apps.
+- Screen Recorder (Win+Shift+R): full screen, one window or an area, with your voice. Videos go to Videos › Screen recordings.
+- Files: tabs (Ctrl+T, Ctrl+W, Ctrl+Shift+T), dual pane (F3), previews for Markdown, code, CSV, fonts, PDF, Word and Excel, batch rename (F2 with several files), colour tags, version history, search inside files with filters.
+
+**Finishing touches (2.6.5)**
+- Night light and Do Not Disturb schedules (sunset to sunrise, or set hours), lock-screen widgets (next event, tasks, notifications, battery), Storage Sense (by hand or automatic), cloud sync of a Cloud folder (locked with your cloud key), Sleep in the power menu, and a new Snipping Tool (Win+Shift+S or Print Screen) with pen, highlighter, arrows, boxes, text, blur and crop.
+
+**The real PC (2.7)**
+- PC extras install by themselves in the background: Bluetooth (pair headphones, mice, speakers), printers (find, add, print, cancel), touchpad settings and 3/4-finger gestures, firewall, disk tools.
+- Fn keys for brightness, volume, mic, airplane mode and touchpad, with an on-screen display. Sleep, the lid, screen-off and idle sleep settings; locks when it wakes.
+- Camera and microphone settings and tests, on/off switches, and a light on the taskbar while they are in use.
+- Make another TrimangeesOS stick (USB drives only — never the PC's own drives). PC Health Check with problem reports.
+
+**Safety and personalisation (2.7.5)**
+- Restore points before every update (the newest 3), recovery choices in the start-up menu, full backup to a USB drive.
+- TriVault encrypted folders, Family & focus (time limits, switched-off apps, bedtime, focus sessions, family PIN).
+- Themes: 7 theme packs, icon packs, mouse pointers, sound schemes, fonts (install .ttf/.otf), dynamic background through the day, lock-screen slideshow. Accessibility: colour filters, Narrator (Win+Ctrl+Enter), strong focus outline, reading spacing, flash for notifications.
+
+**Apps (2.8, 2.8.5)**
+- TrimangeesStore → PC programs: VLC, LibreOffice, GIMP, Inkscape, Krita, Audacity, OBS, Kdenlive, Shotcut, VS Code, Thonny, Geany, Arduino IDE, Fritzing, KiCad, OpenSCAD, PrusaSlicer, Blender, Stellarium, KStars, Marble, SuperTuxKart, Minetest, 0 A.D., FileZilla, PuTTY, GParted.
+- New: TriCode Studio, TriLab notebooks, TriArduino (Arduino / ESP32 / XIAO / Pico upload), TriPDF, TriSlides (+ PowerPoint text), Word and Excel files open in TriWrite / TriGrid, TriKeys passwords, TriGraph, TriMaps (with rain radar and directions), TriRadio (radio and podcasts), TriMusic, TriCut video editor, TriPix image editor with layers.
+- TriSerial now opens real USB boards on the PC edition, and can log to CSV.
+- Robotics: RoboHolics dashboard, Parts Inventory, Circuit Sketcher, STL Viewer, Flight Logs (LiteWing), TriPiCar (PiCar-X remote) and Colour Lock Lab.
+
+**ChatTrimangees (2.9)**
+- Pictures, files and voice messages; search (this room or all rooms, Ctrl+F); threads; pins; the full emoji picker; calls with TriMeet; messages wait and send by themselves when the internet comes back; per-room notifications; $sudo poll / announce / slowmode; TrimBot (!help, !weather, !remind, !quiz, !define, !wiki).
+
 ## 2.5.1 — no more black boxes
 - Dropdown lists (like display resolution), date and time pickers, colour pickers and hover tooltips could show up as black boxes on the PC and VirtualBox editions. TrimangeesOS now draws all of them itself, in its own style, so they always look right. Keyboard works too: Alt+Down or Space opens, arrows move, Enter picks, Esc closes.
 
