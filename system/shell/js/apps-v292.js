@@ -86,9 +86,10 @@
       const nav = h('div', { class: 'gd-nav' }), main = h('div', { class: 'gd-main' });
       win.body.append(h('div', { class: 'triguard' }, nav, main));
       let page = args.page || 'home', pendingScan = args.scan || null, watching = null;
-      const pages = [['home', 'Home', I.U.home || I.U.shield], ['scan', 'Scan', I.U.search], ['quarantine', 'Quarantine', I.U.lock || I.U.shield], ['history', 'History', I.U.clockU || I.U.restart], ['settings', 'Settings', I.U.settings || I.U.gear]];
+      const EXT = window.TriGuardPages || [];
+      const pages = [['home', 'Home', I.U.home || I.U.shield], ['scan', 'Scan', I.U.search], ['quarantine', 'Quarantine', I.U.lock || I.U.shield], ...EXT.map(p => [p[0], p[1], p[2]]), ['history', 'History', I.U.clockU || I.U.restart], ['settings', 'Settings', I.U.settings || I.U.gear]];
       function drawNav(s) { nav.innerHTML = ''; for (const [id, label, ic] of pages) nav.append(h('button', { class: page === id ? 'on' : '', onclick: () => go(id) }, h('span', { html: ic || '' }), h('span', { text: label }), id === 'quarantine' && s && s.quarantine ? h('span', { class: 'n', text: s.quarantine }) : null)); }
-      async function go(id) { page = id; const s = await G.state(); drawNav(s); main.innerHTML = ''; try { await ({ home, scan, quarantine, history, settings })[id](s); } catch (e) { main.append(h('div', { class: 'muted', text: 'Something went wrong: ' + e.message })); } }
+      async function go(id) { page = id; const s = await G.state(); drawNav(s); main.innerHTML = ''; try { const ext = EXT.find(p => p[0] === id); if (ext) await ext[3]({ main, s, go, notHere }); else await ({ home, scan, quarantine, history, settings })[id](s); } catch (e) { main.append(h('div', { class: 'muted', text: 'Something went wrong: ' + e.message })); } }
       win.onargs = a => { if (a.scan) pendingScan = a.scan; go(a.page || (a.scan ? 'scan' : page)); };
 
       // ---------------- not on this edition / not set up yet
@@ -261,5 +262,6 @@
     g.append(tile('⬆️', 'Updates', 'TrimangeesOS Max ' + ((upd && upd.version) || ''), '', 'Check for updates', () => Apps.open('update')));
     g.append(tile('🔑', 'Passwords', 'TriKeys keeps logins safe', '', 'Open TriKeys', () => Apps.open('passwords')));
     g.append(tile('♻️', 'Recovery', 'Restore points before every update', '', 'Open', () => Apps.open('settings', { page: 'recovery' })));
+    for (const f of (window.TriSecurityTiles || [])) { try { const t = await f(tile, s); if (t) g.append(t); } catch (e) { console.warn(e); } }
   }]);
 })();

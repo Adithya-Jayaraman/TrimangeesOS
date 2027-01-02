@@ -417,7 +417,7 @@
             list.append(h('div', { class: 'pw-item', ondblclick: () => edit(x) }, h('div', { class: 'av', style: { background: c }, text: (x.site[0] || '?').toUpperCase() }), h('div', { class: 'grow' }, h('b', { text: x.site }), h('span', { class: 'small muted', text: x.user })),
               h('button', { class: 'btn', text: 'Copy user', onclick: () => copy(x.user, 'User name') }), h('button', { class: 'btn primary', text: 'Copy password', onclick: () => copy(x.pw, 'Password') }), h('button', { class: 'iconbtn', html: I.U.edit, onclick: () => edit(x) }))); } };
         q.oninput = drawList;
-        body.append(h('div', { class: 'toolbar', style: { gap: '6px' } }, q, h('button', { class: 'btn primary', html: I.U.plus + 'Add', onclick: () => edit(null) }), h('button', { class: 'tbb', text: '🎲 Make a password', onclick: () => copy(genPw(), 'A new strong password') }), h('div', { style: { flex: 1 } }), h('span', { class: 'small muted', text: data.items.length + ' saved' }), h('button', { class: 'tbb', html: I.U.lock + 'Lock', onclick: lockNow })), list);
+        body.append(h('div', { class: 'toolbar', style: { gap: '6px' } }, q, h('button', { class: 'btn primary', html: I.U.plus + 'Add', onclick: () => edit(null) }), h('button', { class: 'tbb', text: '🎲 Make a password', onclick: () => copy(genPw(), 'A new strong password') }), window.TriKeysCheck ? h('button', { class: 'tbb', text: '🛡 Check passwords', onclick: () => TriKeysCheck(data.items, win.body) }) : null, h('div', { style: { flex: 1 } }), h('span', { class: 'small muted', text: data.items.length + ' saved' }), h('button', { class: 'tbb', html: I.U.lock + 'Lock', onclick: lockNow })), list);
         drawList();
       }
       async function edit(x) {

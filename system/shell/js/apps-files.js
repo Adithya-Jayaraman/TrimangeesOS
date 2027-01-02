@@ -187,6 +187,8 @@
           !it.dir && window.TriFiles ? { label: 'Version history', icon: I.U.clockU || I.U.restart, run: () => TriFiles.versions(p, win.body, changed) } : null,
           !it.dir && window.TriPrint ? { label: 'Print', icon: I.U.doc, key: 'Ctrl+P', run: () => TriPrint.file(p) } : null,
           window.TriGuard ? { label: 'Scan with TriGuard', icon: I.U.shield, run: () => TriGuard.scanPaths(sel.has(p) ? [...sel] : [p]) } : null,
+          !it.dir && window.TriOCR && /\.(png|jpe?g|webp|bmp|gif|tiff?)$/i.test(it.name) ? { label: 'Copy text from picture', icon: I.U.copy, run: () => TriOCR.fromFile(p, win.body) } : null,
+          !it.dir && window.TriNearby ? { label: 'Send to a nearby PC', icon: I.U.share || I.U.globe, run: () => TriNearby.send((sel.has(p) ? [...sel] : [p]).filter(x => !x.endsWith('/'))) } : null,
           '-', { label: 'Properties', icon: I.U.info, run: () => props(it, p) }]);
       }
       async function props(it, p) {
@@ -337,6 +339,7 @@
         h('button', { class: 'tbb', html: I.U.rotate, onclick: () => { rot += 90; apply(); } }), h('div', { class: 'sep' }),
         h('button', { class: 'tbb', html: I.U.pen + 'Edit', onclick: () => list[idx] && !/\.(gif|svg)$/i.test(list[idx]) && TriPhotoEdit(list[idx], win.body, () => loadFolder(list[idx])) }),
         h('button', { class: 'tbb', html: I.U.pics + 'Set as background', onclick: () => list[idx] && Settings.set('wallpaper', list[idx]) }),
+        window.TriOCR ? h('button', { class: 'tbb', text: '🔤 Copy text', title: 'Copy the words in this picture', onclick: () => list[idx] && TriOCR.fromFile(list[idx], win.body) }) : null,
         h('button', { class: 'tbb', html: I.U.trash, title: 'Delete', onclick: async () => { if (!list[idx]) return; await API.trash(list[idx], me()); list.splice(idx, 1); Bus.emit('fs:changed', folder); show(Math.min(idx, list.length - 1)); thumbs(); } }),
         h('button', { class: 'tbb', html: I.U.open + 'Open folder', onclick: async () => { const p = await filePicker({ title: 'Choose a picture', host: win.body, start: folder, filter: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'] }); if (p) { folder = parentPath(p); await loadFolder(p); } } }),
         h('button', { class: 'tbb', html: I.U.play + 'Slideshow', onclick: slideshow }), h('div', { style: { flex: 1 } }), info);

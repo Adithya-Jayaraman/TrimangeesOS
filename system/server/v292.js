@@ -185,7 +185,8 @@ module.exports = function ({ json, dataRoot, resolve, routes }) {
     const j = V.job(titles[kind] || 'Scan', async (say, jb) => {
       jb.result = res; const root = dataRoot(); const s = settings();
       let roots = [], drives = [];
-      if (kind === 'quick') { const U = path.join(root, 'Users', user); roots = ['Downloads', 'Desktop', 'Documents'].map(f => path.join(U, f)).concat(path.join(root, 'Apps')); }
+      if (kind === 'quick') { let us = [user]; if (user === '*') { try { us = fs.readdirSync(path.join(root, 'Users'), { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('.')).map(d => d.name); } catch { us = []; } }
+        roots = us.flatMap(u => ['Downloads', 'Desktop', 'Documents'].map(f => path.join(root, 'Users', u, f))).concat(path.join(root, 'Apps')); }
       else if (kind === 'full') { roots = [root]; for (const d of await usbDrives()) { try { drives.push(await mountUsb(d.dev, false)); } catch (e) { say('Skipped ' + (d.label || d.dev) + ': ' + e.message); } } roots.push(...drives.map(d => d.mnt)); }
       else if (kind === 'usb') { const d = await mountUsb(drive, false); drives.push(d); roots = [d.mnt]; }
       else roots = paths.map(p => resolve(p));                  // custom / file / auto: only TrimangeesOS files
@@ -284,6 +285,8 @@ module.exports = function ({ json, dataRoot, resolve, routes }) {
     setTimeout(() => { watchDownloads(); watchUsb(); }, 15000);
     setInterval(watchDownloads, 60000); setInterval(watchUsb, 5000); setInterval(schedule, 10 * 60000); setTimeout(schedule, 3 * 60000);
   }
+
+  global.__triGuard = { scan, settings, setS, save, installed, hasDefs, usbDrives, mountUsb, unmountUsb, log, G, ISO, get active() { return active; } };
 
   // ------------------------------------------------------------------ routes
   const userOf = u => { const n = u.searchParams.get('user') || ''; if (n && !/^[\w .-]+$/.test(n)) throw new Error('Bad user'); return n; };

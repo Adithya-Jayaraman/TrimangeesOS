@@ -1,5 +1,16 @@
 # TrimangeesOS Max — release notes
 
+## 2.9.6 — safety and sharing
+- **Protected folders** (TriGuard): if any program starts changing lots of files in Documents, Pictures, Desktop, Music or Videos at once — what ransomware does — TriGuard freezes it within about a second and asks: Stop it, allow it, or let it continue. Changes made with TrimangeesOS apps never count. Add more folders in TriGuard → Protected folders.
+- **Web protection** (TriGuard): known malware and phishing sites are blocked for every browser and program, from the malware-filter lists (URLhaus and OpenPhish/IPThreat/PhishTank), updated daily. Check any site, and allow one if it is blocked by mistake.
+- **Scheduled scan** (TriGuard): a quick scan every week (or every day) at the time you choose; if the PC was off, it runs next time.
+- **Automatic backups** (Settings → Backup): your Users folder and installed apps are copied to a USB drive whenever it is plugged in and a backup is due — only what changed — and old versions of changed or deleted files are kept for 30 days. Restore everything with one button, or copy single files back in Files.
+- **Password check** (TriKeys → Check passwords): finds passwords that appear in data leaks (Have I Been Pwned; your passwords never leave the PC — only 5 characters of a scrambled copy), weak ones and ones used for more than one site.
+- **Copy text from pictures**: in the Snipping Tool, Photos, and Files (right-click a picture). Installs text recognition (about 10 MB) the first time.
+- **Phone link**: scan a QR code with your phone to send photos and files to the PC (Downloads › From phone) and download files the PC sends. Works on the same Wi-Fi while the window is open.
+- **Nearby share**: send files to another TrimangeesOS PC on the same Wi-Fi (Files → right-click → Send to a nearby PC). The other PC always asks first.
+- Settings → Security shows web protection, protected folders and backups too.
+
 ## 2.9.5 — weather and sky
 - **Trimangees Weather** (the Weather app, renamed) now has five views:
   - **Forecast** — as before.
