@@ -559,7 +559,7 @@ module.exports = function ({ json, dataRoot, resolve, routes, deps }) {
         const mp = await mountFor(b.dev); const dir = path.join(mp, 'TrimangeesOS-Backups'); fs.mkdirSync(dir, { recursive: true });
         const name = 'TrimangeesOS-backup-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.tar.gz';
         say('Backing up Users and installed apps to ' + b.dev, 5);
-        const code = await stream(say, 'tar', ['-czf', path.join(dir, name), '-C', dataRoot(), '--exclude', 'Users/*/.tri/versions', 'Users', 'Apps'], { quiet: true, timeout: 6 * 3600000 });
+        const code = await stream(say, 'tar', ['-czf', path.join(dir, name), '-C', dataRoot(), '--exclude', 'Users/*/.tri/versions', '--exclude', 'Users/*/Key-Max', 'Users', 'Apps'], { quiet: true, timeout: 6 * 3600000 });
         if (code !== 0) { say('The backup did not finish (code ' + code + ').'); return false; }
         await run('sync', [], { timeout: 600000 }); const s = fs.statSync(path.join(dir, name)).size; say(`Saved ${name} (${(s / 1e6).toFixed(0)} MB)`, 100); return true;
       }); return { ok: true, job: j.id }; },

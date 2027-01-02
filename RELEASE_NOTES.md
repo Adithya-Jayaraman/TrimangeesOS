@@ -1,5 +1,14 @@
 # TrimangeesOS Max — release notes
 
+## 2.9.7 — Key-Max Security
+- **Key-Max folders** open only while your key drive (any USB drive) is plugged in. Pull the key out and they lock within seconds.
+- Real encryption: the files — and their names — are stored AES-256 encrypted on the stick. The secret that opens them lives only on the key drive (and in your head, if you add a password: key AND password). Reading the stick on another computer shows nothing useful.
+- While open, the readable files live only in memory, never on the stick. Changes are encrypted back every few seconds and when you lock.
+- A recovery code, shown once when you make a folder, opens it if the key is ever lost and moves it to a new key. Add a spare key drive at any time.
+- Make one in the new **Key-Max Security** app, or right-click any folder in Files → **Lock with Key-Max…** (its files are encrypted and the readable copy removed).
+- No leaks: files deleted inside a Key-Max folder are gone for good (no Recycle Bin), no version-history copies are kept, and backups only ever copy the encrypted version.
+- PC and VirtualBox editions. Settings → Security shows your Key-Max folders.
+
 ## 2.9.6 — safety and sharing
 - **Protected folders** (TriGuard): if any program starts changing lots of files in Documents, Pictures, Desktop, Music or Videos at once — what ransomware does — TriGuard freezes it within about a second and asks: Stop it, allow it, or let it continue. Changes made with TrimangeesOS apps never count. Add more folders in TriGuard → Protected folders.
 - **Web protection** (TriGuard): known malware and phishing sites are blocked for every browser and program, from the malware-filter lists (URLhaus and OpenPhish/IPThreat/PhishTank), updated daily. Check any site, and allow one if it is blocked by mistake.

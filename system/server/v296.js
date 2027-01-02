@@ -185,7 +185,7 @@ module.exports = function ({ json, dataRoot, resolve, routes }) {
         const older = path.join(base, 'Older', new Date().toISOString().slice(0, 10)); fs.mkdirSync(mirror, { recursive: true });
         const fat = /vfat|exfat|ntfs/.test(d.fstype || '');
         say('Copying what changed since the last backup to ' + (d.label || d.path), 5);
-        const args = [fat ? '-rt' : '-a', '--modify-window=2', '--delete', '--backup', '--backup-dir=' + older, '--exclude', 'Users/*/.tri/versions/', '--exclude', 'TriGuard/', '--info=progress2', '--no-inc-recursive',
+        const args = [fat ? '-rt' : '-a', '--modify-window=2', '--delete', '--backup', '--backup-dir=' + older, '--exclude', 'Users/*/.tri/versions/', '--exclude', 'Users/*/Key-Max/', '--exclude', 'TriGuard/', '--info=progress2', '--no-inc-recursive',
           path.join(dataRoot(), 'Users') , path.join(dataRoot(), 'Apps'), mirror + '/'];
         let last = 0;
         const code = await V.stream(say, 'rsync', args.filter(Boolean), { quiet: true, timeout: 8 * 3600e3, onLine: l => { const m = l.match(/(\d+)%/); if (m && Date.now() - last > 1500) { last = Date.now(); say(null, 5 + Math.round(+m[1] * .9)); } } });

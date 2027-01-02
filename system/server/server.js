@@ -318,7 +318,9 @@ exports.start = function start(opts) {
     'POST /api/fs/copy': async (req) => { const { from, toDir } = await json(req); const src = resolve(from); const dst = await uniqueName(path.join(resolve(toDir), path.basename(src))); await copyRecursive(src, dst); return { ok: true }; },
     'POST /api/fs/delete': async (req) => { const { path: p } = await json(req); const f = resolve(p); if (f === dataRoot()) throw new Error('Refusing to delete the drive root'); await fsp.rm(f, { recursive: true, force: true }); return { ok: true }; },
     'POST /api/fs/trash': async (req) => {
-      const { path: p, user } = await json(req); const src = resolve(p); const bin = resolve('/RecycleBin/' + (user || 'Shared'));
+      const { path: p, user } = await json(req); const src = resolve(p);
+      if (global.__triKeyMaxPath && global.__triKeyMaxPath(src)) { await fsp.rm(src, { recursive: true, force: true }); return { ok: true, permanent: true }; }   // Key-Max: no readable copy in the Recycle Bin
+      const bin = resolve('/RecycleBin/' + (user || 'Shared'));
       await fsp.mkdir(bin, { recursive: true });
       const id = Date.now() + '-' + crypto.randomBytes(3).toString('hex'); const dst = path.join(bin, id + '__' + path.basename(src));
       await moveAny(src, dst);
@@ -580,6 +582,7 @@ exports.start = function start(opts) {
   try { Object.assign(routes, require('./v29.js')({ json, dataRoot, resolve, routes, deps: { copyRecursive, updRoot, restartSoon, sys } })); } catch (e) { console.error('[v29]', e.message); }
   try { Object.assign(routes, require('./v292.js')({ json, dataRoot, resolve, routes })); } catch (e) { console.error('[v292]', e.message); }
   try { Object.assign(routes, require('./v296.js')({ json, dataRoot, resolve, routes })); } catch (e) { console.error('[v296]', e.message); }
+  try { Object.assign(routes, require('./v297.js')({ json, dataRoot, resolve, routes })); } catch (e) { console.error('[v297]', e.message); }
   let linuxTerm = null; try { linuxTerm = require('./term.js')({ json, resolve }); Object.assign(routes, linuxTerm.routes); } catch (e) { console.error('[term]', e.message); }
 
   const server = http.createServer(async (req, res) => {
